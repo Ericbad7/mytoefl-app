@@ -3,228 +3,260 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:skeletonizer/skeletonizer.dart';
+import 'package:toefl/core/audio/natural_tts_service.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
 
+/// Proper full-screen Word of the Day & Academic Flashcards page.
+/// Loads `assets/json/word.json` once into a static cache (no 11 MB re-parse lag)
+/// and adds offline TTS English pronunciation.
 class WordOfTheDayPage extends StatefulWidget {
   const WordOfTheDayPage({super.key});
 
   @override
-  WordOfTheDayPageState createState() => WordOfTheDayPageState();
+  State<WordOfTheDayPage> createState() => _WordOfTheDayPageState();
 }
 
-class WordOfTheDayPageState extends State<WordOfTheDayPage>
-    with SingleTickerProviderStateMixin {
-  late Map<String, dynamic> flashcard = {};
-  int _currentIndex = 0;
-  bool _showAnswer = false;
-  late AnimationController _controller;
-  late Animation<double> _animation;
-  bool isLoading = true;
-  List<Map<String, String>> flashcards = [];
+class _WordOfTheDayPageState extends State<WordOfTheDayPage> {
+  static List<Map<String, dynamic>>? _cachedWords;
 
-  int _getCurrentIndex() {
-    final DateTime now = DateTime.now();
-    final int seed = int.parse('${now.year}${now.month}${now.day}');
-    final Random random = Random(seed);
-    return random.nextInt(10000);
-  }
+  final NaturalTtsService _tts = NaturalTtsService.instance;
+  final Random _rng = Random();
 
-  Future<void> getData(int index) async {
-    if (mounted) {
-      setState(() {
-        isLoading = true;
-      });
-    }
-    final String response =
-        await rootBundle.loadString('assets/json/word.json');
-    final List<dynamic> data = json.decode(response);
-    final Map<String, dynamic> flashcardData =
-        Map<String, dynamic>.from(data[index]);
-
-    setState(() {
-      flashcard = flashcardData;
-    });
-
-    if (mounted) {
-      setState(() {
-        isLoading = false;
-      });
-    }
-  }
+  int _index = 0;
+  bool _showMeaning = false;
+  bool _loading = true;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      duration: const Duration(milliseconds: 500),
-      vsync: this,
-    );
-    _animation = Tween<double>(begin: 0, end: 1).animate(_controller);
-    _currentIndex = _getCurrentIndex();
+    _init();
+  }
+
+  Future<void> _init() async {
+    await _tts.ensureInitialized();
+
+    if (_cachedWords == null) {
+      try {
+        final raw = await rootBundle.loadString('assets/json/word.json');
+        final decoded = json.decode(raw) as List<dynamic>;
+        _cachedWords = decoded
+            .whereType<Map>()
+            .map((e) => e.map((k, v) => MapEntry(k.toString(), v)))
+            .toList();
+      } catch (_) {
+        _cachedWords = const [
+          {
+            'Word': 'Ubiquitous',
+            'Meaning': 'Present, appearing, or found everywhere (omniprésent).',
+          },
+          {
+            'Word': 'Mitigate',
+            'Meaning': 'Make less severe, serious, or painful (atténuer).',
+          },
+          {
+            'Word': 'Pragmatic',
+            'Meaning': 'Dealing with things sensibly and realistically (pragmatique).',
+          },
+        ];
+      }
+    }
+
+    final list = _cachedWords!;
+    final now = DateTime.now();
+    final daySeed = now.year * 10000 + now.month * 100 + now.day;
+    final startIdx = list.isEmpty ? 0 : Random(daySeed).nextInt(list.length);
+
+    if (!mounted) return;
+    setState(() {
+      _index = startIdx;
+      _loading = false;
+    });
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _tts.stop();
     super.dispose();
   }
 
-  void _nextCard() {
-    final int newIndex = (_currentIndex + 1) % 10000;
-    getData(newIndex);
+  void _nextWord({bool random = false}) {
+    final list = _cachedWords;
+    if (list == null || list.isEmpty) return;
     setState(() {
-      _currentIndex = newIndex;
+      _showMeaning = false;
+      _index = random ? _rng.nextInt(list.length) : (_index + 1) % list.length;
     });
   }
 
-  void _toggleAnswer() {
-    if (_showAnswer) {
-      _controller.reverse();
-    } else {
-      _controller.forward();
-    }
-    setState(() {
-      _showAnswer = !_showAnswer;
-    });
-  }
-
-  void _showFlashcardDialog() {
-    getData(_currentIndex);
-
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          surfaceTintColor: Colors.transparent,
-          insetPadding: EdgeInsets.symmetric(horizontal: 40),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12.0),
-          ),
-          child: Container(
-            child: GestureDetector(
-              onTap: _toggleAnswer,
-              child: AnimatedBuilder(
-                animation: _animation,
-                builder: (context, child) {
-                  final angle = _animation.value * 3.1415926535897932;
-                  final transform = Matrix4.identity()
-                    ..setEntry(3, 2, 0.001)
-                    ..rotateY(angle);
-                  return Transform(
-                    transform: transform,
-                    alignment: Alignment.center,
-                    child: _animation.value <= 0.5
-                        ? _buildCard(flashcard['Word'] ?? '', true)
-                        : Transform(
-                            transform: Matrix4.identity()
-                              ..rotateY(3.1415926535897932),
-                            alignment: Alignment.center,
-                            child:
-                                _buildCard(flashcard['Meaning'] ?? '', false),
-                          ),
-                  );
-                },
-              ),
-            ),
-          ),
-        );
-      },
-    );
+  Future<void> _pronounce(String word) async {
+    await _tts.speak(word, forceLanguage: 'en-US');
   }
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-        splashColor: Colors.transparent,
-        highlightColor: Colors.transparent,
-        onTap: _showFlashcardDialog,
-        child: ClipRRect(
-          borderRadius: BorderRadius.all(
-            Radius.circular(10),
-          ),
-          child: LayoutBuilder(builder: ((context, constraint) {
-            return Stack(
-              clipBehavior: Clip.none,
-              alignment: Alignment.center,
-              children: [
-                Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.all(
-                      Radius.circular(10),
-                    ),
-                    color: HexColor('#FFE9D4'),
-                  ),
-                  width: constraint.maxHeight / 1,
-                ),
-           
-                Positioned(
-                  top: (constraint.maxHeight / 18),
-                  child: Container(
-                    width: constraint.maxHeight / 1.8,
-                    height: constraint.maxHeight / 1.5,
-                    decoration: BoxDecoration(
-                      color: HexColor('#FFBB89'),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-                Positioned(
-                  top: constraint.maxHeight / 4.5,
-                  child: SvgPicture.asset(
-                    'assets/images/daily_word.svg',
-                    height: constraint.maxHeight / 3,
-                  ),
-                ),
-                Positioned(
-                    bottom: constraint.maxHeight / 12,
-                    child: Text(
-                      'Daily Word',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                          fontSize: constraint.maxHeight / 8,
-                          fontWeight: FontWeight.bold,
-                          color: HexColor('#FFBB89')),
-                    )),
-              ],
-            );
-          })),
-        ));
-  }
+    final primary = HexColor(mariner700);
+    final list = _cachedWords ?? const [];
+    final current = list.isNotEmpty ? list[_index % list.length] : const {};
+    final word = (current['Word'] ?? current['word'] ?? '').toString().trim();
+    final meaning =
+        (current['Meaning'] ?? current['meaning'] ?? '').toString().trim();
 
-  Widget _buildCard(String content, bool isFront) {
-    return Card(
-      elevation: 4,
-      child: Container(
-        // width: 300,
-        padding: EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12.0),
-          color: isFront ? HexColor(mariner600) : HexColor(mariner100),
-        ),
-        height: 350,
-        alignment: Alignment.center,
-        child: Skeletonizer(
-          enabled: isLoading,
-          child: Skeleton.leaf(
-            child: Text(
-              content,
-              textAlign: TextAlign.center,
-              style: isFront
-                  ? GoogleFonts.nunito(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 50,
-                      color: HexColor(mariner50),
-                    )
-                  : GoogleFonts.nunito(
-                      fontSize: 20, color: HexColor(mariner800)),
-            ),
-          ),
-        ),
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        title: const Text('Word of the Day & Vocabulaire'),
+      ),
+      body: SafeArea(
+        child: _loading
+            ? const Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CircularProgressIndicator(),
+                    SizedBox(height: 12),
+                    Text('Chargement de la banque lexicale hors-ligne…'),
+                  ],
+                ),
+              )
+            : Padding(
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+                child: Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: HexColor(mariner100),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Text(
+                        '${list.length} mots académiques hors-ligne • Touche la carte pour retourner',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: HexColor(mariner900),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () =>
+                            setState(() => _showMeaning = !_showMeaning),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 220),
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(24),
+                          decoration: BoxDecoration(
+                            color: _showMeaning
+                                ? HexColor(mariner50)
+                                : const Color(0xFFFFF8EE),
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(
+                              color: _showMeaning
+                                  ? HexColor(mariner300)
+                                  : const Color(0xFFFFCC80),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                _showMeaning ? 'DÉFINITION' : 'MOT DU JOUR',
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 1.0,
+                                  color: _showMeaning
+                                      ? primary
+                                      : const Color(0xFFE65100),
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              Text(
+                                word,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 30,
+                                  fontWeight: FontWeight.w900,
+                                  color: HexColor(neutral90),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              OutlinedButton.icon(
+                                onPressed: () => _pronounce(word),
+                                icon: Icon(Icons.volume_up_rounded,
+                                    color: primary, size: 19),
+                                label: Text(
+                                  'Écouter la prononciation',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    color: primary,
+                                  ),
+                                ),
+                              ),
+                              if (_showMeaning) ...[
+                                const Divider(height: 28),
+                                Flexible(
+                                  child: SingleChildScrollView(
+                                    child: Text(
+                                      meaning.isNotEmpty
+                                          ? meaning
+                                          : 'Définition non disponible.',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        height: 1.45,
+                                        color: HexColor(neutral90),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ] else ...[
+                                const SizedBox(height: 24),
+                                Text(
+                                  'Touche la carte pour voir la définition',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: HexColor(neutral60),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () => _nextWord(random: true),
+                            icon: const Icon(Icons.shuffle_rounded, size: 18),
+                            label: const Text('Aléatoire'),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: primary,
+                              foregroundColor: Colors.white,
+                            ),
+                            onPressed: () => _nextWord(),
+                            icon: const Icon(Icons.arrow_forward_rounded,
+                                size: 18),
+                            label: const Text('Mot suivant'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
       ),
     );
   }

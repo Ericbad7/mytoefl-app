@@ -1,0 +1,40 @@
+name: Daily TOEFL Resource & Test Harvest
+
+on:
+  schedule:
+    - cron: "0 4 * * *" # Every day at 04:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  harvest-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install scraper dependencies
+        run: |
+          pip install -r tools/resource_scraper/requirements.txt
+
+      - name: Collect, validate & build MYTOEFL bundle
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python tools/resource_scraper/pipeline.py \
+            --public-base-url "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+
+      - name: Upload bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mytoefl-resource-bundle
+          path: tools/resource_scraper/dist/

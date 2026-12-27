@@ -21,9 +21,9 @@ dependencies:
   shared_preferences: ^2.2.3
   freezed_annotation: ^2.4.1
   flutter_riverpod: ^2.5.1
-  skeletonizer: ^1.1.2+1
+  skeletonizer: ^2.1.0+1
   easy_debounce: ^2.0.3
-  flutter_widget_from_html: ^0.15.0
+  flutter_widget_from_html: ^0.16.0
   slide_countdown: ^1.6.1
   lottie: ^3.1.1
   riverpod_annotation: ^2.3.5
@@ -38,9 +38,9 @@ dependencies:
   timezone: ^0.9.3
   permission_handler: ^11.3.1
   flutter_tts: ^4.0.2
-  speech_to_text: ^6.6.1
+  speech_to_text: ^7.0.0
   string_similarity: ^2.0.0
-  share_plus: ^9.0.0
+  share_plus: ^10.1.0
   file_picker: ^8.0.3
 
 

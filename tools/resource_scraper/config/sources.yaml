@@ -1,0 +1,43 @@
+# Liste blanche des sources pédagogiques autorisées pour MYTOEFL
+# Régimes de licence :
+#   - open_full        : Contenu libre (CC-BY, CC0, domaine public) — stockage intégral autorisé
+#   - excerpt_and_link : Extrait court + synthèse originale + lien source
+#   - metadata_only    : Métadonnées & synthèse originale uniquement (jamais de copie intégrale)
+
+user_agent: "MYTOEFL-ResourceBot/1.0 (+educational-noncommercial)"
+min_quality_score: 0.70
+
+sources:
+  - id: "src-ets-official"
+    name: "ETS TOEFL iBT Official Guide (Metadata)"
+    base_url: "https://www.ets.org"
+    category: "official_toefl"
+    license_mode: "metadata_only"
+    license_name: "ETS Copyright — Metadata & Original Summary Only"
+    trust_score: 1.0
+    dynamic_js: false
+    urls:
+      - "https://www.ets.org/toefl/test-takers/ibt/about.html"
+
+  - id: "src-wikipedia-academic-cc"
+    name: "Wikipedia Academic Articles (CC-BY-SA)"
+    base_url: "https://en.wikipedia.org"
+    category: "reading"
+    license_mode: "open_full"
+    license_name: "CC-BY-SA-4.0"
+    trust_score: 0.90
+    dynamic_js: false
+    urls:
+      - "https://en.wikipedia.org/wiki/Urban_heat_island"
+      - "https://en.wikipedia.org/wiki/Bioluminescence"
+      - "https://en.wikipedia.org/wiki/Microplastics"
+
+  - id: "src-openstax-science"
+    name: "OpenStax Open Textbooks (CC-BY)"
+    base_url: "https://openstax.org"
+    category: "reading"
+    license_mode: "excerpt_and_link"
+    license_name: "CC-BY-4.0"
+    trust_score: 0.94
+    dynamic_js: true
+    urls: []

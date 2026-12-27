@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: mytoefl-ai-engine
+    runtime: docker
+    rootDir: backend/mytoefl_ai_engine
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /v1/health
+    envVars:
+      - key: MYTOEFL_DATABASE_URL
+        fromDatabase:
+          name: mytoefl-db
+          property: connectionString
+      - key: MYTOEFL_LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: MYTOEFL_API_TOKEN
+        generateValue: true
+      - key: MYTOEFL_REQUIRE_VALIDATION
+        value: "true"
+
+databases:
+  - name: mytoefl-db
+    plan: free
+    databaseName: mytoefl_engine
+    user: mytoefl

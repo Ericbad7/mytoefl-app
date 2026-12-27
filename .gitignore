@@ -59,3 +59,13 @@ GeneratedPluginRegistrant.*
 generated_plugin*
 
 ios/Runner/GoogleService-Info.plist
+
+# Android Gradle build dir & Python backend artifacts / secrets
+/android/build/
+**/__pycache__/
+.pytest_cache/
+.venv/
+*.db
+.env
+backend/mytoefl_ai_engine/.env
+

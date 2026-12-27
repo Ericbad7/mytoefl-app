@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:toefl/models/auth_status.dart';
 import 'package:toefl/models/login.dart';
 import 'package:toefl/remote/api/user_api.dart';
+import 'package:toefl/remote/env.dart';
 import 'package:toefl/routes/route_key.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
@@ -33,6 +34,10 @@ class _LoginPageState extends State<LoginPage> {
     super.initState();
     _emailFocusNode = FocusNode();
     _passwordFocusNode = FocusNode();
+    if (Env.useMockApi) {
+      emailController.text = 'demo@student.pens.ac.id';
+      passwordController.text = 'password123';
+    }
   }
 
   @override

@@ -1,0 +1,38 @@
+name: Nightly MYTOEFL Intelligence Cycle
+
+on:
+  schedule:
+    - cron: "0 3 * * *" # Every night at 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  nightly-design-and-evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install MYTOEFL Intelligence dependencies
+        run: pip install -r tools/mytoefl_intelligence/requirements.txt
+
+      - name: Run nightly orchestrator (Autonome avec validation -> staging)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          cd tools/mytoefl_intelligence
+          python cli.py run-nightly
+          python cli.py review-status
+
+      - name: Upload pending_review staging queue for human validation
+        uses: actions/upload-artifact@v4
+        with:
+          name: mytoefl-intelligence-pending-review
+          path: tools/mytoefl_intelligence/staging/

@@ -1,0 +1,490 @@
+{
+  "reading": {
+    "stage1": [
+      {
+        "id": "r-s1-1",
+        "task_type": "Read in Daily Life",
+        "title": "Campus Shuttle Schedule Update",
+        "passage": "From: Campus Transportation Office\nSubject: Winter Break Shuttle Hours\n\nStarting Monday, December 21, the Blue Line campus shuttle will operate every 30 minutes instead of every 15 minutes. Evening service will end at 8:00 p.m. rather than 11:00 p.m. Students living in North Hall who have late laboratory shifts may request a free rideshare voucher through the Student Portal at least 2 hours in advance.",
+        "question": "Who is eligible for a free rideshare voucher during winter break?",
+        "choices": [
+          "All students riding the Blue Line after 5:00 p.m.",
+          "North Hall residents with late lab shifts who request it 2 hours ahead",
+          "Any student whose shuttle is delayed by 15 minutes",
+          "Graduate students living off campus"
+        ],
+        "answer": "North Hall residents with late lab shifts who request it 2 hours ahead",
+        "explanation": "L'annonce précise deux conditions : résider à North Hall avec un labo tardif et faire la demande au moins 2 heures avant."
+      },
+      {
+        "id": "r-s1-2",
+        "task_type": "Complete the Words",
+        "title": "Urban Microclimates",
+        "passage": "Asphalt roads absorb solar heat throughout the afternoon and release it slowly after sunset. Consequently, dense metropolitan districts often remain several degrees warmer than surrounding rural areas—a phenomenon known as the urban heat island effect. Planting street trees can signifi_____ reduce peak summer temperatures.",
+        "question": "Which word correctly completes 'signifi_____' in context?",
+        "choices": [
+          "significant",
+          "significantly",
+          "significance",
+          "signify"
+        ],
+        "answer": "significantly",
+        "explanation": "Devant le verbe 'reduce', il faut un adverbe en -ly → 'significantly'."
+      },
+      {
+        "id": "r-s1-3",
+        "task_type": "Read an Academic Passage",
+        "title": "Bioluminescence in Deep-Sea Organisms",
+        "passage": "Below 200 meters in the ocean, sunlight becomes too faint to support photosynthesis. In this twilight zone, more than 75 percent of marine animals produce their own light through bioluminescence—a chemical reaction involving a light-emitting molecule called luciferin. While some species use glowing lures to attract prey, others emit brief flashes to startle predators or blend into the dim light filtering from above.",
+        "question": "According to the passage, why do some deep-sea animals produce brief flashes of light?",
+        "choices": [
+          "To support underwater photosynthesis",
+          "To startle predators",
+          "To raise the temperature of the water",
+          "To measure ocean depth"
+        ],
+        "answer": "To startle predators",
+        "explanation": "Le texte indique explicitement : 'others emit brief flashes to startle predators'."
+      },
+      {
+        "id": "r-s1-4",
+        "task_type": "Read in Daily Life",
+        "title": "Campus Dining Hall Menu Survey",
+        "passage": "Dear Students, Dining Services is redesigning next semester's evening menu. Students who complete the 5-minute online survey before October 15 will automatically receive a $10 café credit. Dietary requests for vegetarian or gluten-free stations should be noted in Section 3.",
+        "question": "How can a student receive a $10 café credit?",
+        "choices": [
+          "By eating at the dining hall five times",
+          "By completing the online survey before October 15",
+          "By requesting a gluten-free meal in person",
+          "By volunteering at Dining Services next semester"
+        ],
+        "answer": "By completing the online survey before October 15",
+        "explanation": "L'email précise : 'Students who complete the 5-minute online survey before October 15 will automatically receive a $10 café credit'."
+      },
+      {
+        "id": "r-s1-5",
+        "task_type": "Complete the Words",
+        "title": "Public Transit Efficiency",
+        "passage": "Dedicated bus lanes allow commuters to bypass peak traffic jams, making public transport a far more attrac____ option for daily travel.",
+        "question": "Which word accurately completes 'attrac____' in context?",
+        "choices": ["attract", "attractive", "attraction", "attractively"],
+        "answer": "attractive",
+        "explanation": "Devant le nom 'option', il faut l'adjectif 'attractive'."
+      },
+      {
+        "id": "r-s1-6",
+        "task_type": "Read an Academic Passage",
+        "title": "Pollinator Diversity in Agriculture",
+        "passage": "Although managed honeybee hives receive most public attention, wild solitary bees actually pollinate crops such as blueberries and apples with greater efficiency per visit. Because wild bees forage in cooler, windier conditions than honeybees, planting narrow strips of native wildflowers along farm borders stabilizes harvest yields during unpredictable springs.",
+        "question": "Why are wild solitary bees particularly valuable during unpredictable springs?",
+        "choices": [
+          "They produce twice as much honey as managed hives",
+          "They continue foraging in cooler and windier weather than honeybees",
+          "They prevent wildflowers from growing along farm borders",
+          "They only pollinate crops in summer heat"
+        ],
+        "answer": "They continue foraging in cooler and windier weather than honeybees",
+        "explanation": "Le texte précise : 'wild bees forage in cooler, windier conditions than honeybees'."
+      }
+    ],
+    "stage2_standard": [
+      {
+        "id": "r-s2s-1",
+        "task_type": "Read in Daily Life",
+        "title": "Library Book Return Policy",
+        "passage": "Standard loans last 21 days and renew automatically twice unless another patron places a hold on the item. Overdue fines are waived for the first three days; after that, a fee of $0.50 per day applies.",
+        "question": "When will a standard book NOT renew automatically?",
+        "choices": [
+          "After 14 days",
+          "If another user has placed a hold on it",
+          "During the first three overdue days",
+          "If the book was borrowed online"
+        ],
+        "answer": "If another user has placed a hold on it",
+        "explanation": "'unless another patron places a hold on the item' indique la condition qui bloque le renouvellement."
+      },
+      {
+        "id": "r-s2s-2",
+        "task_type": "Complete the Words",
+        "title": "Study Habits",
+        "passage": "Cognitive psychologists have shown that spacing review sessions across several days leads to stronger long-term reten____ than cramming the night before an exam.",
+        "question": "Which word completes 'reten____'?",
+        "choices": ["retain", "retention", "retaining", "retained"],
+        "answer": "retention",
+        "explanation": "Après l'adjectif composé 'long-term', il faut le nom 'retention'."
+      },
+      {
+        "id": "r-s2s-3",
+        "task_type": "Read an Academic Passage",
+        "title": "The Invention of Concrete in Ancient Rome",
+        "passage": "Roman builders mixed volcanic ash known as pozzolana with lime and seawater to create marine concrete. Unlike modern Portland cement, which often deteriorates in saltwater within decades, Roman harbor structures actually grow stronger over centuries as seawater triggers the growth of interlocking mineral crystals inside microscopic cracks.",
+        "question": "What makes Roman marine concrete more durable in seawater than modern Portland cement?",
+        "choices": [
+          "It contains steel reinforcement bars",
+          "Seawater stimulates mineral crystals that reinforce tiny cracks",
+          "It was never exposed to ocean waves",
+          "It uses twice as much sand"
+        ],
+        "answer": "Seawater stimulates mineral crystals that reinforce tiny cracks",
+        "explanation": "L'eau de mer provoque la croissance de cristaux minéraux qui consolident les microfissures."
+      }
+    ],
+    "stage2_advanced": [
+      {
+        "id": "r-s2a-1",
+        "task_type": "Read an Academic Passage (C1)",
+        "title": "The Paradox of Choice in Consumer Economics",
+        "passage": "Classical economic models assume that expanding the number of options inevitably raises consumer welfare. Yet field experiments challenge this premise: when shoppers at a gourmet market were presented with 24 jam varieties rather than 6, more people stopped to sample, but far fewer ultimately made a purchase. Psychologists attribute this 'choice overload' to elevated cognitive effort and heightened fear of post-decision regret.",
+        "question": "What can be inferred about classical economic models from the passage?",
+        "choices": [
+          "They accurately predict shopper behavior in gourmet markets.",
+          "They overlook psychological costs such as decision fatigue and regret.",
+          "They recommend limiting stores to six products.",
+          "They were developed by cognitive psychologists."
+        ],
+        "answer": "They overlook psychological costs such as decision fatigue and regret.",
+        "explanation": "Inférence C1 : les modèles classiques supposent que plus de choix = mieux, mais les expériences montrent que l'effort cognitif et le regret freinent l'achat."
+      },
+      {
+        "id": "r-s2a-2",
+        "task_type": "Complete the Words (C1)",
+        "title": "Climate Paleorecords",
+        "passage": "Air bubbles trapped inside Antarctic ice cores provide an unprece______ archive of atmospheric composition, enabling climatologists to reconstruct greenhouse gas fluctuations spanning 800,000 years.",
+        "question": "Which word completes 'unprece______'?",
+        "choices": [
+          "unprecedented",
+          "unprecedent",
+          "unprecedentedly",
+          "preceding"
+        ],
+        "answer": "unprecedented",
+        "explanation": "Adjectif qualificatif devant le nom 'archive' → 'unprecedented' (sans précédent)."
+      },
+      {
+        "id": "r-s2a-3",
+        "task_type": "Read an Academic Passage (C1)",
+        "title": "Mycorrhizal Networks in Forests",
+        "passage": "Beneath forest floors, symbiotic fungi form vast underground filaments connecting tree roots. Through these mycorrhizal networks, trees exchange carbon, phosphorus, and chemical distress signals. However, ecologists caution against anthropomorphizing these systems as purely altruistic: fungi themselves act as biological brokers, hoarding nutrients where they are scarce and trading them where returns are highest.",
+        "question": "Why does the author mention 'biological brokers' in the final sentence?",
+        "choices": [
+          "To prove that trees consciously help weaker neighbors",
+          "To illustrate that fungal nutrient transfer follows self-interested dynamics rather than pure altruism",
+          "To argue that fungi harm forest biodiversity",
+          "To compare forest soil with financial stock exchanges in history"
+        ],
+        "answer": "To illustrate that fungal nutrient transfer follows self-interested dynamics rather than pure altruism",
+        "explanation": "Question de fonction rhétorique C1 : l'auteur nuance la vision 'altruiste' en montrant que les champignons optimisent leurs propres échanges."
+      },
+      {
+        "id": "r-s2a-4",
+        "task_type": "Read an Academic Passage (C1)",
+        "title": "Passive Cooling in Ancient Persian Architecture",
+        "passage": "Long before mechanical air conditioning, architects in arid central Iran engineered windcatchers—tall masonry towers topped with directional vents—that captured prevailing breezes and funneled them down across subterranean water canals. As dry air evaporated moisture from the shaded channels, indoor temperatures dropped by up to 12 degrees Celsius without consuming a watt of external energy.",
+        "question": "Which mechanism was essential for lowering indoor temperatures inside windcatcher buildings?",
+        "choices": [
+          "Electric fans mounted at the top of masonry towers",
+          "Evaporative cooling as breeze passed over underground water canals",
+          "Thick glass windows trapping winter sunlight",
+          "Reflective aluminum panels installed on rooftops"
+        ],
+        "answer": "Evaporative cooling as breeze passed over underground water canals",
+        "explanation": "Le refroidissement reposait sur l'évaporation de l'eau des canaux souterrains au passage de la brise captée."
+      },
+      {
+        "id": "r-s2a-5",
+        "task_type": "Complete the Words (C1)",
+        "title": "Cognitive Bilingualism",
+        "passage": "Neuroimaging studies indicate that managing two linguistic systems simultaneously strengthens executive control, enabling bilingual speakers to switch tasks with measur_____ lower cognitive interference.",
+        "question": "Which word accurately completes 'measur_____'?",
+        "choices": ["measure", "measurable", "measurably", "measurement"],
+        "answer": "measurably",
+        "explanation": "Devant l'adjectif comparatif 'lower', il faut l'adverbe 'measurably' (= de façon mesurable)."
+      }
+    ]
+  },
+  "listening": {
+    "stage1": [
+      {
+        "id": "l-s1-1",
+        "accent": "US",
+        "task_type": "Listen and Choose a Response",
+        "title": "Campus Coffee Shop",
+        "script": "Excuse me, do you mind if I grab this empty chair for our study table?",
+        "question": "Choose the most natural response to what you just heard:",
+        "choices": [
+          "Not at all, go right ahead.",
+          "Yes, please take it immediately.",
+          "I sat there yesterday afternoon.",
+          "The coffee is two dollars."
+        ],
+        "answer": "Not at all, go right ahead.",
+        "explanation": "'Do you mind if...?' attend 'Not at all' (= pas du tout) pour dire oui poliment."
+      },
+      {
+        "id": "l-s1-2",
+        "accent": "UK",
+        "task_type": "Listen to an Announcement",
+        "title": "Student Career Fair Announcement",
+        "script": "Attention all students: today's Engineering and Tech Career Fair has been moved from the outdoor quad to the Main Gymnasium due to expected afternoon rain. Employer booths will open at 1:00 p.m., and resume reviews will be offered near the east entrance until 4:30 p.m.",
+        "question": "Why was the Career Fair relocated to the Main Gymnasium?",
+        "choices": [
+          "The outdoor quad is under renovation",
+          "Rain is forecasted for the afternoon",
+          "More employers registered than expected",
+          "Resume reviews require computers"
+        ],
+        "answer": "Rain is forecasted for the afternoon",
+        "explanation": "L'annonce indique 'due to expected afternoon rain'."
+      },
+      {
+        "id": "l-s1-3",
+        "accent": "AU",
+        "task_type": "Listen to a Conversation",
+        "title": "Lab Report Extension",
+        "script": "Student: Hi Professor Adams, I wanted to ask about Friday's chemistry lab report. Our spectrometer broke halfway through the experiment, so our group couldn't finish the measurements.\nProfessor: Oh, I heard about that from the lab technician. Since the equipment issue wasn't your fault, I've booked extra time for your group on Monday morning, and you can turn the report in by Wednesday at noon.",
+        "question": "What does the professor agree to do for the student's group?",
+        "choices": [
+          "Cancel the lab report completely",
+          "Give them extra lab time on Monday and extend the deadline to Wednesday",
+          "Replace their grade with last week's quiz",
+          "Ask them to borrow data from another group"
+        ],
+        "answer": "Give them extra lab time on Monday and extend the deadline to Wednesday",
+        "explanation": "Le professeur réserve le labo lundi matin et repousse le rendu à mercredi midi."
+      }
+    ],
+    "stage2_standard": [
+      {
+        "id": "l-s2s-1",
+        "accent": "US",
+        "task_type": "Listen and Choose a Response",
+        "title": "Library Printing",
+        "script": "Have you figured out how to connect your laptop to the third-floor printer?",
+        "question": "Choose the best response:",
+        "choices": [
+          "Yes, you just need to install the campus driver from the IT page.",
+          "The third floor has very large windows.",
+          "I printed three essays last semester.",
+          "No, my laptop is silver."
+        ],
+        "answer": "Yes, you just need to install the campus driver from the IT page.",
+        "explanation": "Réponse directe et pertinente expliquant comment connecter l'ordinateur."
+      },
+      {
+        "id": "l-s2s-2",
+        "accent": "UK",
+        "task_type": "Listen to an Academic Talk",
+        "title": "Introduction to Circadian Rhythms",
+        "script": "Today we're looking at circadian rhythms—the roughly 24-hour internal clocks that regulate sleep, hormone release, and body temperature in humans. These rhythms are primarily synchronized by natural daylight entering the eyes. That is why exposure to bright blue light from screens late at night can delay melatonin production and make it harder to fall asleep.",
+        "question": "According to the speaker, how does late-night screen light affect sleep?",
+        "choices": [
+          "It speeds up melatonin production",
+          "It lowers body temperature too quickly",
+          "It delays melatonin release and makes falling asleep harder",
+          "It resets the clock to 12 hours"
+        ],
+        "answer": "It delays melatonin release and makes falling asleep harder",
+        "explanation": "'delay melatonin production and make it harder to fall asleep'."
+      },
+      {
+        "id": "l-s2s-3",
+        "accent": "AU",
+        "task_type": "Listen to an Announcement",
+        "title": "Campus Sustainability Bike-Share Launch",
+        "script": "Hello everyone! Starting Monday morning, the Student Union is launching a free electric bike-share programme with forty bicycles stationed outside the Engineering Hall and South Residence. Rides under thirty minutes are free with your student card, and helmets can be borrowed from the reception desk.",
+        "question": "What is required to ride a bike for free for up to thirty minutes?",
+        "choices": [
+          "A paid monthly membership",
+          "A student card",
+          "Booking three days in advance",
+          "Owning a personal helmet"
+        ],
+        "answer": "A student card",
+        "explanation": "L'annonce précise : 'Rides under thirty minutes are free with your student card'."
+      }
+    ],
+    "stage2_advanced": [
+      {
+        "id": "l-s2a-1",
+        "accent": "UK",
+        "task_type": "Listen to a Conversation (C1)",
+        "title": "Thesis Methodology Discussion",
+        "script": "Advisor: I read your draft proposal, Maya. Your research question on bilingual memory is compelling, though I'm a bit skeptical about relying solely on self-reported questionnaires.\nStudent: That's fair—people often overestimate their daily language use. What if I combine the survey with a week of short audio diaries?\nAdvisor: Now you're talking! That mixed-methods design will make your findings far more defensible.",
+        "question": "What does the advisor mean when she says 'Now you're talking!'?",
+        "choices": [
+          "She wants Maya to speak louder.",
+          "She strongly approves of Maya's revised mixed-methods idea.",
+          "She prefers that Maya abandon the survey entirely.",
+          "She thinks the project will take too long."
+        ],
+        "answer": "She strongly approves of Maya's revised mixed-methods idea.",
+        "explanation": "Expression idiomatique C1 : 'Now you're talking!' exprime un enthousiasme franc pour une excellente proposition."
+      },
+      {
+        "id": "l-s2a-2",
+        "accent": "US",
+        "task_type": "Listen to an Academic Talk (C1)",
+        "title": "Behavioral Economics — Anchoring Bias",
+        "script": "In behavioral economics, anchoring bias occurs when people rely disproportionately on the first piece of information they encounter—the 'anchor'—even when that number is completely arbitrary. In a classic experiment, participants spun a rigged wheel of fortune landing on either 10 or 65 before estimating the percentage of African nations in the United Nations. Remarkable as it sounds, those who saw 65 gave dramatically higher estimates than those who saw 10. The takeaway for negotiators is clear: whoever puts the first realistic figure on the table quietly shapes the entire range of discussion.",
+        "question": "Why does the lecturer describe the wheel-of-fortune experiment?",
+        "choices": [
+          "To show that random numbers have no impact on educated adults",
+          "To demonstrate that even an obviously arbitrary number can skew subsequent judgments",
+          "To teach students how to calculate United Nations membership",
+          "To criticize classical probability theory"
+        ],
+        "answer": "To demonstrate that even an obviously arbitrary number can skew subsequent judgments",
+        "explanation": "L'exemple de la roue truquée prouve que même un chiffre arbitraire influence fortement l'estimation suivante (biais d'ancrage)."
+      },
+      {
+        "id": "l-s2a-3",
+        "accent": "AU",
+        "task_type": "Listen to an Academic Talk (C1)",
+        "title": "Urban Acoustic Ecology",
+        "script": "Urban ecologists studying songbirds in major metropolitan centres noticed a striking trend: birds nesting near busy highways consistently sing at higher pitches than members of the exact same species in rural forests. Rather than a genetic mutation, field recordings reveal rapid vocal plasticity—individuals shift their frequency upward to cut through low-frequency traffic rumble. Yet this adaptation carries a hidden cost: higher-pitched calls attenuate faster over distance, shrinking the territory a bird can defend.",
+        "question": "What drawback of higher-pitched urban birdsong does the lecturer identify?",
+        "choices": [
+          "It attracts more predators from rural forests",
+          "It does not travel as far, reducing the territory a bird can defend",
+          "It causes permanent genetic mutations within one generation",
+          "It blends directly into low-frequency highway traffic"
+        ],
+        "answer": "It does not travel as far, reducing the territory a bird can defend",
+        "explanation": "Le conférencier conclut : 'higher-pitched calls attenuate faster over distance, shrinking the territory a bird can defend'."
+      }
+    ]
+  },
+  "writing": {
+    "emails": [
+      {
+        "id": "w-email-1",
+        "title": "Rescheduling a Seminar Presentation",
+        "time_minutes": 7,
+        "min_words": 80,
+        "prompt": "You are scheduled to present your research summary in Professor Clark's seminar on Thursday afternoon, but you have been invited to an important Master's scholarship interview at the exact same time.\n\nWrite an email to Professor Clark in which you:\n1. Clearly explain the scheduling conflict.\n2. Ask whether you can swap dates with another student or present next week.\n3. Offer to submit your slides in advance to show your preparation.",
+        "checklist": [
+          "Formule d'ouverture polie (Dear Professor Clark,)",
+          "Explication claire du conflit d'horaire",
+          "Proposition de report ou d'échange de date",
+          "Proposition d'envoyer les slides à l'avance",
+          "Clôture formelle (Best regards, ...)"
+        ]
+      },
+      {
+        "id": "w-email-2",
+        "title": "Requesting a Library Study Room Extension",
+        "time_minutes": 7,
+        "min_words": 80,
+        "prompt": "Your study group booked a quiet project room at the university library for two hours tomorrow, but you need an extra hour to rehearse your group presentation.\n\nWrite an email to the Library Coordinator in which you:\n1. State your current reservation details.\n2. Explain why your group needs one additional hour.\n3. Ask about alternative rooms if your current room is already booked.",
+        "checklist": [
+          "Détails de la réservation actuelle",
+          "Raison de la demande d'heure supplémentaire",
+          "Demande d'alternative en cas d'indisponibilité",
+          "Ton courtois et concis (80–120 mots)"
+        ]
+      },
+      {
+        "id": "w-email-3",
+        "title": "Applying for a Summer Research Internship",
+        "time_minutes": 7,
+        "min_words": 80,
+        "prompt": "Dr. Patel posted an opening for a part-time student assistant in her Renewable Energy Lab this summer.\n\nWrite an email to Dr. Patel in which you:\n1. Express your interest and mention your academic background.\n2. Highlight one relevant skill or past project.\n3. Ask about the application deadline and interview process.",
+        "checklist": [
+          "Salutation professionnelle (Dear Dr. Patel,)",
+          "Motivation & parcours académique",
+          "1 compétence ou projet concret",
+          "Question claire sur la deadline & l'entretien",
+          "80–120 mots bien structurés"
+        ]
+      }
+    ],
+    "discussions": [
+      {
+        "id": "w-disc-1",
+        "title": "AI Tools in University Coursework",
+        "time_minutes": 10,
+        "min_words": 100,
+        "professor": "Professor Evans: Many universities are debating whether students should be permitted to use AI assistants when brainstorming and revising essays. Should universities encourage guided use of AI tools in coursework, or prohibit them to protect independent thinking?",
+        "student1": "Elena: I believe universities should teach students how to use AI responsibly. In modern careers, collaborating with digital tools is essential, so learning how to verify and critique AI outputs is a valuable skill.",
+        "student2": "Marcus: While AI can save time, I worry that relying on it early weakens critical thinking and original writing skills. Students should first master structuring arguments on their own.",
+        "checklist": [
+          "Position claire dès le début",
+          "Référence explicite à Elena ou Marcus",
+          "Nouvel argument original + exemple concret",
+          "Connecteurs C1 (However, Furthermore, Consequently...)",
+          "100 à 150 mots bien structurés"
+        ]
+      },
+      {
+        "id": "w-disc-2",
+        "title": "Mandatory Semester Abroad",
+        "time_minutes": 10,
+        "min_words": 100,
+        "professor": "Professor Chen: To prepare graduates for a global economy, some universities are considering making a semester abroad mandatory for all undergraduate degrees. Do you think this is a good policy?",
+        "student1": "Sofia: Studying abroad builds intercultural adaptability and foreign language confidence faster than any classroom course ever could.",
+        "student2": "David: Requiring every student to travel abroad ignores financial barriers and family responsibilities that many students face.",
+        "checklist": [
+          "Position nuancée et claire",
+          "Réaction à Sofia ou David",
+          "Argument personnel + exemple",
+          "100–150 mots"
+        ]
+      },
+      {
+        "id": "w-disc-3",
+        "title": "Four-Day Workweek & Productivity",
+        "time_minutes": 10,
+        "min_words": 100,
+        "professor": "Professor Alvarez: Several European firms have piloted a four-day workweek with no reduction in pay. Should companies widely adopt a four-day schedule, or does it create operational drawbacks?",
+        "student1": "Liam: Trials show that rested employees focus more intensely, reduce burnout, and match five-day output in fewer hours.",
+        "student2": "Nadia: While office teams may adapt easily, hospitals, transit networks, and customer-service firms still require continuous coverage, which raises staffing costs.",
+        "checklist": [
+          "Position claire dès le début",
+          "Référence explicite à Liam ou Nadia",
+          "Argument original + exemple concret",
+          "Connecteurs C1 (Whereas, Consequently, Furthermore)",
+          "100–150 mots"
+        ]
+      }
+    ]
+  },
+  "speaking": {
+    "listen_repeat": [
+      "Welcome to the graduate orientation session in the main auditorium.",
+      "Please submit your laboratory safety form before the end of the week.",
+      "Although renewable energy infrastructure requires initial investment, long-term savings are substantial."
+    ],
+    "interviews": [
+      {
+        "id": "s-int-1",
+        "topic": "Academic & Career Goals",
+        "questions": [
+          "What subject or field are you most passionate about studying, and what first sparked your interest in it?",
+          "Do you prefer learning through lectures or hands-on projects? Give a specific example.",
+          "How do you usually handle stressful deadlines when several assignments are due in the same week?",
+          "In five years, how do you hope your international education will have shaped your career?"
+        ]
+      },
+      {
+        "id": "s-int-2",
+        "topic": "Daily Life & Technology",
+        "questions": [
+          "How has technology changed the way you organize your daily study routine?",
+          "Some people prefer living in a lively city center, while others choose a quieter suburb. Which suits you better and why?",
+          "Describe a book, podcast, or article that recently changed your perspective on a topic.",
+          "If you could improve one service at your university or workplace, what would you change?"
+        ]
+      },
+      {
+        "id": "s-int-3",
+        "topic": "Environment & Global Mobility",
+        "questions": [
+          "What simple daily habit do you think has the biggest positive impact on the environment?",
+          "Would you rather travel to a country where you already speak the language or somewhere completely unfamiliar? Why?",
+          "Describe a memorable problem you solved while collaborating with someone from a different background.",
+          "How should cities encourage residents to use public transit instead of private cars?"
+        ]
+      }
+    ]
+  }
+}

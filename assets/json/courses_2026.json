@@ -1,0 +1,414 @@
+[
+  {
+    "id": "course-b1-1",
+    "level": "B1",
+    "target_band": 3.5,
+    "skill": "writing",
+    "title": "Present Perfect vs Past Simple (since / for)",
+    "duration_min": 8,
+    "summary": "Éviter le piège francophone numéro 1 sur la durée et les expériences.",
+    "rule_fr": "En anglais, le Past Simple s'utilise pour une action terminée à un moment précis du passé (yesterday, in 2023, last semester). Le Present Perfect (have/has + participe passé) relie le passé au présent, notamment avec 'for' (+ durée : for two years) et 'since' (+ point de départ : since 2024).",
+    "examples_en": [
+      "I have studied for the TOEFL for three months. (action toujours en cours)",
+      "She has lived in Lyon since 2022. (point de départ précis)",
+      "We completed the lab report yesterday. (moment passé terminé → Past Simple)"
+    ],
+    "toefl_trap": "Ne traduis jamais 'J'étudie l'anglais depuis 3 ans' par 'I study English since 3 years'. Dis toujours : 'I have been studying English for 3 years'.",
+    "quiz": [
+      {
+        "question": "My advisor _____ at this university since 2018.",
+        "choices": ["works", "has worked", "worked", "is working"],
+        "answer": "has worked",
+        "explanation": "'Since 2018' indique un point de départ jusqu'au présent → Present Perfect (has worked)."
+      },
+      {
+        "question": "We _____ the final draft of the proposal last Friday.",
+        "choices": ["have submitted", "submit", "submitted", "are submitting"],
+        "answer": "submitted",
+        "explanation": "'Last Friday' est un marqueur passé terminé → Past Simple (submitted)."
+      },
+      {
+        "question": "I have been preparing for my Master's application _____ six weeks.",
+        "choices": ["since", "during", "for", "from"],
+        "answer": "for",
+        "explanation": "Devant une durée ('six weeks'), on utilise toujours 'for' avec le Present Perfect."
+      }
+    ]
+  },
+  {
+    "id": "course-b1-2",
+    "level": "B1",
+    "target_band": 3.5,
+    "skill": "writing",
+    "title": "Build a Sentence : ordre naturel SVO + adverbes",
+    "duration_min": 8,
+    "summary": "Maîtriser l'ordre des mots attendu dans la tâche Writing 2026.",
+    "rule_fr": "L'anglais suit strictement Sujet + Verbe + Objet + Lieu + Temps (SVOPT). Les adverbes de fréquence (always, often, rarely, usually) se placent AVANT le verbe principal, mais APRÈS l'auxiliaire 'be' ou un modal (can, should, will).",
+    "examples_en": [
+      "Students usually review their notes in the library before exams.",
+      "The campus shuttle is always on time in the morning.",
+      "She submitted the assignment online yesterday."
+    ],
+    "toefl_trap": "Ne place jamais un adverbe entre le verbe et son objet direct (❌ 'I like very much this course' → ✅ 'I like this course very much').",
+    "quiz": [
+      {
+        "question": "Choose the most natural sentence:",
+        "choices": [
+          "The library closes at 10 p.m. usually.",
+          "The library usually closes at 10 p.m.",
+          "Usually closes the library at 10 p.m.",
+          "The library closes usually at 10 p.m."
+        ],
+        "answer": "The library usually closes at 10 p.m.",
+        "explanation": "L'adverbe de fréquence 'usually' se place juste avant le verbe principal 'closes'."
+      },
+      {
+        "question": "Choose the grammatically correct sentence:",
+        "choices": [
+          "She speaks very fluently English.",
+          "She very fluently speaks English.",
+          "She speaks English very fluently.",
+          "She speaks English fluently very."
+        ],
+        "answer": "She speaks English very fluently.",
+        "explanation": "Ne jamais séparer le verbe ('speaks') de son objet direct ('English')."
+      },
+      {
+        "question": "Choose the correct order:",
+        "choices": [
+          "Professor Lee is always available after class.",
+          "Professor Lee always is available after class.",
+          "Always Professor Lee is available after class.",
+          "Professor Lee is available always after class."
+        ],
+        "answer": "Professor Lee is always available after class.",
+        "explanation": "Avec le verbe 'be', l'adverbe de fréquence ('always') vient après 'is'."
+      }
+    ]
+  },
+  {
+    "id": "course-b1-3",
+    "level": "B1",
+    "target_band": 3.5,
+    "skill": "reading",
+    "title": "Read in Daily Life : emails, avis & annonces",
+    "duration_min": 7,
+    "summary": "Repérer vite l'objectif, la date limite et l'action attendue (Reading 2026).",
+    "rule_fr": "Dans la nouvelle tâche 'Read in Daily Life' du TOEFL 2026, tu lis des documents courts du quotidien (emails campus, règlements, affiches). Scanne toujours dans cet ordre : 1) Qui écrit à qui ? 2) Quelle est la raison principale ? 3) Y a-t-il une exception, une date limite ou un coût ?",
+    "examples_en": [
+      "Notice: The Science Library will close early at 6 p.m. on Friday for electrical maintenance.",
+      "Please RSVP by Wednesday noon if you wish to reserve a seat at the workshop."
+    ],
+    "toefl_trap": "Les distracteurs ETS reprennent souvent un vrai mot du texte mais changent le jour, la condition ('mandatory' vs 'optional') ou la personne concernée.",
+    "quiz": [
+      {
+        "question": "Notice: 'Students who signed up before May 5 receive a free textbook; later registrants must purchase their own.' Who gets a free book?",
+        "choices": [
+          "All students in the course",
+          "Students who registered before May 5",
+          "Students who register after May 5",
+          "Only graduate students"
+        ],
+        "answer": "Students who registered before May 5",
+        "explanation": "La condition précise 'signed up before May 5' = inscrits avant le 5 mai."
+      },
+      {
+        "question": "Email: 'Could you send the updated slides by 3 p.m. so I can print handouts before the 4 p.m. seminar?' Why is the 3 p.m. deadline mentioned?",
+        "choices": [
+          "The seminar starts at 3 p.m.",
+          "The sender needs time to print handouts.",
+          "The slides are due next week.",
+          "Printing is forbidden after 4 p.m."
+        ],
+        "answer": "The sender needs time to print handouts.",
+        "explanation": "'so I can print handouts' exprime directement le but de la deadline de 15h."
+      },
+      {
+        "question": "Sign: 'Quiet study zone — phone calls are strictly prohibited; laptops are allowed on mute.' What is permitted?",
+        "choices": [
+          "Short phone calls",
+          "Group discussions",
+          "Using a muted laptop",
+          "Playing videos with sound"
+        ],
+        "answer": "Using a muted laptop",
+        "explanation": "Les ordinateurs portables sont autorisés à condition d'être en mode silencieux ('on mute')."
+      }
+    ]
+  },
+  {
+    "id": "course-b2-1",
+    "level": "B2",
+    "target_band": 4.5,
+    "skill": "writing",
+    "title": "Contraste B2/C1 : Despite vs Although / Whereas",
+    "duration_min": 9,
+    "summary": "Enchaîner des idées complexes sans faute de syntaxe en Writing & Speaking.",
+    "rule_fr": "• 'Despite' et 'In spite of' sont des PRÉPOSITIONS : ils sont suivis d'un NOM, d'un pronom ou d'un verbe en -ING (jamais d'un sujet + verbe conjugué, et JAMAIS 'despite of').\n• 'Although', 'Even though' et 'Whereas' sont des CONJONCTIONS : ils sont suivis d'une proposition complète (Sujet + Verbe).",
+    "examples_en": [
+      "Despite the heavy rain, the outdoor orientation went smoothly.",
+      "Although it rained heavily, the outdoor orientation went smoothly.",
+      "Online courses offer flexibility, whereas in-person seminars foster spontaneous debate."
+    ],
+    "toefl_trap": "Piège classique : 'Despite it was difficult' (❌) → 'Despite the difficulty' ou 'Despite the fact that it was difficult' ou 'Although it was difficult' (✅).",
+    "quiz": [
+      {
+        "question": "_____ the limited budget, the research group produced remarkable findings.",
+        "choices": ["Although", "Despite", "Despite of", "Whereas"],
+        "answer": "Despite",
+        "explanation": "'The limited budget' est un groupe nominal → 'Despite' (sans 'of')."
+      },
+      {
+        "question": "_____ she had little prior experience, she excelled in the internship.",
+        "choices": ["Despite", "In spite of", "Although", "Because of"],
+        "answer": "Although",
+        "explanation": "'she had little prior experience' contient un sujet + verbe → conjonction 'Although'."
+      },
+      {
+        "question": "Urban transit reduces emissions, _____ private cars increase traffic congestion.",
+        "choices": ["despite", "whereas", "in spite of", "due to"],
+        "answer": "whereas",
+        "explanation": "'Whereas' oppose deux propositions complètes (Sujet + Verbe)."
+      }
+    ]
+  },
+  {
+    "id": "course-b2-2",
+    "level": "B2",
+    "target_band": 4.5,
+    "skill": "writing",
+    "title": "Write an Email (TOEFL 2026) : structure 5/6",
+    "duration_min": 10,
+    "summary": "Réussir la nouvelle tâche Write an Email en 80–120 mots clairs et polis.",
+    "rule_fr": "Dans 'Write an Email' (Writing 2026), tu disposes de quelques minutes pour écrire un email fonctionnel (professeur, administration, collègue) couvrant 3 points précis :\n1. Formule d'ouverture adaptée (Dear Professor X, / Hi Sarah,)\n2. Objet clair dès la 1re phrase ('I am writing to...')\n3. Couvrir TOUS les points demandés dans la consigne avec des transitions propres\n4. Clôture polie ('Thank you for your time. Best regards, ...').",
+    "examples_en": [
+      "I am writing to inquire about the possibility of rescheduling our Thursday meeting.",
+      "Would it be convenient for you to meet briefly during your office hours on Friday?",
+      "Thank you in advance for your understanding and assistance."
+    ],
+    "toefl_trap": "Oublier un seul des 3 points de la consigne ou utiliser un ton trop familier ('Hey prof, I can't come') plafonne la note autour de 3,5/6.",
+    "quiz": [
+      {
+        "question": "Which opening is best for an email to a university professor?",
+        "choices": [
+          "Hey there! I need a favor.",
+          "Dear Professor Martin, I am writing to ask about...",
+          "Yo Professor, quick question.",
+          "To whom it may concern, my friend..."
+        ],
+        "answer": "Dear Professor Martin, I am writing to ask about...",
+        "explanation": "Registre semi-formel/académique clair et poli, idéal pour viser 5/6."
+      },
+      {
+        "question": "Which sentence sounds most polite and natural in English?",
+        "choices": [
+          "Send me the syllabus today.",
+          "I want that you send me the syllabus.",
+          "Could you please share the updated syllabus when you have a moment?",
+          "You must give me the syllabus now."
+        ],
+        "answer": "Could you please share the updated syllabus when you have a moment?",
+        "explanation": "Les demandes indirectes avec 'Could you...' ou 'Would it be possible...' sont valorisées au TOEFL."
+      },
+      {
+        "question": "What is the biggest score killer in 'Write an Email'?",
+        "choices": [
+          "Writing 100 words",
+          "Using clear paragraphs",
+          "Missing one of the required points from the prompt",
+          "Ending with 'Best regards'"
+        ],
+        "answer": "Missing one of the required points from the prompt",
+        "explanation": "La complétude de la tâche (task fulfillment) pèse directement dans la note sur 6."
+      }
+    ]
+  },
+  {
+    "id": "course-b2-3",
+    "level": "B2",
+    "target_band": 4.5,
+    "skill": "reading",
+    "title": "Complete the Words : suffixes & indices grammaticaux",
+    "duration_min": 8,
+    "summary": "Décoder rapidement les mots tronqués de la tâche Reading 2026.",
+    "rule_fr": "Dans 'Complete the Words', la seconde moitié de certains mots est masquée. Utilise 3 réflexes :\n1) La classe grammaticale attendue (après 'the/a' → nom ; avant un nom → adjectif ; après 'to' → base verbale ; en fin de verbe → adverbe -ly).\n2) Les suffixes académiques (-tion, -ment, -ity, -ive, -al, -ize).\n3) L'accord singulier/pluriel et le temps du paragraphe (-s, -ed, -ing).",
+    "examples_en": [
+      "The city invested heavily in sustai______ (sustainable) transport.",
+      "Researchers observed a signif______ (significant) drop in air pollution.",
+      "Effective communi______ (communication) improves team efficiency."
+    ],
+    "toefl_trap": "Oublier le '-s' du pluriel ou le '-ed' du passé rend le mot faux même si la racine est bonne ! Vérifie toujours le sujet et le temps.",
+    "quiz": [
+      {
+        "question": "Complete the word in context: 'Solar energy offers a reli____ alternative to fossil fuels.'",
+        "choices": ["reliable", "rely", "reliably", "reliance"],
+        "answer": "reliable",
+        "explanation": "Entre l'article 'a' et le nom 'alternative', il faut un adjectif → 'reliable'."
+      },
+      {
+        "question": "Complete the word: 'The experiment was caref____ designed to eliminate bias.'",
+        "choices": ["careful", "carefully", "carefulness", "caring"],
+        "answer": "carefully",
+        "explanation": "Devant le participe passé 'designed', on attend un adverbe en -ly → 'carefully'."
+      },
+      {
+        "question": "Complete the word: 'Three new policy recomme________ were approved yesterday.'",
+        "choices": ["recommend", "recommendation", "recommendations", "recommended"],
+        "answer": "recommendations",
+        "explanation": "'Three' + 'were' imposent un nom au pluriel → 'recommendations'."
+      }
+    ]
+  },
+  {
+    "id": "course-c1-1",
+    "level": "C1",
+    "target_band": 5.5,
+    "skill": "writing",
+    "title": "Structures C1 : Inversions & Conditionnels avancés",
+    "duration_min": 10,
+    "summary": "Débloquer le niveau 5–6/6 en Writing et Speaking grâce à la variété syntaxique.",
+    "rule_fr": "Pour atteindre 5 à 6/6 (C1–C2), montre de la variété syntaxique :\n• Inversion négative : 'Not only + auxiliaire + sujet + verbe..., but also...'\n• Conditionnel inversé (sans 'if') : 'Had the city invested earlier, congestion would have dropped.'\n• Propositions participiales : 'Having analyzed the data, the team revised its hypothesis.'",
+    "examples_en": [
+      "Not only does bilingualism enhance cognitive flexibility, but it also broadens career prospects.",
+      "Rarely have renewable energy costs fallen so rapidly.",
+      "Had the study included a larger sample, the results would be more conclusive."
+    ],
+    "toefl_trap": "N'oublie pas l'auxiliaire 'do/does/did' lors de l'inversion avec un verbe ordinaire (❌ 'Not only improves it...' → ✅ 'Not only does it improve...').",
+    "quiz": [
+      {
+        "question": "Not only _____ commute times, but remote work also lowers office expenses.",
+        "choices": [
+          "it reduces",
+          "reduces it",
+          "does it reduce",
+          "is it reduce"
+        ],
+        "answer": "does it reduce",
+        "explanation": "Après 'Not only' en début de phrase : auxiliaire 'does' + sujet 'it' + base verbale 'reduce'."
+      },
+      {
+        "question": "_____ the funding earlier, the laboratory could have launched the trial in spring.",
+        "choices": [
+          "If received",
+          "Had they received",
+          "Did they receive",
+          "Were they received"
+        ],
+        "answer": "Had they received",
+        "explanation": "Inversion du 3e conditionnel (= If they had received...) → 'Had they received'."
+      },
+      {
+        "question": "_____ all the survey responses, the committee published a summary report.",
+        "choices": [
+          "Having reviewed",
+          "Have reviewed",
+          "Reviewed",
+          "To reviewing"
+        ],
+        "answer": "Having reviewed",
+        "explanation": "Proposition participiale parfaite ('Having + V-ed') pour marquer l'antériorité élégamment."
+      }
+    ]
+  },
+  {
+    "id": "course-c1-2",
+    "level": "C1",
+    "target_band": 5.0,
+    "skill": "speaking",
+    "title": "Take an Interview (Speaking 2026) : méthode 5/6",
+    "duration_min": 8,
+    "summary": "Répondre avec naturel, précision et sans blancs dans l'entretien de 8 min.",
+    "rule_fr": "Dans 'Take an Interview' (Speaking 2026), tu réponds à une série de questions d'entretien fluides sans temps de préparation long. Utilise la méthode P.R.E. :\n• P (Point) : réponds directement en 1 phrase claire.\n• R (Reason) : développe 1–2 raisons avec un connecteur naturel ('Mainly because...', 'On top of that...').\n• E (Example) : ancre ta réponse dans un exemple concret personnel ou académique.",
+    "examples_en": [
+      "Personally, I strongly favor collaborative projects, primarily because diverse perspectives catch blind spots early.",
+      "For instance, during my engineering project last year, a teammate spotted a flaw I had completely overlooked.",
+      "Overall, that experience convinced me that teamwork leads to stronger outcomes."
+    ],
+    "toefl_trap": "Évite de répéter 'I think... I think... because... because...' et les longs 'euh'. Utilise des fillers naturels courts ('Well,', 'That's an interesting point,', 'In fact,').",
+    "quiz": [
+      {
+        "question": "Which transition best introduces a concrete personal example in Speaking?",
+        "choices": [
+          "Consequently,",
+          "For instance, last semester...",
+          "Notwithstanding,",
+          "Hereinafter,"
+        ],
+        "answer": "For instance, last semester...",
+        "explanation": "'For instance' est naturel à l'oral et annonce clairement un exemple concret."
+      },
+      {
+        "question": "What makes a Speaking response reach 5/6 (C1) in Take an Interview?",
+        "choices": [
+          "Speaking as fast as possible without pausing",
+          "Memorizing one robotic template for every question",
+          "Direct answer, natural pacing, clear connectors, and specific details",
+          "Using rare archaic words even if inaccurate"
+        ],
+        "answer": "Direct answer, natural pacing, clear connectors, and specific details",
+        "explanation": "La notation 5/6 récompense la clarté, le naturel, la cohérence et la précision lexicale."
+      },
+      {
+        "question": "Which phrase naturally expresses a balanced nuance (C1)?",
+        "choices": [
+          "It is good and bad.",
+          "While independent study builds focus, working in a group sharpens communication.",
+          "Yes always good.",
+          "I am agree with both."
+        ],
+        "answer": "While independent study builds focus, working in a group sharpens communication.",
+        "explanation": "La structure 'While X..., Y...' exprime une nuance C1 fluide et naturelle."
+      }
+    ]
+  },
+  {
+    "id": "course-c1-3",
+    "level": "C1",
+    "target_band": 5.5,
+    "skill": "listening",
+    "title": "Listening Adaptatif : signaux d'attitude & Academic Talk",
+    "duration_min": 9,
+    "summary": "Capter les pivots d'un cours magistral et réussir l'étape 2 difficile.",
+    "rule_fr": "En Listening adaptatif 2026 (29 min, 2 étapes), l'étape 2 plus difficile teste surtout :\n1) Les pivots du professeur ('However, recent evidence challenges this...', 'What's surprising is...').\n2) L'attitude du locuteur (ton sceptique, enthousiaste, prudent).\n3) La fonction d'un exemple (illustrer un concept, nuancer une théorie, ou montrer une exception).",
+    "examples_en": [
+      "Professor: 'Early economists assumed consumers always act rationally—yet behavioral studies tell a very different story.'",
+      "Speaker: 'Hold on, are you sure the lab stays open past eight?' (exprime le doute / la vérification)"
+    ],
+    "toefl_trap": "Ne te fie pas uniquement aux mots isolés : une phrase positive dite avec 'Well, in theory...' ou 'Sure, if you ignore...' indique souvent un désaccord ou une réserve !",
+    "quiz": [
+      {
+        "question": "A professor says: 'That theory sounded convincing in the 1990s; however, satellite measurements have since overturned it.' What is the professor's attitude toward the theory?",
+        "choices": [
+          "Fully supportive",
+          "It is now considered outdated/incorrect",
+          "Uncertain whether satellites exist",
+          "Uninterested in measurements"
+        ],
+        "answer": "It is now considered outdated/incorrect",
+        "explanation": "'however' + 'overturned it' montrent clairement que la théorie a été réfutée."
+      },
+      {
+        "question": "In 'Listen and Choose a Response', someone asks: 'Do you mind if I borrow your charger for twenty minutes?' What is the most natural positive reply?",
+        "choices": [
+          "Yes, please take it.",
+          "Not at all, go right ahead.",
+          "I mind very much, here you go.",
+          "Tomorrow at three o'clock."
+        ],
+        "answer": "Not at all, go right ahead.",
+        "explanation": "'Do you mind if...?' = 'Ça te dérange si...?' → 'Not at all' (= Pas du tout) autorise poliment."
+      },
+      {
+        "question": "Why does a lecturer typically say 'Take coral reefs, for example...'?",
+        "choices": [
+          "To change the subject completely",
+          "To illustrate a general principle just introduced",
+          "To end the lecture immediately",
+          "To ask students to leave the room"
+        ],
+        "answer": "To illustrate a general principle just introduced",
+        "explanation": "'Take X, for example' introduit un cas concret illustrant le concept précédent."
+      }
+    ]
+  }
+]

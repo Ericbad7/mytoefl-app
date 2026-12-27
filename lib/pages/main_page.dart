@@ -1,11 +1,11 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:toefl/pages/games/games_page.dart';
-import 'package:toefl/pages/home_page.dart';
-import 'package:toefl/pages/user/profile_page.dart';
+import 'package:toefl/core/resources/auto_test_harvester.dart';
+import 'package:toefl/pages/coach_tab_page.dart';
+import 'package:toefl/pages/solo_profile_page.dart';
+import 'package:toefl/pages/today_dashboard_page.dart';
+import 'package:toefl/pages/training_hub_page.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
@@ -15,79 +15,108 @@ class MainPage extends StatefulWidget {
 }
 
 class _MainPageState extends State<MainPage> {
-  late int _index;
-
-  static const List<Widget> _widgetOptions = <Widget>[
-    HomePage(),
-    GamesPage(),
-    ProfilePage(),
-  ];
+  int _index = 0;
+  final ValueNotifier<int> _tabRefreshSignal = ValueNotifier<int>(0);
+  late final List<Widget> _pages;
 
   @override
   void initState() {
     super.initState();
-    _index = 0;
+    _pages = <Widget>[
+      TodayDashboardPage(
+        onSwitchTab: _switchTab,
+        refreshSignal: _tabRefreshSignal,
+      ),
+      TrainingHubPage(onSwitchTab: _switchTab),
+      CoachTabPage(refreshSignal: _tabRefreshSignal),
+      SoloProfilePage(refreshSignal: _tabRefreshSignal),
+    ];
+    _runBackgroundAutoHarvest();
+  }
+
+  @override
+  void dispose() {
+    _tabRefreshSignal.dispose();
+    super.dispose();
+  }
+
+  Future<void> _runBackgroundAutoHarvest() async {
+    final report =
+        await AutoTestHarvesterService.instance.maybeRunScheduledHarvest();
+    if (!mounted || report == null || !report.ok || report.itemsAdded <= 0) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('🌐 ${report.message}'),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 4),
+      ),
+    );
+  }
+
+  void _switchTab(int index) {
+    if (index == _index) return;
+    setState(() => _index = index);
+    if (index == 0 || index == 2 || index == 3) {
+      _tabRefreshSignal.value++;
+    }
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: _widgetOptions.elementAt(_index),
-      bottomNavigationBar: Container(
-        height: 75,
-        decoration:
-            const BoxDecoration(boxShadow: [BoxShadow()], color: Colors.white),
-        child: BottomNavigationBar(
-          backgroundColor: HexColor(neutral10),
-          iconSize: 30,
-          currentIndex: _index,
-          onTap: (int index) {
-            setState(() {
-              _index = index;
-            });
-            ScaffoldMessenger.of(context).hideCurrentSnackBar();
-          },
-          unselectedLabelStyle: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              color: HexColor(neutral40)),
-          selectedLabelStyle: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-              color: HexColor(mariner800)),
-          unselectedIconTheme: IconThemeData(color: HexColor(neutral40)),
-          selectedIconTheme: IconThemeData(color: HexColor(mariner800)),
-          unselectedItemColor: HexColor(neutral40),
-          items: <BottomNavigationBarItem>[
-            BottomNavigationBarItem(
-              icon: Icon(
-                Icons.home_rounded,
+    final primary = HexColor(mariner800);
+
+    return PopScope(
+      canPop: _index == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _index != 0) {
+          setState(() => _index = 0);
+        }
+      },
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        body: IndexedStack(
+          index: _index,
+          children: _pages,
+        ),
+        bottomNavigationBar: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border(top: BorderSide(color: HexColor(neutral40).withValues(alpha: 0.45))),
+          ),
+          child: NavigationBar(
+            height: 66,
+            backgroundColor: Colors.white,
+            surfaceTintColor: Colors.transparent,
+            indicatorColor: HexColor(mariner100),
+            selectedIndex: _index,
+            onDestinationSelected: _switchTab,
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+            destinations: [
+              NavigationDestination(
+                icon: Icon(Icons.today_outlined, color: HexColor(neutral60)),
+                selectedIcon: Icon(Icons.today_rounded, color: primary),
+                label: 'Programme',
               ),
-              label: 'first_label_navbar'.tr(),
-            ),
-            BottomNavigationBarItem(
-              icon: SizedBox(
-                height: 32,
-                child: SvgPicture.asset(
-                  // ignore: deprecated_member_use
-                  color:
-                      _index == 1 ? HexColor(mariner800) : HexColor(neutral40),
-                  'assets/icons/ic_games.svg',
-                  height: 25,
-                  width: 30,
-                  clipBehavior: Clip.none,
-                ),
+              NavigationDestination(
+                icon: Icon(Icons.school_outlined, color: HexColor(neutral60)),
+                selectedIcon: Icon(Icons.school_rounded, color: primary),
+                label: 'Entraînement',
               ),
-              label: 'second_label_navbar'.tr(),
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(
-                Icons.person_2_rounded,
+              NavigationDestination(
+                icon: Icon(Icons.auto_awesome_outlined, color: HexColor(neutral60)),
+                selectedIcon: Icon(Icons.auto_awesome_rounded, color: primary),
+                label: 'Coach IA',
               ),
-              label: 'third_label_navbar'.tr(),
-            ),
-          ],
+              NavigationDestination(
+                icon: Icon(Icons.person_outline_rounded, color: HexColor(neutral60)),
+                selectedIcon: Icon(Icons.person_rounded, color: primary),
+                label: 'Profil',
+              ),
+            ],
+          ),
         ),
       ),
     );

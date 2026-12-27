@@ -1,6 +1,9 @@
 class Env {
   const Env._();
 
+  /// Set to `false` when connecting to a live backend.
+  static const bool useMockApi = true;
+
   static const String apiUrl = 'https://lokabestari.live/api';
   static const String storageUrl = 'https://storage.ciptakode.biz.id';
 

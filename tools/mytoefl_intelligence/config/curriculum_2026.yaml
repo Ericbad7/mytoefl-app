@@ -1,0 +1,134 @@
+# Référentiel pédagogique officiel — MYTOEFL Intelligence (Phase 1)
+# Champ : TOEFL iBT 2026 complet (échelle 1–6) + Anglais général A2–C1
+
+schema: mytoefl_curriculum_v1
+autonomy_mode: autonomous_with_validation
+schedule: nightly
+priority_mode: balanced_personalization_and_library
+
+domains:
+  reading:
+    label_fr: Reading
+    toefl_2026_format: "Adaptatif 2 étapes (~30 min)"
+    subskills:
+      - key: complete_the_words
+        label_fr: "Complete the Words (C-Test)"
+        cefr: B1
+        prerequisites: [word_order_syntax]
+      - key: daily_life_scanning
+        label_fr: "Read in Daily Life (Repérage rapide)"
+        cefr: B1
+        prerequisites: []
+      - key: academic_main_idea
+        label_fr: "Idées principales académiques"
+        cefr: B2
+        prerequisites: [academic_word_list]
+      - key: inference_rhetoric
+        label_fr: "Inférences & fonction rhétorique"
+        cefr: C1
+        prerequisites: [academic_main_idea, context_meaning]
+
+  listening:
+    label_fr: Listening
+    toefl_2026_format: "Adaptatif 2 étapes (~29 min)"
+    subskills:
+      - key: choose_response
+        label_fr: "Listen & Choose a Response"
+        cefr: B1
+        prerequisites: []
+      - key: campus_announcement
+        label_fr: "Annonces campus & détails"
+        cefr: B1
+        prerequisites: [choose_response]
+      - key: academic_conversation
+        label_fr: "Conversations étudiant–professeur"
+        cefr: B2
+        prerequisites: [campus_announcement]
+      - key: lecture_note_taking
+        label_fr: "Academic Talk & prise de notes"
+        cefr: C1
+        prerequisites: [academic_conversation, academic_word_list]
+
+  writing:
+    label_fr: Writing
+    toefl_2026_format: "3 tâches (~23 min)"
+    subskills:
+      - key: build_a_sentence
+        label_fr: "Build a Sentence (Syntaxe naturelle)"
+        cefr: B1
+        prerequisites: [word_order_syntax, tenses_aspect]
+      - key: write_an_email
+        label_fr: "Write an Email (7 min, registre & 3 points)"
+        cefr: B2
+        prerequisites: [build_a_sentence]
+      - key: academic_discussion
+        label_fr: "Write for an Academic Discussion (10 min)"
+        cefr: C1
+        prerequisites: [coherence_connectors, academic_word_list]
+      - key: coherence_connectors
+        label_fr: "Cohérence & connecteurs logiques (Although/However/Despite)"
+        cefr: B2
+        prerequisites: [word_order_syntax]
+
+  speaking:
+    label_fr: Speaking
+    toefl_2026_format: "2 tâches (~8 min)"
+    subskills:
+      - key: listen_and_repeat
+        label_fr: "Listen and Repeat (Chunking & fidélité)"
+        cefr: B1
+        prerequisites: []
+      - key: interview_fluency
+        label_fr: "Take an Interview (Fluidité 45s)"
+        cefr: B2
+        prerequisites: [listen_and_repeat]
+      - key: pronunciation_rhythm
+        label_fr: "Prononciation, accent tonique & rythme"
+        cefr: B2
+        prerequisites: [listen_and_repeat]
+      - key: idea_development
+        label_fr: "Développement structuré P-R-E-C"
+        cefr: C1
+        prerequisites: [interview_fluency, coherence_connectors]
+
+  grammar:
+    label_fr: Grammar
+    toefl_2026_format: "Socle transversal A2–C1"
+    subskills:
+      - key: tenses_aspect
+        label_fr: "Temps verbaux (Present Perfect vs Past Simple)"
+        cefr: B1
+        prerequisites: []
+      - key: word_order_syntax
+        label_fr: "Ordre des mots & adverbes (SVOPT)"
+        cefr: B1
+        prerequisites: []
+      - key: prepositions_collocations
+        label_fr: "Prépositions & noms indénombrables"
+        cefr: B2
+        prerequisites: [word_order_syntax]
+      - key: c1_inversion_clauses
+        label_fr: "Inversions négatives & propositions complexes C1"
+        cefr: C1
+        prerequisites: [tenses_aspect, coherence_connectors]
+
+  vocabulary:
+    label_fr: Vocabulary
+    toefl_2026_format: "Socle transversal A2–C1"
+    subskills:
+      - key: academic_word_list
+        label_fr: "Vocabulaire académique haute fréquence"
+        cefr: B2
+        prerequisites: []
+      - key: synonyms_paraphrase
+        label_fr: "Synonymes & paraphrases TOEFL"
+        cefr: B2
+        prerequisites: [academic_word_list]
+      - key: french_false_friends
+        label_fr: "Faux amis francophones"
+        cefr: B1
+        prerequisites: []
+      - key: context_meaning
+        label_fr: "Sens en contexte & nuances C1"
+        cefr: C1
+        prerequisites: [academic_word_list, synonyms_paraphrase]

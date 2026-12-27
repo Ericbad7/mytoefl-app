@@ -1,30 +1,451 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+import 'dart:convert';
+import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:toefl/main.dart';
+import 'package:toefl/core/ai/ai_coach_service.dart';
+import 'package:toefl/core/ai/ai_engine_client.dart';
+import 'package:toefl/core/ai/rubric_grading_service.dart';
+import 'package:toefl/core/audio/natural_tts_service.dart';
+import 'package:toefl/core/audio/speaking_recorder_service.dart';
+import 'package:toefl/core/intelligence/adaptive_ranker_service.dart';
+import 'package:toefl/core/intelligence/intelligence_models.dart';
+import 'package:toefl/core/intelligence/intelligence_repository.dart';
+import 'package:toefl/core/intelligence/learner_analyst_service.dart';
+import 'package:toefl/core/intelligence/readiness_evaluator_service.dart';
+import 'package:toefl/core/intelligence/study_roadmap_planner.dart';
+import 'package:toefl/core/local/local_models.dart';
+import 'package:toefl/core/resources/auto_test_harvester.dart';
+import 'package:toefl/models/coach/coach_content.dart';
+import 'package:toefl/pages/courses/level_gate_exam_page.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  group('ToeflScoreScale (ETS 2026 1..6 scale + Pré-A1→C2)', () {
+    test('rounds values to nearest 0.5 and clamps to [1.0, 6.0]', () {
+      expect(ToeflScoreScale.roundToHalf(0.2), 1.0);
+      expect(ToeflScoreScale.roundToHalf(3.24), 3.0);
+      expect(ToeflScoreScale.roundToHalf(3.26), 3.5);
+      expect(ToeflScoreScale.roundToHalf(4.75), 5.0);
+      expect(ToeflScoreScale.roundToHalf(7.5), 6.0);
+    });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    test('maps bands to expected CEFR buckets and comparable /120 scores', () {
+      expect(ToeflScoreScale.cefrForBand(1.0), 'Pré-A1');
+      expect(ToeflScoreScale.cefrForBand(1.5), 'A1');
+      expect(ToeflScoreScale.cefrForBand(2.0), 'A2');
+      expect(ToeflScoreScale.cefrForBand(3.0), 'B1');
+      expect(ToeflScoreScale.cefrForBand(4.0), 'B2');
+      expect(ToeflScoreScale.cefrForBand(5.0), 'C1');
+      expect(ToeflScoreScale.cefrForBand(6.0), 'C2');
+      expect(ToeflScoreScale.comparable120(5.0), 98);
+      expect(ToeflScoreScale.comparable120(4.0), 76);
+    });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    test('computes overallScore as rounded average of 4 skills', () {
+      const p = LocalUserProfile(
+        readingScore: 4.5,
+        listeningScore: 4.0,
+        writingScore: 3.5,
+        speakingScore: 4.0,
+      );
+      expect(p.overallScore, 4.0);
+      expect(p.weakestSkill, 'writing');
+    });
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  group('Phase 2 Curriculum Pré-A1 → A2 & Graded Vocab Integrity', () {
+    test('curriculum_pre_a1_a2.json covers Pré-A1, A1, A2 with valid quizzes', () {
+      final raw = File('assets/json/curriculum_pre_a1_a2.json').readAsStringSync();
+      final list = json.decode(raw) as List<dynamic>;
+      expect(list.length, 14);
+
+      final levels = <String>{};
+      for (final item in list) {
+        final m = item as Map<String, dynamic>;
+        levels.add(m['level'] as String);
+        final guided = m['guided_practice'] as List<dynamic>;
+        expect(guided.length, greaterThanOrEqualTo(2));
+        final quiz = m['quiz'] as List<dynamic>;
+        expect(quiz.length, 6);
+        for (final q in quiz) {
+          final qm = q as Map<String, dynamic>;
+          final choices = (qm['choices'] as List).map((e) => e.toString()).toList();
+          expect(choices.length, 4);
+          expect(choices.toSet().length, 4);
+          expect(choices, contains(qm['answer']));
+        }
+      }
+      expect(levels, containsAll(['Pré-A1', 'A1', 'A2']));
+    });
+
+    test('vocab_graded_a1_c1.json spans Pré-A1 through C1 with unique IDs', () {
+      final raw = File('assets/json/vocab_graded_a1_c1.json').readAsStringSync();
+      final list = json.decode(raw) as List<dynamic>;
+      expect(list.length, greaterThanOrEqualTo(50));
+      final ids = list.map((e) => (e as Map)['id'] as String).toList();
+      expect(ids.toSet().length, ids.length);
+      final levels = list.map((e) => (e as Map)['level'] as String).toSet();
+      expect(levels, containsAll(['Pré-A1', 'A1', 'A2', 'B1', 'B2', 'C1']));
+    });
+
+    test('LevelGateExamPage progresses CEFR tiers in strict order', () {
+      expect(LevelGateExamPage.nextLevelFor('Pré-A1'), 'A1');
+      expect(LevelGateExamPage.nextLevelFor('A1'), 'A2');
+      expect(LevelGateExamPage.nextLevelFor('A2'), 'B1');
+      expect(LevelGateExamPage.nextLevelFor('B1'), 'B2');
+      expect(LevelGateExamPage.nextLevelFor('B2'), 'C1');
+      expect(LevelGateExamPage.nextLevelFor('C1'), isNull);
+    });
+
+    test('IntelligenceRepository includes 30 subskills from Pré-A1 to C1', () {
+      expect(IntelligenceRepository.curriculumSubskills.length, 30);
+      final cefrs =
+          IntelligenceRepository.curriculumSubskills.map((s) => s.cefr).toSet();
+      expect(cefrs, containsAll(['Pré-A1', 'A1', 'A2', 'B1', 'B2', 'C1']));
+    });
+  });
+
+  group('LearnerAnalystService subskill inference', () {
+    test('maps foundation and TOEFL 2026 topics accurately', () {
+      expect(
+        LearnerAnalystService.inferSubskillKey('listening', 'Atelier Phonétique — Paires minimales'),
+        'pre_a1_phonetics',
+      );
+      expect(
+        LearnerAnalystService.inferSubskillKey('grammar', 'Verbe BE am is are'),
+        'a1_be_have_svo',
+      );
+      expect(
+        LearnerAnalystService.inferSubskillKey('reading', 'Complete the Words'),
+        'complete_the_words',
+      );
+      expect(
+        LearnerAnalystService.inferSubskillKey('writing', 'Despite vs Although'),
+        'coherence_connectors',
+      );
+      expect(
+        LearnerAnalystService.inferSubskillKey('writing', 'Inversion C1 Not only'),
+        'c1_inversion_clauses',
+      );
+      expect(
+        LearnerAnalystService.inferSubskillKey('speaking', 'Listen and Repeat #1'),
+        'listen_and_repeat',
+      );
+    });
+  });
+
+  group('AutoTestHarvesterService offline fallback quality', () {
+    test('produces 4 distinct real English words including target', () {
+      const extract =
+          'Bioluminescence enables deep-sea organisms to produce visible light through '
+          'a chemical reaction involving luciferin, oxygen, and specialized enzymes. '
+          'Marine biologists emphasize its importance for camouflage and predation.';
+      final choices = AutoTestHarvesterService.buildRealFallbackDistractors(
+        'organisms',
+        extract,
+      );
+      expect(choices.length, 4);
+      expect(choices.toSet().length, 4);
+      expect(choices, contains('organisms'));
+      for (final c in choices) {
+        expect(c.contains('organing'), isFalse);
+        expect(c.contains('organtion'), isFalse);
+      }
+    });
+  });
+
+  group('AiCoachService & CoachMessageParser', () {
+    test('sanitizes pasted Gemini API keys cleanly', () {
+      expect(
+        AiCoachService.sanitizeApiKey('  "AIzaSyTest_123\n456"  '),
+        'AIzaSyTest_123456',
+      );
+    });
+
+    test('encodes and parses v2 structured lesson cards', () {
+      final meta = CoachMessageParser.encodeMeta(
+        mode: 'gemini',
+        structuredCard: const {
+          'type': 'lesson',
+          'title': 'Present Perfect',
+          'level': 'B1',
+        },
+      );
+      final parsed = CoachMessageParser.parse(
+        content: 'Present Perfect',
+        contextTag: meta,
+      );
+      expect(parsed.isLesson, isTrue);
+      expect(parsed.data['title'], 'Present Perfect');
+    });
+  });
+
+  group('NaturalTtsService language detection', () {
+    test('distinguishes French explanations from English passages', () {
+      expect(
+        NaturalTtsService.isPredominantlyFrench(
+          'Bonjour ! Voici la règle essentielle pour les temps verbaux avec un exemple.',
+        ),
+        isTrue,
+      );
+      expect(
+        NaturalTtsService.isPredominantlyFrench(
+          'Although renewable energy requires initial investment, long-term savings are substantial.',
+        ),
+        isFalse,
+      );
+    });
+  });
+
+  group('Phase 3 Acoustic Metrics, Multimodal Rubric & Multi-Accent Listening', () {
+    test('computeAcousticMetrics detects speech ratio and >= 1.2s long pauses', () {
+      final samples = <int>[
+        0, 0, // leading silence (ignored before speech)
+        3200, 4100, 2900, 3500, // active speech (4)
+        200, 150, 100, 120, 180, 140, // 6×200ms = 1.2s pause (1 long pause)
+        3000, 3800, 4000, 3100, // active speech (4)
+      ];
+      final res = SpeakingRecorderService.computeAcousticMetrics(samples);
+      expect(res.longPauseCount, 1);
+      expect(res.activeSpeechRatio, 0.5);
+    });
+
+    test('RubricGradingService.parseRubricJson parses 4 analytical criteria', () {
+      const sampleJson = '''
+      ```json
+      {
+        "overall_band": 4.4,
+        "heard_transcript": "I prefer hands-on projects because...",
+        "summary_fr": "Bonne clarté générale.",
+        "criteria": [
+          {"label_fr": "Prononciation & Prosodie", "band": 4.5, "note_fr": "Bon rythme"},
+          {"label_fr": "Fluidité & Débit", "band": 4.0, "note_fr": "Peu d'hésitations"},
+          {"label_fr": "Grammaire & Vocabulaire", "band": 4.5, "note_fr": "Structures variées"},
+          {"label_fr": "Développement des idées", "band": 4.5, "note_fr": "Exemple concret"}
+        ],
+        "corrections": ["I am agree -> I agree"],
+        "next_step_fr": "Travailler le son TH."
+      }
+      ```
+      ''';
+      final parsed = RubricGradingService.parseRubricJson(
+        sampleJson,
+        isOnline: true,
+        acousticEvaluated: true,
+      );
+      expect(parsed, isNotNull);
+      expect(parsed!.overallBand, 4.5);
+      expect(parsed.acousticEvaluated, isTrue);
+      expect(parsed.criteria.length, 4);
+      expect(parsed.corrections.length, 1);
+    });
+
+    test('exam_bank_2026.json has 3 Listening items per stage with multi-accent tags', () {
+      final raw = File('assets/json/exam_bank_2026.json').readAsStringSync();
+      final map = json.decode(raw) as Map<String, dynamic>;
+      final listening = map['listening'] as Map<String, dynamic>;
+      final accents = <String>{};
+      for (final key in ['stage1', 'stage2_standard', 'stage2_advanced']) {
+        final list = listening[key] as List<dynamic>;
+        expect(list.length, 3);
+        for (final item in list) {
+          final acc = (item as Map)['accent'] as String?;
+          expect(acc, isNotNull);
+          accents.add(acc!);
+        }
+      }
+      expect(accents, containsAll(['US', 'UK', 'AU']));
+    });
+  });
+
+  group('Phase 4 Roadmap J-XX Planner & Exam Readiness Gate', () {
+    test('StudyRoadmapPlanner routes taper (J-5), intensive (J-20) & foundations (Pré-A1)', () {
+      final now = DateTime(2026, 6, 1);
+      const b2Profile = LocalUserProfile(level: 'B2', targetScore: 5.0);
+      const preA1Profile = LocalUserProfile(level: 'Pré-A1', targetScore: 4.5);
+
+      final taper = StudyRoadmapPlanner.computePhase(
+        profile: b2Profile,
+        examDate: now.add(const Duration(days: 5)),
+        now: now,
+      );
+      expect(taper.code, 'taper');
+      expect(taper.prioritizeLightReview, isTrue);
+
+      final sprint = StudyRoadmapPlanner.computePhase(
+        profile: b2Profile,
+        examDate: now.add(const Duration(days: 20)),
+        now: now,
+      );
+      expect(sprint.code, 'intensive');
+      expect(sprint.prioritizeSimulations, isTrue);
+
+      final beginner = StudyRoadmapPlanner.computePhase(
+        profile: preA1Profile,
+        examDate: now.add(const Duration(days: 25)),
+        now: now,
+      );
+      expect(beginner.code, 'foundations');
+      expect(beginner.recommendedMocksPerWeek, 0);
+    });
+
+    test('ReadinessEvaluatorService enforces strict simulations & balanced 4-skill floor', () {
+      const strongProfile = LocalUserProfile(
+        level: 'C1',
+        targetScore: 5.0,
+        readingScore: 5.0,
+        listeningScore: 5.0,
+        writingScore: 4.5,
+        speakingScore: 5.0,
+      );
+      final notReadyYet = ReadinessEvaluatorService.computeReadiness(
+        profile: strongProfile,
+        simulations: const [],
+        sessionCount: 4,
+        activeMistakeCount: 8,
+      );
+      expect(notReadyYet.isReady, isFalse);
+
+      final ready = ReadinessEvaluatorService.computeReadiness(
+        profile: strongProfile,
+        simulations: const [
+          ExamSimulationRecord(
+            readingBand: 5.0,
+            listeningBand: 5.0,
+            writingBand: 5.0,
+            speakingBand: 5.0,
+            overallBand: 5.0,
+            strictMode: true,
+            durationMinutes: 45,
+            createdAt: '2026-06-01',
+          ),
+          ExamSimulationRecord(
+            readingBand: 5.5,
+            listeningBand: 5.0,
+            writingBand: 4.5,
+            speakingBand: 5.0,
+            overallBand: 5.0,
+            strictMode: true,
+            durationMinutes: 45,
+            createdAt: '2026-06-05',
+          ),
+        ],
+        sessionCount: 14,
+        activeMistakeCount: 2,
+      );
+      expect(ready.isReady, isTrue);
+      expect(ready.readinessPercent, greaterThanOrEqualTo(95));
+    });
+  });
+
+  group('Phase 5 On-Device Adaptive Ranker & Enriched Bank', () {
+    test('AdaptiveRankerService scores weak aligned subskills higher and updates weights', () {
+      const weakAligned = RankerCandidate(
+        subskill: SubskillMastery(
+          subskillKey: 'write_an_email',
+          domain: 'writing',
+          labelFr: 'Write an Email',
+          cefrLevel: 'B2',
+          masteryPct: 30,
+          attempts: 3,
+          correctCount: 1,
+          confidence: 0.6,
+          lastPracticedAt: '',
+        ),
+        masteryGap: 0.7,
+        mistakePressure: 0.8,
+        cefrAlignment: 1.0,
+        recencyNovelty: 0.9,
+      );
+      const strongSub = RankerCandidate(
+        subskill: SubskillMastery(
+          subskillKey: 'daily_life_scanning',
+          domain: 'reading',
+          labelFr: 'Daily Life',
+          cefrLevel: 'B1',
+          masteryPct: 92,
+          attempts: 5,
+          correctCount: 5,
+          confidence: 0.9,
+          lastPracticedAt: '',
+        ),
+        masteryGap: 0.08,
+        mistakePressure: 0.0,
+        cefrAlignment: 0.5,
+        recencyNovelty: 0.2,
+      );
+
+      final sWeak = AdaptiveRankerService.scoreCandidate(
+        weakAligned,
+        AdaptiveRankerService.defaultWeights,
+      );
+      final sStrong = AdaptiveRankerService.scoreCandidate(
+        strongSub,
+        AdaptiveRankerService.defaultWeights,
+      );
+      expect(sWeak, greaterThan(sStrong));
+
+      final updated = AdaptiveRankerService.applyGradientUpdate(
+        weights: AdaptiveRankerService.defaultWeights,
+        masteryGap: 0.7,
+        mistakePressure: 0.8,
+        cefrAlignment: 1.0,
+        recencyNovelty: 0.9,
+        scoreDelta: 18.0,
+      );
+      expect(updated['mastery_gap']!,
+          greaterThan(AdaptiveRankerService.defaultWeights['mastery_gap']!));
+    });
+
+    test('exam_bank_2026.json contains enriched Reading, Writing & Speaking banks', () {
+      final raw = File('assets/json/exam_bank_2026.json').readAsStringSync();
+      final map = json.decode(raw) as Map<String, dynamic>;
+      expect((map['reading']['stage1'] as List).length, greaterThanOrEqualTo(6));
+      expect((map['reading']['stage2_advanced'] as List).length,
+          greaterThanOrEqualTo(5));
+      expect((map['writing']['emails'] as List).length, greaterThanOrEqualTo(3));
+      expect((map['writing']['discussions'] as List).length,
+          greaterThanOrEqualTo(3));
+      expect((map['speaking']['interviews'] as List).length,
+          greaterThanOrEqualTo(3));
+    });
+  });
+
+  group('MYTOEFL AI ENGINE Flutter Bridge', () {
+    test('normalizes backend URLs cleanly', () {
+      expect(AiEngineClient.normalizeBaseUrl('  https://api.mytoefl.app/// '),
+          'https://api.mytoefl.app');
+      expect(AiEngineClient.normalizeBaseUrl('http://192.168.1.20:8000/'),
+          'http://192.168.1.20:8000');
+      expect(AiEngineClient.normalizeBaseUrl('engine.mytoefl.fr'),
+          'https://engine.mytoefl.fr');
+      expect(AiEngineClient.normalizeBaseUrl('   '), '');
+    });
+
+    test('parses /v1/orchestrate/turn structured lesson and citations', () {
+      final reply = AiEngineClient.parseOrchestrateResponse({
+        'type': 'lesson',
+        'text': 'Present Simple & Questions',
+        'provider': 'gemini',
+        'is_online': true,
+        'cefr_level': 'A1',
+        'card': {
+          'type': 'lesson',
+          'title': 'Present Simple & Questions',
+          'level': 'A1',
+        },
+        'sources': [
+          {
+            'title': 'Open Grammar Guide',
+            'url': 'https://example.edu/grammar',
+            'license': 'CC-BY-SA-4.0',
+          }
+        ],
+      });
+      expect(reply.isOnline, isTrue);
+      expect(reply.modelUsed, 'MYTOEFL Engine (gemini)');
+      expect(reply.structuredCard?['type'], 'lesson');
+      expect(reply.citations.length, 1);
+      expect(reply.citations.first.title, 'Open Grammar Guide');
+    });
   });
 }

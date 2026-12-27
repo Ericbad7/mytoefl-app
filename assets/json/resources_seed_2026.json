@@ -1,0 +1,362 @@
+{
+  "schema": "toefl_resources_v1",
+  "bundle_version": "2026.12.seed1",
+  "published_at": "2026-12-26T12:00:00Z",
+  "sources": [
+    {
+      "id": "src-ets-official",
+      "name": "ETS TOEFL iBT Official Guide (Metadata)",
+      "base_url": "https://www.ets.org/toefl/test-takers/ibt.html",
+      "category": "official_toefl",
+      "license_mode": "metadata_only",
+      "license_name": "ETS Copyright — Metadata & Original Summary Only",
+      "trust_score": 1.0
+    },
+    {
+      "id": "src-mytoefl-open-grammar",
+      "name": "MYTOEFL Open Grammar & Connectors Library",
+      "base_url": "https://mytoefl.local/open-grammar",
+      "category": "english_learning",
+      "license_mode": "open_full",
+      "license_name": "CC-BY-4.0 (Original Educational Content)",
+      "trust_score": 0.95
+    },
+    {
+      "id": "src-open-academic-reading",
+      "name": "Open Academic Reading Corpus (CC-BY)",
+      "base_url": "https://mytoefl.local/open-reading",
+      "category": "reading",
+      "license_mode": "open_full",
+      "license_name": "CC-BY-4.0",
+      "trust_score": 0.92
+    },
+    {
+      "id": "src-open-listening-scripts",
+      "name": "Open Campus & Lecture Listening Scripts",
+      "base_url": "https://mytoefl.local/open-listening",
+      "category": "listening",
+      "license_mode": "open_full",
+      "license_name": "CC-BY-4.0 (TTS Offline Ready)",
+      "trust_score": 0.92
+    },
+    {
+      "id": "src-writing-2026-guide",
+      "name": "TOEFL 2026 Writing Playbook",
+      "base_url": "https://mytoefl.local/writing-2026",
+      "category": "writing",
+      "license_mode": "open_full",
+      "license_name": "CC-BY-4.0",
+      "trust_score": 0.94
+    },
+    {
+      "id": "src-speaking-2026-guide",
+      "name": "TOEFL 2026 Speaking Playbook",
+      "base_url": "https://mytoefl.local/speaking-2026",
+      "category": "speaking",
+      "license_mode": "open_full",
+      "license_name": "CC-BY-4.0",
+      "trust_score": 0.94
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc-ets-format-2026",
+      "source_id": "src-ets-official",
+      "title": "Format officiel TOEFL iBT 2026 et barème 1–6 (CECRL)",
+      "url": "https://www.ets.org/toefl/test-takers/ibt/about.html",
+      "category": "official_toefl",
+      "cefr_level": "ALL",
+      "target_band": 5.0,
+      "summary_fr": "Synthèse officielle du format TOEFL iBT entré en vigueur le 21 janvier 2026 : 4 sections (~2h), Reading & Listening adaptatifs en 2 étapes, nouvelles tâches Writing et Speaking, et notation principale de 1 à 6 alignée sur le CECRL.",
+      "content_body": "Structure officielle TOEFL iBT 2026 (~2 heures) :\n1. Reading (adaptatif 2 étapes, ~30 min) : Complete the Words (C-Test), Read in Daily Life, Read an Academic Passage.\n2. Listening (adaptatif 2 étapes, ~29 min) : Listen and Choose a Response, Conversation, Campus Announcement, Academic Talk.\n3. Writing (~23 min) : Build a Sentence (10 items), Write an Email (7 min), Write for an Academic Discussion (10 min).\n4. Speaking (~8 min) : Listen and Repeat (7 phrases), Take an Interview (4 questions enchaînées).\n\nBarème officiel 1–6 (incréments de 0,5) :\n- 6,0 = C2 (~117/120)\n- 5,0 = C1 (~98/120) — niveau recommandé pour un Master sélectif\n- 4,0 = B2 (~76/120)\n- 3,0 = B1 (~52/120)",
+      "external_ref": "https://www.ets.org/toefl/test-takers/ibt/about.html",
+      "license_mode": "metadata_only",
+      "attribution": "Synthèse originale basée sur les spécifications publiques ETS TOEFL iBT 2026.",
+      "quality_score": 0.98,
+      "toefl_relevance": 1.0,
+      "tags": ["format_2026", "scoring", "cefr", "ets", "overview"],
+      "chunks": [
+        {
+          "heading": "Les 4 sections TOEFL iBT 2026",
+          "text": "Le TOEFL iBT 2026 dure environ 2 heures dans l'ordre : Reading (adaptatif 2 étapes : Complete the Words, Read in Daily Life, Academic Passage), Listening (adaptatif 2 étapes : Listen and Choose a Response, Conversation, Announcement, Academic Talk), Writing (Build a Sentence, Write an Email, Academic Discussion) et Speaking (Listen and Repeat, Take an Interview).",
+          "keywords": "toefl 2026 format sections reading listening writing speaking adaptatif duree"
+        },
+        {
+          "heading": "Notation officielle 1 à 6 et équivalence CECRL",
+          "text": "Chaque section et le score global sont notés de 1,0 à 6,0 par pas de 0,5 : 3,0 correspond à B1, 4,0 à B2, 5,0 à C1 (souvent requis pour un Master), et 6,0 à C2. Pendant la période de transition, ETS fournit également un score comparable sur 120.",
+          "keywords": "score bareme note 1 6 cecrl b1 b2 c1 c2 120 ets"
+        }
+      ]
+    },
+    {
+      "id": "doc-connectors-contrast",
+      "source_id": "src-mytoefl-open-grammar",
+      "title": "Connecteurs de contraste : Although, However et Despite",
+      "url": "https://mytoefl.local/open-grammar/contrast-connectors",
+      "category": "english_learning",
+      "cefr_level": "B2",
+      "target_band": 5.0,
+      "summary_fr": "Différence grammaticale exacte entre Although / Even though (+ sujet + verbe), Despite / In spite of (+ nom ou V-ing) et However (adverbe de liaison entre deux phrases).",
+      "content_body": "Règle d'or pour viser 5/6 (C1) en Writing et Build a Sentence :\n\n1. ALTHOUGH / EVEN THOUGH / THOUGH (conjonctions de subordination)\nStructure : Although + Sujet + Verbe, proposition principale.\nExemple : Although the seminar was long, the professor kept everyone engaged.\nPiège : ne jamais mettre 'but' dans la même phrase après 'although'.\n\n2. DESPITE / IN SPITE OF (prépositions)\nStructure : Despite + Groupe nominal / V-ing / the fact that + S+V.\nExemple : Despite the heavy workload, she submitted the essay on time.\nExemple : Despite feeling exhausted, he completed the mock test.\nPiège francophone : JAMAIS 'despite of' (c'est 'despite' seul OU 'in spite of').\n\n3. HOWEVER (adverbe de transition)\nStructure : Phrase 1. However, Phrase 2. (ou Phrase 1; however, Phrase 2.)\nExemple : Tuition fees have increased; however, scholarships remain widely available.\nPiège : ne jamais utiliser 'however' avec une simple virgule pour relier deux propositions indépendantes (comma splice).",
+      "external_ref": "",
+      "license_mode": "open_full",
+      "attribution": "MYTOEFL Open Grammar Library (CC-BY-4.0)",
+      "quality_score": 0.97,
+      "toefl_relevance": 0.98,
+      "tags": ["connectors", "although", "however", "despite", "grammar", "writing"],
+      "chunks": [
+        {
+          "heading": "Although / Even though (+ Sujet + Verbe)",
+          "text": "Although, Even though et Though sont des conjonctions suivies d'une proposition complète (Sujet + Verbe). Exemple : 'Although the schedule is tight, I study 45 minutes daily.' Ne combine jamais 'although' et 'but' dans la même phrase.",
+          "keywords": "although even though though contrast clause subject verb but"
+        },
+        {
+          "heading": "Despite / In spite of (+ Nom ou V-ing)",
+          "text": "Despite et In spite of sont des prépositions suivies d'un groupe nominal, d'un pronom ou d'un verbe en -ing. Exemple : 'Despite the tight deadline, the research team finished on time.' Ne dis jamais 'despite of' ; utilise 'despite + nom' ou 'despite the fact that + sujet + verbe'.",
+          "keywords": "despite in spite of noun gerund ving preposition despite of"
+        },
+        {
+          "heading": "However (adverbe de liaison entre deux phrases)",
+          "text": "However relie deux phrases indépendantes et demande un point ou un point-virgule avant lui, suivi d'une virgule : 'Online courses offer flexibility; however, in-person seminars foster deeper debate.' Évite le comma splice avec une simple virgule.",
+          "keywords": "however transition semicolon punctuation contrast writing c1"
+        }
+      ]
+    },
+    {
+      "id": "doc-present-perfect-since-for",
+      "source_id": "src-mytoefl-open-grammar",
+      "title": "Present Perfect vs Past Simple (Since, For, Ago)",
+      "url": "https://mytoefl.local/open-grammar/present-perfect",
+      "category": "english_learning",
+      "cefr_level": "B1",
+      "target_band": 4.0,
+      "summary_fr": "Éviter l'erreur la plus fréquente des francophones : choisir entre Present Perfect (lien au présent, since/for) et Past Simple (date passée révolue, yesterday/in 2023/ago).",
+      "content_body": "1. PAST SIMPLE : action datée et terminée dans le passé.\nMarqueurs : yesterday, last week, in 2023, two months ago, when I was in high school.\nExemple : I took my first practice test two weeks ago.\n\n2. PRESENT PERFECT (have/has + V3) & PRESENT PERFECT CONTINUOUS (have/has been + V-ing) : action commencée dans le passé qui continue ou a un impact au présent.\n- FOR + durée : for three years, for six weeks, for a long time.\n- SINCE + point de départ précis : since 2022, since Monday, since I moved to Paris.\n\nPiège francophone : 'J'étudie l'anglais depuis 3 ans' ne se traduit PAS par 'I study English since 3 years', mais par 'I have been studying English for 3 years.'",
+      "external_ref": "",
+      "license_mode": "open_full",
+      "attribution": "MYTOEFL Open Grammar Library (CC-BY-4.0)",
+      "quality_score": 0.96,
+      "toefl_relevance": 0.95,
+      "tags": ["present_perfect", "past_simple", "since", "for", "tenses", "grammar"],
+      "chunks": [
+        {
+          "heading": "Past Simple vs Present Perfect",
+          "text": "Le Past Simple s'emploie avec tout marqueur passé terminé (yesterday, last year, in 2022, three days ago). Le Present Perfect (have/has + participe passé) s'emploie quand l'action reste liée au présent ou n'est pas datée.",
+          "keywords": "past simple present perfect yesterday ago last week tenses"
+        },
+        {
+          "heading": "Since vs For (durée en cours)",
+          "text": "Devant une durée (for three months, for two years), utilise toujours 'for'. Devant un point de départ (since 2021, since September), utilise 'since'. Jamais le présent simple avec 'since' ou 'for' pour une action en cours : dis 'I have been studying English for 3 years.'",
+          "keywords": "since for duration present perfect continuous french trap"
+        }
+      ]
+    },
+    {
+      "id": "doc-c1-inversion-build-sentence",
+      "source_id": "src-mytoefl-open-grammar",
+      "title": "Inversion négative et structures C1 pour Build a Sentence",
+      "url": "https://mytoefl.local/open-grammar/c1-inversion",
+      "category": "english_learning",
+      "cefr_level": "C1",
+      "target_band": 5.5,
+      "summary_fr": "Maîtriser l'inversion auxiliaire-sujet après Not only, Rarely, Seldom, Never et Under no circumstances pour briller en Writing 2026.",
+      "content_body": "Quand un adverbe négatif ou restrictif est placé en début de phrase pour insister, l'anglais inverse l'auxiliaire et le sujet (comme dans une question) :\n\nStructure : Adverbe négatif + Auxiliaire (do/does/did/have/can/will) + Sujet + Verbe.\n\nExemples C1 :\n- Not only did the experiment confirm the theory, but it also uncovered a faster method.\n- Rarely have universities seen such rapid adoption of digital labs.\n- Under no circumstances should students share exam materials.\n- Little did the researchers realize how influential the paper would become.",
+      "external_ref": "",
+      "license_mode": "open_full",
+      "attribution": "MYTOEFL Open Grammar Library (CC-BY-4.0)",
+      "quality_score": 0.95,
+      "toefl_relevance": 0.94,
+      "tags": ["inversion", "not_only", "build_a_sentence", "c1", "grammar"],
+      "chunks": [
+        {
+          "heading": "Règle de l'inversion négative C1",
+          "text": "Après Not only, Rarely, Seldom, Never, Little ou Under no circumstances en tête de phrase, on applique l'ordre Auxiliaire + Sujet + Verbe : 'Not only did the study confirm the hypothesis, but it also revealed new patterns.'",
+          "keywords": "inversion not only rarely seldom never auxiliary subject build a sentence c1"
+        }
+      ]
+    },
+    {
+      "id": "doc-french-false-friends",
+      "source_id": "src-mytoefl-open-grammar",
+      "title": "Faux amis & pièges francophones fréquents au TOEFL",
+      "url": "https://mytoefl.local/open-grammar/french-traps",
+      "category": "english_learning",
+      "cefr_level": "B1",
+      "target_band": 4.5,
+      "summary_fr": "Les 12 erreurs typiques des candidats francophones en Writing et Speaking : indénombrables, prépositions et faux amis académiques.",
+      "content_body": "Indénombrables (jamais de -s, jamais 'a/an') :\n- information (pas 'informations'), advice (pas 'advices'), research (pas 'researches'), equipment, evidence, knowledge.\n\nPrépositions & calques à éviter :\n- I agree (jamais 'I am agree')\n- depend on (jamais 'depend of')\n- explain to me (jamais 'explain me')\n- participate in / focus on / consist of / result in\n\nFaux amis courants en Reading/Listening :\n- actually = en fait (pas 'actuellement' → currently)\n- eventually = finalement, au bout du compte (pas 'éventuellement' → possibly)\n- sensible = raisonnable (pas 'sensible' → sensitive)\n- library = bibliothèque (pas 'librairie' → bookstore)",
+      "external_ref": "",
+      "license_mode": "open_full",
+      "attribution": "MYTOEFL Open Grammar Library (CC-BY-4.0)",
+      "quality_score": 0.96,
+      "toefl_relevance": 0.96,
+      "tags": ["false_friends", "uncountable", "prepositions", "vocabulary", "french_traps"],
+      "chunks": [
+        {
+          "heading": "Indénombrables et prépositions piégeuses",
+          "text": "En anglais académique, information, advice, research, evidence et equipment sont indénombrables (pas de -s). On dit 'I agree', 'depend on', 'explain something to someone', 'focus on' et 'participate in'.",
+          "keywords": "information advice research uncountable agree depend on explain to french traps"
+        },
+        {
+          "heading": "Faux amis TOEFL : actually, eventually, sensible",
+          "text": "Actually signifie 'en fait' (actuellement = currently). Eventually signifie 'finalement / à terme' (éventuellement = possibly). Sensible signifie 'raisonnable' (sensible = sensitive). Library est la bibliothèque.",
+          "keywords": "actually eventually sensible sensitive currently library faux amis vocabulary"
+        }
+      ]
+    },
+    {
+      "id": "doc-reading-urban-heat",
+      "source_id": "src-open-academic-reading",
+      "title": "Reading Académique : Urban Heat Islands & Green Roofs",
+      "url": "https://mytoefl.local/open-reading/urban-heat-islands",
+      "category": "reading",
+      "cefr_level": "B2",
+      "target_band": 5.0,
+      "summary_fr": "Passage académique libre de droits (sciences environnementales) pour s'entraîner au Reading 2026 : cause/effet, inférence et vocabulaire en contexte.",
+      "content_body": "Metropolitan areas consistently record higher temperatures than surrounding rural regions, a phenomenon known as the urban heat island (UHI) effect. Dark asphalt roads and concrete rooftops absorb solar radiation throughout the day and release it slowly after sunset, keeping nighttime temperatures up to four degrees Celsius warmer than nearby farmland.\n\nTo mitigate this effect, urban planners have increasingly turned to vegetated or 'green' roofs. By replacing bare membrane surfaces with shallow soil layers and drought-tolerant plants, buildings gain natural insulation and cool the surrounding air through evapotranspiration. Field studies in temperate cities indicate that widespread green-roof adoption can reduce peak summer cooling demand by 15 to 25 percent while also retaining stormwater runoff.\n\nNevertheless, structural constraints limit universal implementation. Older buildings often lack the load-bearing capacity required to support saturated soil, making reflective 'cool roofs' coated with high-albedo paint a more cost-effective alternative in historic districts.",
+      "external_ref": "",
+      "license_mode": "open_full",
+      "attribution": "Open Academic Reading Corpus (CC-BY-4.0)",
+      "quality_score": 0.94,
+      "toefl_relevance": 0.95,
+      "tags": ["reading", "academic_passage", "environment", "inference", "vocabulary"],
+      "chunks": [
+        {
+          "heading": "Cause de l'îlot de chaleur urbain",
+          "text": "Metropolitan areas record higher temperatures than rural regions (urban heat island effect) because dark asphalt and concrete absorb solar radiation and release heat slowly after sunset, raising nighttime temperatures up to 4°C.",
+          "keywords": "reading urban heat island asphalt concrete radiation temperature academic"
+        },
+        {
+          "heading": "Green roofs vs Cool roofs (nuance & limites)",
+          "text": "Green roofs lower summer cooling demand by 15–25% via evapotranspiration and retain stormwater, yet older buildings often lack load-bearing capacity, making reflective high-albedo cool roofs a cost-effective alternative.",
+          "keywords": "green roofs evapotranspiration stormwater load-bearing cool roofs albedo mitigate"
+        }
+      ]
+    },
+    {
+      "id": "doc-reading-daily-life",
+      "source_id": "src-open-academic-reading",
+      "title": "Reading Daily Life : Emails campus, avis & horaires",
+      "url": "https://mytoefl.local/open-reading/daily-life-strategies",
+      "category": "reading",
+      "cefr_level": "B1",
+      "target_band": 4.0,
+      "summary_fr": "Méthode rapide pour la nouvelle tâche Reading 2026 'Read in Daily Life' : repérer l'objectif, la date limite, les exceptions et les détails implicites en moins de 45 secondes.",
+      "content_body": "Dans 'Read in Daily Life' (nouveauté TOEFL 2026), les textes sont courts et concrets : emails de professeurs, avis de bibliothèque, horaires de navette ou annonces de club étudiant.\n\nStratégie en 3 étapes :\n1. Lis l'objet (Subject) et la première phrase pour identifier l'intention (annonce de changement, rappel de deadline, demande d'inscription).\n2. Repère les mots d'exception : 'except', 'unless', 'however', 'prior to', 'no later than'. Les pièges portent presque toujours sur une condition ou une heure modifiée.\n3. Vérifie qui doit agir : tous les étudiants ou seulement un sous-groupe (ex. 'first-year residents only').",
+      "external_ref": "",
+      "license_mode": "open_full",
+      "attribution": "Open Academic Reading Corpus (CC-BY-4.0)",
+      "quality_score": 0.93,
+      "toefl_relevance": 0.96,
+      "tags": ["reading", "daily_life", "strategy", "scanning", "b1"],
+      "chunks": [
+        {
+          "heading": "Stratégie Read in Daily Life (TOEFL 2026)",
+          "text": "Repère d'abord l'objet et l'intention de l'email ou de l'avis, puis scanne les marqueurs d'exception (unless, except, no later than, prior to) et vérifie le public concerné avant de choisir la réponse.",
+          "keywords": "read in daily life email notice schedule strategy scanning deadline exception"
+        }
+      ]
+    },
+    {
+      "id": "doc-listening-library-script",
+      "source_id": "src-open-listening-scripts",
+      "title": "Listening Script (TTS) : Campus Library Research Workshop",
+      "url": "https://mytoefl.local/open-listening/library-workshop",
+      "category": "listening",
+      "cefr_level": "B2",
+      "target_band": 4.5,
+      "summary_fr": "Script d'annonce et de conversation campus prêt pour l'écoute TTS hors ligne : prise de notes active, repérage de la raison principale et des changements d'horaire.",
+      "content_body": "Announcement:\nGood afternoon, students. Before you begin your midterm research papers, please note that the Science Library is hosting a 40-minute citation and database workshop this Thursday at 3:00 p.m. in Room 204. Although attendance is optional for second-year students, all first-year biology majors are strongly encouraged to sign up by Wednesday evening, as seating is capped at thirty participants. Laptops are not required because desktop terminals are available, though bringing your draft bibliography will help the librarians give you tailored feedback.\n\nPoints d'écoute clés :\n- Qui est prioritaire ? First-year biology majors.\n- Date limite d'inscription : Wednesday evening (places limitées à 30).\n- Matériel : ordinateurs fournis, mais apporter une bibliographie brouillon est recommandé.",
+      "external_ref": "",
+      "license_mode": "open_full",
+      "attribution": "Open Campus & Lecture Listening Scripts (CC-BY-4.0)",
+      "quality_score": 0.93,
+      "toefl_relevance": 0.95,
+      "tags": ["listening", "announcement", "campus", "note_taking", "tts"],
+      "chunks": [
+        {
+          "heading": "Script Campus Announcement (Library Workshop)",
+          "text": "The Science Library hosts a 40-minute citation and database workshop Thursday at 3:00 p.m. in Room 204. First-year biology majors should register by Wednesday evening (30-seat cap); laptops are optional, but bringing a draft bibliography helps librarians give tailored feedback.",
+          "keywords": "listening campus announcement library workshop registration note taking tts"
+        }
+      ]
+    },
+    {
+      "id": "doc-writing-email-2026",
+      "source_id": "src-writing-2026-guide",
+      "title": "Méthodologie Writing 2026 : Write an Email (7 min, viser 5–6/6)",
+      "url": "https://mytoefl.local/writing-2026/write-an-email",
+      "category": "writing",
+      "cefr_level": "B2",
+      "target_band": 5.0,
+      "summary_fr": "Plan type en 4 parties, formules polies C1 et grille de contrôle pour réussir la nouvelle tâche 'Write an Email' en 7 minutes (80–120 mots).",
+      "content_body": "Objectif : rédiger un email clair, poli et complet en 7 minutes (80 à 120 mots) en couvrant 100 % des 3 consignes demandées.\n\nStructure recommandée :\n1. Salutation adaptée : 'Dear Professor Miller,' ou 'Dear Housing Office Team,'\n2. Motif direct (1–2 phrases) : 'I am writing to inform you that...' / 'I am writing to inquire about...'\n3. Les 3 points de la consigne (1 phrase claire par point avec connecteurs : 'First,', 'In addition,', 'Could you please let me know whether...').\n4. Clôture professionnelle : 'Thank you in advance for your time and assistance. Best regards, [Nom]'\n\nCritères 5–6/6 : ton approprié (semi-formel à formel), aucune consigne oubliée, phrases variées sans calques français.",
+      "external_ref": "",
+      "license_mode": "open_full",
+      "attribution": "TOEFL 2026 Writing Playbook (CC-BY-4.0)",
+      "quality_score": 0.97,
+      "toefl_relevance": 0.99,
+      "tags": ["writing", "write_an_email", "template", "register", "rubric_6"],
+      "chunks": [
+        {
+          "heading": "Plan Write an Email (7 min, 80–120 mots)",
+          "text": "Pour obtenir 5–6/6 à Write an Email : ouvre avec Dear + nom, annonce le motif dès la 1re phrase ('I am writing to...'), couvre explicitement les 3 points de la consigne avec un registre poli ('Would it be possible to...'), et conclus avec 'Thank you for your assistance. Best regards,'.",
+          "keywords": "write an email writing 2026 7 minutes template polite formal rubric 5 6"
+        }
+      ]
+    },
+    {
+      "id": "doc-writing-academic-discussion",
+      "source_id": "src-writing-2026-guide",
+      "title": "Méthodologie Writing 2026 : Write for an Academic Discussion (10 min)",
+      "url": "https://mytoefl.local/writing-2026/academic-discussion",
+      "category": "writing",
+      "cefr_level": "C1",
+      "target_band": 5.5,
+      "summary_fr": "Comment rédiger une contribution académique de 110–140 mots en 10 minutes qui réagit aux autres étudiants et ajoute un argument original de niveau C1.",
+      "content_body": "Format : 10 minutes pour répondre à une question de professeur après avoir lu deux avis d'étudiants (vise 110 à 140 mots).\n\nStructure gagnante 5,5–6/6 :\n1. Prise de position claire (1 phrase) : 'While [Student A] raises a valid point regarding..., I firmly believe that...'\n2. Réaction directe + nuance : 'However, this perspective overlooks the long-term impact on...'\n3. Argument personnel + exemple concret : 'For instance, when universities invest in..., students not only gain..., but also...'\n4. Conclusion synthétique (1 phrase) : 'Consequently, adopting a balanced policy would benefit both...'\n\nAstuce temps : 1 min de plan, 7 min de rédaction, 2 min de relecture (accords, temps, ponctuation).",
+      "external_ref": "",
+      "license_mode": "open_full",
+      "attribution": "TOEFL 2026 Writing Playbook (CC-BY-4.0)",
+      "quality_score": 0.97,
+      "toefl_relevance": 0.99,
+      "tags": ["writing", "academic_discussion", "connectors", "c1", "rubric_6"],
+      "chunks": [
+        {
+          "heading": "Structure Academic Discussion (10 min, 110–140 mots)",
+          "text": "Prends position dès la première phrase en citant un étudiant ('While Claire highlights..., I agree with Mark that...'), ajoute une idée nouvelle illustrée par un exemple précis ('For instance,...'), puis conclus avec un connecteur de conséquence ('Consequently,...'). Garde 2 minutes pour relire.",
+          "keywords": "academic discussion writing 2026 10 minutes essay structure opinion example c1"
+        }
+      ]
+    },
+    {
+      "id": "doc-speaking-interview-2026",
+      "source_id": "src-speaking-2026-guide",
+      "title": "Stratégie Speaking 2026 : Take an Interview & Listen and Repeat",
+      "url": "https://mytoefl.local/speaking-2026/take-an-interview",
+      "category": "speaking",
+      "cefr_level": "B2",
+      "target_band": 5.0,
+      "summary_fr": "Techniques concrètes pour les deux épreuves orales 2026 : mémorisation par groupes de souffle (Listen and Repeat) et réponses fluides de 45 secondes (Take an Interview).",
+      "content_body": "1. LISTEN AND REPEAT (7 phrases progressives)\n- Découpe mentalement la phrase en 2–3 groupes de sens (chunking) au lieu de mot à mot.\n- Imite l'intonation montante/descendante et l'accent tonique : la fidélité des mots-clés + rythme naturel compte plus qu'un accent natif.\n\n2. TAKE AN INTERVIEW (4 questions de 45 s, sans temps de préparation)\nUtilise la formule P-R-E-C :\n- Point (5 s) : réponse directe sans hésiter ('Honestly, I strongly prefer...').\n- Reason (15 s) : explication claire ('The main reason is that...').\n- Example (20 s) : anecdote personnelle concrète ('For instance, last semester when I worked on...').\n- Close (5 s) : phrase finale nette ('That is why it works best for me.').",
+      "external_ref": "",
+      "license_mode": "open_full",
+      "attribution": "TOEFL 2026 Speaking Playbook (CC-BY-4.0)",
+      "quality_score": 0.96,
+      "toefl_relevance": 0.99,
+      "tags": ["speaking", "take_an_interview", "listen_and_repeat", "fluency", "prec"],
+      "chunks": [
+        {
+          "heading": "Listen and Repeat (chunking & intonation)",
+          "text": "Pour Listen and Repeat, regroupe mentalement la phrase en 2 à 3 blocs de sens (chunking), respecte les terminaisons (-s, -ed) et reproduis le rythme naturel de la voix.",
+          "keywords": "speaking listen and repeat chunking pronunciation fluency intonation"
+        },
+        {
+          "heading": "Take an Interview (méthode P-R-E-C en 45 secondes)",
+          "text": "Sans temps de préparation, applique P-R-E-C : Point (réponse directe), Reason (justification), Example (anecdote concrète 'For instance, last semester...'), Close (conclusion courte).",
+          "keywords": "speaking take an interview 45 seconds prec structure example fluency 2026"
+        }
+      ]
+    }
+  ]
+}

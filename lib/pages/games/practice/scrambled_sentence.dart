@@ -1,324 +1,370 @@
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:toefl/core/audio/natural_tts_service.dart';
+import 'package:toefl/core/local/study_repository.dart';
 import 'package:toefl/models/games/game_tense.dart';
-import 'package:toefl/remote/api/mini_game_api.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
-import 'package:toefl/widgets/answer_validation_container.dart';
-import 'package:toefl/widgets/blue_button.dart';
-import 'package:collection/collection.dart';
 
-import '../../../widgets/games/game_app_bar.dart';
-import '../../../widgets/games/soal_to_audio_widget.dart';
-
+/// Cleaned & modernised Listening Sentence Scramble trainer (100% SQLite + static cache + Neural TTS).
 class SentenceScramblePage extends StatefulWidget {
   const SentenceScramblePage({super.key});
 
   @override
-  _SentenceScramblePageState createState() => _SentenceScramblePageState();
+  State<SentenceScramblePage> createState() => _SentenceScramblePageState();
 }
 
 class _SentenceScramblePageState extends State<SentenceScramblePage> {
-  late Future<List<GameTense>> sentenceDataFuture;
-  late List<String> _sentences = [];
-  late List<String> _scrambledSentence = [];
-  late List<String> _selectedWord = [];
-  late String textSoal = '';
-  late bool _isCorrect = false;
-  late String tenseId = '';
-  bool _isCheck = false;
+  static List<GameTense>? _cachedTenses;
+  static final Random _rng = Random();
+
+  final _tts = NaturalTtsService.instance;
+  bool _loading = true;
+  String _tenseName = '';
+  String _targetSentence = '';
+  List<String> _targetWords = [];
+  List<String> _poolWords = [];
+  List<String> _chosenWords = [];
+  bool _checked = false;
+  bool _isCorrect = false;
+  bool _speaking = false;
 
   @override
   void initState() {
     super.initState();
-    sentenceDataFuture = getData();
+    _initAndPick();
   }
 
-  Future<List<GameTense>> getData() async {
-    Random random = Random();
-    final String response =
-        await rootBundle.loadString('assets/json/tenses.json');
-    final List<dynamic> data = json.decode(response);
-    List<GameTense> tense =
-        data.map((json) => GameTense.fromJson(json)).toList();
-    return [tense[random.nextInt(290)], tense[random.nextInt(290)]];
+  @override
+  void dispose() {
+    _tts.stop();
+    super.dispose();
   }
 
-  void _initializeGame(List<GameTense> tenses) {
-    final Random random = Random();
-    String word = tenses.first.sentence!;
-    String pengecoh = tenses.last.sentence!;
-    textSoal = word;
+  Future<List<GameTense>> _loadBank() async {
+    if (_cachedTenses != null) return _cachedTenses!;
+    final raw = await rootBundle.loadString('assets/json/tenses.json');
+    final decoded = json.decode(raw) as List<dynamic>;
+    _cachedTenses = decoded
+        .map((j) => GameTense.fromJson(j as Map<String, dynamic>))
+        .where((g) => (g.sentence ?? '').trim().split(' ').length >= 4)
+        .toList();
+    return _cachedTenses!;
+  }
 
-    _sentences = word.split(' ');
-    _scrambledSentence = _sentences.toList();
-    print(_sentences);
-    if (pengecoh != '') {
-      _scrambledSentence.add(pengecoh.split(' ').first);
-      _scrambledSentence.add(pengecoh.split(' ').last);
+  Future<void> _initAndPick() async {
+    await _tts.ensureInitialized();
+    final bank = await _loadBank();
+    if (bank.isEmpty) {
+      if (mounted) setState(() => _loading = false);
+      return;
     }
 
-    tenseId = tenses.first.id!.oid;
-    _scrambledSentence.shuffle(random);
-    _selectedWord = [];
-    _isCorrect = false;
-  }
+    final item = bank[_rng.nextInt(bank.length)];
+    final sentence = item.sentence!.trim().replaceAll(RegExp(r'\s+'), ' ');
+    final words = sentence.split(' ');
+    final pool = List<String>.from(words)..shuffle(_rng);
 
-  void _onLetterSelected(int index) {
-    if (!_isCheck) {
-      setState(() {
-        final String letter = _scrambledSentence.removeAt(index);
-        _selectedWord.add(letter);
-      });
-    }
-  }
-
-  void _onSelectedLetterDeselected(int index) {
-    if (!_isCheck) {
-      setState(() {
-        final String letter = _selectedWord.removeAt(index);
-        _scrambledSentence.add(letter);
-      });
-    }
-  }
-
-  void _checkAnswer() {
+    if (!mounted) return;
     setState(() {
-      _isCorrect = ListEquality().equals(_selectedWord, _sentences);
-      _isCheck = true;
+      _tenseName = (item.tense ?? 'Grammaire anglaise').trim();
+      _targetSentence = sentence;
+      _targetWords = words;
+      _poolWords = pool;
+      _chosenWords = [];
+      _checked = false;
+      _isCorrect = false;
+      _loading = false;
     });
   }
 
-  void _nextWord() async {
-    if (_isCheck) {
-      final isSaved = true;
-      await MiniGameApi().storeScrambledTense(tenseId, _isCorrect);
-      if (isSaved) {
-        setState(() {
-          _sentences = [];
-          sentenceDataFuture = getData();
-          _isCheck = false;
-        });
-      }
-    } else if (!_isCheck) {
-      if (_sentences.isNotEmpty) {
-        _checkAnswer();
-      }
+  Future<void> _playSentence({double rate = 0.46}) async {
+    setState(() => _speaking = true);
+    await _tts.speak(
+      _targetSentence,
+      forceLanguage: 'en-US',
+      rate: rate,
+      onComplete: () {
+        if (mounted) setState(() => _speaking = false);
+      },
+    );
+  }
+
+  Future<void> _check() async {
+    final attempt = _chosenWords.join(' ');
+    final ok = attempt.toLowerCase() == _targetSentence.toLowerCase();
+    setState(() {
+      _checked = true;
+      _isCorrect = ok;
+    });
+
+    await StudyRepository.instance.logStudySession(
+      skill: 'listening',
+      topic: 'Phrases & Temps ($_tenseName)',
+      durationMinutes: 3,
+      scorePercent: ok ? 100 : 0,
+    );
+
+    if (!ok) {
+      await StudyRepository.instance.recordMistake(
+        skill: 'writing',
+        topic: 'Phrases & Temps — $_tenseName',
+        question: 'Reconstruire la phrase entendue (${_targetWords.length} mots)',
+        userAnswer: attempt,
+        correctAnswer: _targetSentence,
+        explanation: 'Phrase exacte ($_tenseName) : "$_targetSentence".',
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final primary = HexColor(mariner700);
     return Scaffold(
-      appBar: GameAppBar(
-        title: 'Listening',
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        foregroundColor: HexColor(neutral90),
+        title: const Text(
+          'Phrases & Temps (Audio)',
+          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+        ),
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.all(24.0),
-                child: Center(
-                  child: FutureBuilder(
-                    future: sentenceDataFuture,
-                    builder:
-                        (context, AsyncSnapshot<List<GameTense>> snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return CircularProgressIndicator();
-                      } else if (snapshot.hasError) {
-                        return Text('Error: ${snapshot.error}');
-                      } else {
-                        if (_sentences.isEmpty) {
-                          _initializeGame(snapshot.data!);
-                        }
-                        return Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: <Widget>[
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                SvgPicture.asset(
-                                  'assets/images/maskot_2.svg',
-                                  height:
-                                      MediaQuery.of(context).size.width * 0.4,
+      body: SafeArea(
+        child: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: HexColor(mariner50),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: HexColor(mariner200)),
+                      ),
+                      child: Column(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: HexColor(mariner100),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              _tenseName,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                                color: HexColor(mariner900),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          const Text(
+                            'Écoute la phrase puis reconstitue l\'ordre exact des mots :',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                                fontSize: 13.5, fontWeight: FontWeight.w700),
+                          ),
+                          const SizedBox(height: 14),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              ElevatedButton.icon(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor:
+                                      _speaking ? Colors.red : primary,
+                                  foregroundColor: Colors.white,
                                 ),
-                                SoalToAudioWidget(
-                                  text: textSoal,
-                                  child: SvgPicture.asset(
-                                    'assets/images/game_scrambled_audio.svg',
-                                    height: MediaQuery.of(context).size.width *
-                                        0.25,
+                                onPressed: _speaking
+                                    ? () async {
+                                        await _tts.stop();
+                                        if (mounted) {
+                                          setState(() => _speaking = false);
+                                        }
+                                      }
+                                    : () => _playSentence(rate: 0.47),
+                                icon: Icon(_speaking
+                                    ? Icons.stop_rounded
+                                    : Icons.volume_up_rounded),
+                                label: Text(
+                                    _speaking ? 'Stop' : 'Écouter la phrase'),
+                              ),
+                              const SizedBox(width: 8),
+                              OutlinedButton.icon(
+                                onPressed: () => _playSentence(rate: 0.37),
+                                icon: const Icon(
+                                    Icons.slow_motion_video_rounded,
+                                    size: 18),
+                                label: const Text('Lent'),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+
+                    // Built sentence area
+                    Container(
+                      width: double.infinity,
+                      constraints: const BoxConstraints(minHeight: 84),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: HexColor(neutral20),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: _checked
+                              ? (_isCorrect
+                                  ? HexColor(colorSuccess)
+                                  : HexColor(colorError))
+                              : HexColor(neutral40),
+                          width: 1.5,
+                        ),
+                      ),
+                      child: _chosenWords.isEmpty
+                          ? Center(
+                              child: Text(
+                                'Touche les mots ci-dessous dans l\'ordre…',
+                                style: TextStyle(color: HexColor(neutral50)),
+                              ),
+                            )
+                          : Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: List.generate(_chosenWords.length, (i) {
+                                return InputChip(
+                                  backgroundColor: primary,
+                                  label: Text(
+                                    _chosenWords[i],
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
-                                  rate: 0.45,
-                                ),
-                              ],
+                                  onPressed: _checked
+                                      ? null
+                                      : () {
+                                          setState(() {
+                                            _poolWords
+                                                .add(_chosenWords.removeAt(i));
+                                          });
+                                        },
+                                );
+                              }),
                             ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 24),
-                              child: SizedBox(
-                                height: _selectedWord.isNotEmpty ? null : 50,
-                                child: Wrap(
-                                  alignment: WrapAlignment.center,
-                                  spacing: 10,
-                                  runSpacing: 10,
-                                  children: _selectedWord
-                                      .asMap()
-                                      .entries
-                                      .map((entry) {
-                                    final int index = entry.key;
-                                    final String letter = entry.value;
-                                    return Draggable(
-                                      childWhenDragging: TextButton(
-                                        onPressed: () =>
-                                            _onSelectedLetterDeselected(index),
-                                        style: TextButton.styleFrom(
-                                          backgroundColor: HexColor(neutral10),
-                                          minimumSize: Size(50, 50),
-                                          padding: EdgeInsets.symmetric(
-                                              horizontal: 10),
-                                          shape: RoundedRectangleBorder(
-                                            side: BorderSide(
-                                                width: 2,
-                                                color: HexColor(colorSuccess)),
-                                            borderRadius:
-                                                BorderRadius.circular(10),
-                                          ),
-                                        ),
-                                        child: Text(
-                                          letter,
-                                          style: GoogleFonts.nunito(
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 20,
-                                              color: Colors.white),
-                                        ),
-                                      ),
-                                      feedback: TextButton(
-                                        onPressed: () =>
-                                            _onSelectedLetterDeselected(index),
-                                        style: TextButton.styleFrom(
-                                          backgroundColor:
-                                              HexColor(colorSuccess),
-                                          minimumSize: Size(50, 50),
-                                          padding: EdgeInsets.symmetric(
-                                              horizontal: 10),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(10),
-                                          ),
-                                        ),
-                                        child: Text(
-                                          letter,
-                                          style: GoogleFonts.nunito(
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 20,
-                                              color: Colors.white),
-                                        ),
-                                      ),
-                                      child: TextButton(
-                                        onPressed: () =>
-                                            _onSelectedLetterDeselected(index),
-                                        style: TextButton.styleFrom(
-                                          backgroundColor:
-                                              HexColor(colorSuccess),
-                                          minimumSize: Size(50, 50),
-                                          padding: EdgeInsets.symmetric(
-                                              horizontal: 10),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(10),
-                                          ),
-                                        ),
-                                        child: Text(
-                                          letter,
-                                          style: GoogleFonts.nunito(
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 20,
-                                              color: Colors.white),
-                                        ),
-                                      ),
-                                    );
-                                  }).toList(),
-                                ),
-                              ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Word pool
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: List.generate(_poolWords.length, (i) {
+                        return ActionChip(
+                          backgroundColor: Colors.white,
+                          side: BorderSide(color: HexColor(mariner200)),
+                          label: Text(
+                            _poolWords[i],
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: HexColor(neutral90),
                             ),
-                            Divider(
-                              height: 1,
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 24),
-                              child: Wrap(
-                                alignment: WrapAlignment.center,
-                                spacing: 10,
-                                runSpacing: 10,
-                                children: _scrambledSentence
-                                    .asMap()
-                                    .entries
-                                    .map((entry) {
-                                  final int index = entry.key;
-                                  final String letter = entry.value;
-                                  return TextButton(
-                                    onPressed: () => _onLetterSelected(index),
-                                    style: TextButton.styleFrom(
-                                      backgroundColor: HexColor(mariner500),
-                                      minimumSize: Size(50, 50),
-                                      padding:
-                                          EdgeInsets.symmetric(horizontal: 10),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                    ),
-                                    child: Text(
-                                      letter,
-                                      style: GoogleFonts.nunito(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 20,
-                                          color: Colors.white),
-                                    ),
-                                  );
-                                }).toList(),
-                              ),
-                            ),
-                          ],
+                          ),
+                          onPressed: _checked
+                              ? null
+                              : () {
+                                  setState(() {
+                                    _chosenWords.add(_poolWords.removeAt(i));
+                                  });
+                                },
                         );
-                      }
-                    },
-                  ),
+                      }),
+                    ),
+                    const SizedBox(height: 22),
+
+                    if (!_checked)
+                      Row(
+                        children: [
+                          OutlinedButton(
+                            onPressed: _chosenWords.isEmpty
+                                ? null
+                                : () {
+                                    setState(() {
+                                      _poolWords.addAll(_chosenWords);
+                                      _chosenWords.clear();
+                                    });
+                                  },
+                            child: const Text('Réinitialiser'),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: SizedBox(
+                              height: 48,
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: primary,
+                                  foregroundColor: Colors.white,
+                                ),
+                                onPressed: _poolWords.isEmpty ? _check : null,
+                                child: const Text(
+                                  'Vérifier la phrase',
+                                  style: TextStyle(fontWeight: FontWeight.w800),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    else ...[
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: _isCorrect
+                              ? const Color(0xFFE8F5E9)
+                              : const Color(0xFFFFF3E0),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Text(
+                          _isCorrect
+                              ? '✅ Parfait ! "$_targetSentence"'
+                              : '❌ Phrase attendue :\n"$_targetSentence"',
+                          style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              height: 1.4),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 48,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: primary,
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: _initAndPick,
+                          child: const Text(
+                            'Phrase suivante',
+                            style: TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(left: 18, right: 18, top: 4),
-            child: _isCheck
-                ? _isCorrect
-                    ? AnswerValidationContainer(
-                        isCorrect: true,
-                        keyAnswer: _sentences.join(' '),
-                        explanation: '',
-                      )
-                    : AnswerValidationContainer(
-                        isCorrect: false,
-                        keyAnswer: _sentences.join(' '),
-                        explanation: '',
-                      )
-                : Text(''),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 24),
-            child: BlueButton(
-              title: _isCheck ? 'Next Word' : 'Check',
-              onTap: _nextWord,
-            ),
-          ),
-        ],
       ),
     );
   }
