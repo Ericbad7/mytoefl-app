@@ -4,6 +4,7 @@ import 'package:toefl/core/resources/resource_repository.dart';
 import 'package:toefl/core/resources/resource_sync_service.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 
 /// Opens the Resource Intelligence management & sync modal (used in SoloProfile & EnrichedResources).
 Future<bool?> showResourceSyncSheet(BuildContext context) {
@@ -110,7 +111,7 @@ class _ResourceSyncSheetState extends State<_ResourceSyncSheet> {
       expand: false,
       builder: (_, scrollController) => SafeArea(
         child: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const MyToeflLoader(label: 'Chargement de la base documentaire…')
             : SingleChildScrollView(
                 controller: scrollController,
                 padding: EdgeInsets.fromLTRB(
@@ -283,14 +284,8 @@ class _ResourceSyncSheetState extends State<_ResourceSyncSheet> {
                                 ? null
                                 : () => _saveUrlsAndSync(runSync: true),
                             icon: _syncing
-                                ? const SizedBox(
-                                    width: 16,
-                                    height: 16,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: Colors.white,
-                                    ),
-                                  )
+                                ? const MyToeflInlineLoader(
+                                    size: 16, color: Colors.white)
                                 : const Icon(Icons.sync_rounded, size: 18),
                             label: const Text('Synchroniser'),
                           ),

@@ -8,6 +8,7 @@ import 'package:toefl/core/local/study_repository.dart';
 import 'package:toefl/models/games/game_tense.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 
 /// Cleaned & modernised Listening Sentence Scramble trainer (100% SQLite + static cache + Neural TTS).
 class SentenceScramblePage extends StatefulWidget {
@@ -136,7 +137,7 @@ class _SentenceScramblePageState extends State<SentenceScramblePage> {
       ),
       body: SafeArea(
         child: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const MyToeflLoader(label: 'Préparation de la phrase audio…')
             : SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
                 child: Column(

@@ -13,6 +13,7 @@ import 'package:toefl/pages/courses/phonetics_lab_page.dart';
 import 'package:toefl/pages/intelligence/review_queue_page.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 
 class GuidedPracticeDrill {
   final String promptFr;
@@ -252,7 +253,7 @@ class _CoursesPageState extends State<CoursesPage> {
         ),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const MyToeflSkeletonPage(cardCount: 5)
           : Column(
               children: [
                 // Progress banner
@@ -310,14 +311,8 @@ class _CoursesPageState extends State<CoursesPage> {
                           ),
                           onPressed: _designing ? null : _designNewCourse,
                           icon: _designing
-                              ? const SizedBox(
-                                  width: 15,
-                                  height: 15,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
-                                  ),
-                                )
+                              ? const MyToeflInlineLoader(
+                                  size: 15, color: Colors.white)
                               : const Icon(Icons.auto_awesome_rounded,
                                   size: 17),
                           label: Text(

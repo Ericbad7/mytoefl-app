@@ -7,6 +7,7 @@ import 'package:toefl/remote/local/shared_pref/onboarding_shared_preferences.dar
 import 'package:toefl/routes/route_key.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 import 'package:toefl/utils/local_notification.dart';
 
 /// Guided 5-Step TOEFL Academy Startup Funnel (inspired by ETS TestReady, Magoosh & BestMyTest):
@@ -888,7 +889,7 @@ class _OnBoardingState extends State<OnBoarding> {
           ),
           const SizedBox(height: 24),
           _isSaving
-              ? const Center(child: CircularProgressIndicator())
+              ? const MyToeflLoader(compact: true, size: 34)
               : SizedBox(
                   width: double.infinity,
                   height: 52,

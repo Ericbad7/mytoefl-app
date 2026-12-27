@@ -6,6 +6,7 @@ import 'package:toefl/core/audio/natural_tts_service.dart';
 import 'package:toefl/core/local/study_repository.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 
 /// Phase 2: Graded Vocabulary Trainer (Pré-A1 → C1) with French translations,
 /// phonetics, contextual sentences, TTS audio & SQLite v9 SRS spaced repetition.
@@ -157,7 +158,7 @@ class _GradedVocabPageState extends State<GradedVocabPage> {
         ),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const MyToeflSkeletonPage(cardCount: 3)
           : Column(
               children: [
                 // CEFR filter bar

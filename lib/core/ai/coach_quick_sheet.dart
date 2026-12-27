@@ -3,6 +3,7 @@ import 'package:toefl/core/ai/ai_coach_service.dart';
 import 'package:toefl/core/local/study_repository.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 
 /// Opens an instant contextual AI Coach explanation sheet from any exercise/mistake.
 Future<void> showCoachExplanationSheet(
@@ -157,7 +158,7 @@ class _CoachQuickSheetContentState extends State<_CoachQuickSheetContent> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          CircularProgressIndicator(),
+                          MyToeflLoader(size: 36),
                           SizedBox(height: 12),
                           Text('Le Coach analyse ton erreur...'),
                         ],

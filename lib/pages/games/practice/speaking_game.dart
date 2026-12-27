@@ -11,6 +11,7 @@ import 'package:toefl/core/local/study_repository.dart';
 import 'package:toefl/models/games/game_tense.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 
 /// Cleaned & modernised Speaking Pronunciation trainer:
 /// - Cached tenses bank, Neural TTS model playback (normal + slow),
@@ -185,7 +186,7 @@ class _SpeakingGameState extends State<SpeakingGame> {
       ),
       body: SafeArea(
         child: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const MyToeflLoader(label: 'Préparation de l\'exercice vocal…')
             : SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
                 child: Column(

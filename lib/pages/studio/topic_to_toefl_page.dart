@@ -11,6 +11,7 @@ import 'package:toefl/core/intelligence/topic_studio_service.dart';
 import 'package:toefl/core/local/study_repository.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 import 'package:toefl/widgets/rubric_report_card.dart';
 
 /// Studio Sujet → TOEFL 2026:
@@ -404,7 +405,7 @@ class _TopicToToeflPageState extends State<TopicToToeflPage> {
   Widget build(BuildContext context) {
     final primary = HexColor(mariner700);
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF6F8FC),
       appBar: AppBar(
         title: Text(
           _pack == null ? 'Studio Sujet → TOEFL 2026' : _pack!.titleFr,
@@ -558,14 +559,7 @@ class _TopicToToeflPageState extends State<TopicToToeflPage> {
                 foregroundColor: Colors.white,
               ),
               icon: _generating
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.2,
-                        color: Colors.white,
-                      ),
-                    )
+                  ? const MyToeflInlineLoader(size: 18, color: Colors.white)
                   : const Icon(Icons.auto_awesome_rounded, size: 20),
               label: Text(
                 _generating
@@ -1249,12 +1243,7 @@ class _TopicToToeflPageState extends State<TopicToToeflPage> {
             ),
             onPressed: _gradingWriting ? null : _gradeWriting,
             icon: _gradingWriting
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                        strokeWidth: 2, color: Colors.white),
-                  )
+                ? const MyToeflInlineLoader(size: 16, color: Colors.white)
                 : const Icon(Icons.grading_rounded, size: 19),
             label: Text(
               _gradingWriting
@@ -1388,12 +1377,7 @@ class _TopicToToeflPageState extends State<TopicToToeflPage> {
                   ),
                   onPressed: _gradingSpeaking ? null : _gradeSpeaking,
                   icon: _gradingSpeaking
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white),
-                        )
+                      ? const MyToeflInlineLoader(size: 16, color: Colors.white)
                       : const Icon(Icons.graphic_eq_rounded, size: 18),
                   label: Text(
                     _gradingSpeaking

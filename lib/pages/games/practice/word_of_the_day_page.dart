@@ -7,6 +7,7 @@ import 'package:toefl/core/audio/natural_tts_service.dart';
 import 'package:toefl/core/local/study_repository.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 
 /// Proper full-screen Word of the Day & Academic Flashcards page.
 /// Loads `assets/json/word.json` once into a static cache (no 11 MB re-parse lag)
@@ -155,7 +156,7 @@ class _WordOfTheDayPageState extends State<WordOfTheDayPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    CircularProgressIndicator(),
+                    MyToeflLoader(size: 38),
                     SizedBox(height: 12),
                     Text('Chargement de la banque lexicale hors-ligne…'),
                   ],

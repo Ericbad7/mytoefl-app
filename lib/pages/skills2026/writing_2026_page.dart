@@ -9,6 +9,7 @@ import 'package:toefl/core/local/study_repository.dart';
 import 'package:toefl/core/resources/resource_repository.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 import 'package:toefl/widgets/rubric_report_card.dart';
 
 /// Official TOEFL iBT 2026 Writing module:
@@ -262,7 +263,7 @@ class _Writing2026PageState extends State<Writing2026Page> {
       ),
       body: SafeArea(
         child: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const MyToeflLoader(label: 'Préparation de l\'épreuve Writing…')
             : SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
                 child: Column(
@@ -488,12 +489,8 @@ class _Writing2026PageState extends State<Writing2026Page> {
                         ),
                         onPressed: _grading ? null : _submitForGrading,
                         icon: _grading
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                    strokeWidth: 2, color: Colors.white),
-                              )
+                            ? const MyToeflInlineLoader(
+                                size: 18, color: Colors.white)
                             : const Icon(Icons.auto_awesome_rounded),
                         label: Text(
                           _grading

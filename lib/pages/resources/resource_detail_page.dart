@@ -6,6 +6,7 @@ import 'package:toefl/core/resources/resource_models.dart';
 import 'package:toefl/core/resources/resource_repository.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 
 class ResourceDetailPage extends StatefulWidget {
   const ResourceDetailPage({super.key, required this.documentId});
@@ -109,7 +110,7 @@ class _ResourceDetailPageState extends State<ResourceDetailPage> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const MyToeflSkeletonPage(cardCount: 3)
           : _doc == null
               ? const Center(child: Text('Ressource introuvable.'))
               : SingleChildScrollView(

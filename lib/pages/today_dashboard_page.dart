@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:toefl/core/intelligence/intelligence_models.dart';
 import 'package:toefl/core/intelligence/learner_analyst_service.dart';
 import 'package:toefl/core/intelligence/readiness_evaluator_service.dart';
@@ -23,6 +24,7 @@ import 'package:toefl/pages/studio/topic_to_toefl_page.dart';
 import 'package:toefl/routes/route_key.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 
 class TodayDashboardPage extends StatefulWidget {
   const TodayDashboardPage({super.key, this.onSwitchTab, this.refreshSignal});
@@ -289,17 +291,17 @@ class _TodayDashboardPageState extends State<TodayDashboardPage> {
   IconData _skillIcon(String skill) {
     switch (skill) {
       case 'reading':
-        return Icons.menu_book_rounded;
+        return LucideIcons.bookOpen;
       case 'listening':
-        return Icons.headphones_rounded;
+        return LucideIcons.headphones;
       case 'writing':
-        return Icons.edit_note_rounded;
+        return LucideIcons.penTool;
       case 'speaking':
-        return Icons.mic_rounded;
+        return LucideIcons.mic;
       case 'reflexes':
-        return Icons.bolt_rounded;
+        return LucideIcons.zap;
       default:
-        return Icons.translate_rounded;
+        return LucideIcons.languages;
     }
   }
 
@@ -313,10 +315,10 @@ class _TodayDashboardPageState extends State<TodayDashboardPage> {
         : (_completedMinutes / totalPlanMins).clamp(0.0, 1.0);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF6F8FC),
       body: SafeArea(
         child: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const MyToeflSkeletonPage(cardCount: 5)
             : RefreshIndicator(
                 onRefresh: _loadData,
                 child: SingleChildScrollView(

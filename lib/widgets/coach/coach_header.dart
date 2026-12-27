@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:toefl/core/local/local_models.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
@@ -60,9 +61,9 @@ class CoachHeader extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
-                      Icons.auto_awesome_rounded,
+                      LucideIcons.sparkles,
                       color: Colors.white,
-                      size: 20,
+                      size: 19,
                     ),
                   ),
                   Positioned(
@@ -137,7 +138,7 @@ class CoachHeader extends StatelessWidget {
                 tooltip: 'Historique des conversations',
                 constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
                 padding: const EdgeInsets.all(6),
-                icon: Icon(Icons.history_rounded, color: HexColor(neutral70), size: 21),
+                icon: Icon(LucideIcons.history, color: HexColor(neutral70), size: 20),
                 onPressed: onOpenHistory,
               ),
               IconButton(

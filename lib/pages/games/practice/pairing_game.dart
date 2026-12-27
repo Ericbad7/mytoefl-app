@@ -8,6 +8,7 @@ import 'package:toefl/core/local/study_repository.dart';
 import 'package:toefl/models/word_synonym.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 
 /// Cleaned & modernised Synonym Pairing game:
 /// - Static JSON cache (no 7.1 MB freeze), French UI, overflow-proof cards,
@@ -210,7 +211,7 @@ class _PairingGameState extends State<PairingGame> {
       ),
       body: SafeArea(
         child: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const MyToeflLoader(label: 'Chargement des synonymes…')
             : Padding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                 child: Column(

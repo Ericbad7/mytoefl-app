@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:toefl/core/intelligence/intelligence_models.dart';
 import 'package:toefl/core/intelligence/intelligence_repository.dart';
 import 'package:toefl/core/intelligence/learner_analyst_service.dart';
@@ -29,6 +30,7 @@ import 'package:toefl/pages/skills2026/writing_2026_page.dart';
 import 'package:toefl/pages/studio/topic_to_toefl_page.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 
 class TrainingHubPage extends StatefulWidget {
   const TrainingHubPage({super.key, this.onSwitchTab, this.refreshSignal});
@@ -112,7 +114,7 @@ class _TrainingHubPageState extends State<TrainingHubPage> {
     final weakest = _mastery?.weakestDomain.domain ?? _profile.weakestSkill;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF6F8FC),
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: _loadHubStats,
@@ -150,7 +152,7 @@ class _TrainingHubPageState extends State<TrainingHubPage> {
                 ),
                 const SizedBox(height: 10),
                 _moduleRow(
-                  icon: Icons.auto_fix_high_rounded,
+                  icon: LucideIcons.wandSparkles,
                   color: const Color(0xFF4527A0),
                   title: 'Studio Sujet → TOEFL 2026 (IA)',
                   subtitle:
@@ -158,7 +160,7 @@ class _TrainingHubPageState extends State<TrainingHubPage> {
                   onTap: () => _openAndRefresh(const TopicToToeflPage()),
                 ),
                 _moduleRow(
-                  icon: Icons.school_rounded,
+                  icon: LucideIcons.graduationCap,
                   color: HexColor('#2E7D32'),
                   title: 'Cours progressifs Pré-A1 → C1 ($_completedCourses/$totalCourses validés)',
                   subtitle: _generatedCourses > 0
@@ -167,14 +169,14 @@ class _TrainingHubPageState extends State<TrainingHubPage> {
                   onTap: () => _openAndRefresh(const CoursesPage()),
                 ),
                 _moduleRow(
-                  icon: Icons.hearing_rounded,
+                  icon: LucideIcons.ear,
                   color: const Color(0xFF00897B),
                   title: 'Atelier Sons & Phonétique (Débutant → A2)',
                   subtitle: 'Sons pièges FR→EN (TH, H, voyelles) + quiz paires minimales',
                   onTap: () => _openAndRefresh(const PhoneticsLabPage()),
                 ),
                 _moduleRow(
-                  icon: Icons.style_rounded,
+                  icon: LucideIcons.layers,
                   color: const Color(0xFF0277BD),
                   title: _vocabDue > 0
                       ? 'Vocabulaire Gradué SRS ($_vocabDue à réviser)'
@@ -183,7 +185,7 @@ class _TrainingHubPageState extends State<TrainingHubPage> {
                   onTap: () => _openAndRefresh(const GradedVocabPage()),
                 ),
                 _moduleRow(
-                  icon: Icons.psychology_rounded,
+                  icon: LucideIcons.brain,
                   color: HexColor('#6A5AE0'),
                   title: _mistakesDue > 0
                       ? 'Exercices Adaptatifs ($_mistakesDue erreurs dues)'
@@ -194,7 +196,7 @@ class _TrainingHubPageState extends State<TrainingHubPage> {
                   onTap: () => _openAndRefresh(const AdaptivePracticePage()),
                 ),
                 _moduleRow(
-                  icon: Icons.library_books_rounded,
+                  icon: LucideIcons.libraryBig,
                   color: HexColor(mariner700),
                   title: 'Ressources Enrichies ($_resourceDocs fiches)',
                   subtitle: 'Textes, règles validées Pré-A1→C1, scripts TTS & base RAG',
@@ -225,7 +227,7 @@ class _TrainingHubPageState extends State<TrainingHubPage> {
                       badge:
                           '${ToeflScoreScale.formatBand(_profile.readingScore)}/6${weakest == "reading" ? " · PRIORITÉ" : " · Chrono"}',
                       tasks: 'Complete the Words\nDaily Life · Academic',
-                      icon: Icons.menu_book_rounded,
+                      icon: LucideIcons.bookOpen,
                       color: HexColor('#6A5AE0'),
                       onTap: () => _openAndRefresh(const Reading2026Page()),
                     ),
@@ -234,7 +236,7 @@ class _TrainingHubPageState extends State<TrainingHubPage> {
                       badge:
                           '${ToeflScoreScale.formatBand(_profile.listeningScore)}/6${weakest == "listening" ? " · PRIORITÉ" : " · US·UK·AU"}',
                       tasks: '1 écoute stricte\nResponse · Talk',
-                      icon: Icons.headphones_rounded,
+                      icon: LucideIcons.headphones,
                       color: HexColor('#FB8A00'),
                       onTap: () => _openAndRefresh(const Listening2026Page()),
                     ),
@@ -243,7 +245,7 @@ class _TrainingHubPageState extends State<TrainingHubPage> {
                       badge:
                           '${ToeflScoreScale.formatBand(_profile.writingScore)}/6${weakest == "writing" ? " · PRIORITÉ" : " · 4 critères"}',
                       tasks: 'Write an Email\nAcademic Discussion',
-                      icon: Icons.edit_note_rounded,
+                      icon: LucideIcons.penTool,
                       color: HexColor('#FD7366'),
                       onTap: () => _openAndRefresh(const Writing2026Page()),
                     ),
@@ -252,7 +254,7 @@ class _TrainingHubPageState extends State<TrainingHubPage> {
                       badge:
                           '${ToeflScoreScale.formatBand(_profile.speakingScore)}/6${weakest == "speaking" ? " · PRIORITÉ" : " · Audio .m4a"}',
                       tasks: 'Take an Interview\nRéécoute & Prosodie',
-                      icon: Icons.mic_rounded,
+                      icon: LucideIcons.mic,
                       color: HexColor('#24CE85'),
                       onTap: () => _openAndRefresh(const Speaking2026Page()),
                     ),
@@ -671,15 +673,9 @@ class _AutoHarvestBannerState extends State<_AutoHarvestBanner> {
                   ),
                   onPressed: _running ? null : _harvestNow,
                   icon: _running
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Icon(Icons.auto_awesome_rounded, size: 18),
+                      ? const MyToeflInlineLoader(
+                          size: 16, color: Colors.white)
+                      : const Icon(LucideIcons.sparkles, size: 17),
                   label: Text(
                     _running ? 'Collecte...' : 'Chercher nouveaux tests',
                     style: const TextStyle(

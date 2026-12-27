@@ -11,6 +11,7 @@ import 'package:toefl/core/local/study_repository.dart';
 import 'package:toefl/core/resources/resource_repository.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 
 /// Official TOEFL iBT 2026 Adaptive 2-Stage Listening module (100% offline via TTS).
 /// Covers: Listen & Choose a Response, Announcement, Conversation, Academic Talk.
@@ -317,7 +318,7 @@ class _Listening2026PageState extends State<Listening2026Page> {
       ),
       body: SafeArea(
         child: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const MyToeflLoader(label: 'Préparation de l\'épreuve Listening…')
             : _finished
                 ? _buildResult(accent)
                 : _showStageTransition

@@ -17,6 +17,7 @@ import 'package:toefl/models/coach/coach_conversation.dart';
 import 'package:toefl/pages/coach/coach_history_sheet.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 import 'package:toefl/widgets/coach/coach_header.dart';
 import 'package:toefl/widgets/coach/coach_input_bar.dart';
 import 'package:toefl/widgets/coach/coach_message_bubble.dart';
@@ -447,7 +448,7 @@ class _CoachTabPageState extends State<CoachTabPage> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const MyToeflSkeletonPage(cardCount: 4)
             : Column(
                 children: [
                   // 1. Personal Tutor Header
@@ -907,14 +908,8 @@ class _ApiKeyBottomSheetState extends State<_ApiKeyBottomSheet> {
                     ),
                     onPressed: _testing ? null : _testAndSave,
                     child: _testing
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
+                        ? const MyToeflInlineLoader(
+                            size: 18, color: Colors.white)
                         : const Text('Tester & Enregistrer'),
                   ),
                 ),

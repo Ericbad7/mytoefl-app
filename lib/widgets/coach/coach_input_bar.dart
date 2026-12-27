@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
 
@@ -103,9 +104,9 @@ class CoachInputBar extends StatelessWidget {
                     'Dicter un message (${micLocale.startsWith("fr") ? "Français" : "Anglais"})',
                 onPressed: onToggleMic,
                 icon: Icon(
-                  isListening ? Icons.stop_circle_rounded : Icons.mic_none_rounded,
+                  isListening ? LucideIcons.circleStop : LucideIcons.mic,
                   color: isListening ? Colors.red : primary,
-                  size: 24,
+                  size: 22,
                 ),
               ),
               Expanded(
@@ -138,8 +139,8 @@ class CoachInputBar extends StatelessWidget {
                 radius: 20,
                 backgroundColor: isSending ? HexColor(neutral40) : primary,
                 child: IconButton(
-                  icon: const Icon(Icons.arrow_upward_rounded,
-                      color: Colors.white, size: 20),
+                  icon: const Icon(LucideIcons.arrowUp,
+                      color: Colors.white, size: 19),
                   onPressed: isSending ? null : onSend,
                 ),
               ),

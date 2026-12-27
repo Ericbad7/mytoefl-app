@@ -1,11 +1,13 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:toefl/core/ai/coach_quick_sheet.dart';
 import 'package:toefl/core/audio/natural_tts_service.dart';
 import 'package:toefl/core/local/study_repository.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 
 /// Persistent local SQLite Bookmarks page with skill filtering & interactive Quiz mode.
 class BookmarkedPage extends StatefulWidget {
@@ -62,7 +64,7 @@ class _BookmarkedPageState extends State<BookmarkedPage> {
             .toList();
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF6F8FC),
       appBar: AppBar(
         title: Text(_bookmarks.isEmpty
             ? 'Questions en favoris'
@@ -87,38 +89,13 @@ class _BookmarkedPageState extends State<BookmarkedPage> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const MyToeflSkeletonPage(cardCount: 4)
           : _bookmarks.isEmpty
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(28),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.bookmark_border_rounded,
-                            size: 56, color: HexColor(neutral50)),
-                        const SizedBox(height: 12),
-                        Text(
-                          'Aucune question enregistrée',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: HexColor(neutral90),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Appuie sur l\'icône 🔖 pendant une épreuve Reading ou Listening 2026 pour conserver une question difficile ici hors-ligne.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 13,
-                            height: 1.45,
-                            color: HexColor(neutral60),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+              ? const MyToeflEmptyState(
+                  icon: LucideIcons.bookmark,
+                  title: 'Aucune question enregistrée',
+                  subtitle:
+                      'Appuie sur l\'icône Favori pendant une épreuve Reading ou Listening 2026 pour conserver une question difficile ici hors-ligne.',
                 )
               : Column(
                   children: [

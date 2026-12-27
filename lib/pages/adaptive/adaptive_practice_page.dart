@@ -7,6 +7,7 @@ import 'package:toefl/core/resources/resource_rag_service.dart';
 import 'package:toefl/pages/resources/resource_detail_page.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 
 /// Spaced-repetition trainer that targets the user's real recorded mistakes
 /// from SQLite `mistake_log` (mastery 0 -> 3).
@@ -218,7 +219,7 @@ class _AdaptivePracticePageState extends State<AdaptivePracticePage> {
       ),
       body: SafeArea(
         child: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const MyToeflSkeletonPage(cardCount: 3)
             : _mistakes.isEmpty
                 ? Center(
                     child: Padding(

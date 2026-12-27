@@ -6,6 +6,7 @@ import 'package:toefl/core/intelligence/intelligence_models.dart';
 import 'package:toefl/core/intelligence/intelligence_repository.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 
 /// Human-in-the-loop validation screen for "Autonome avec validation".
 /// Displays courses/items designed & blind-checked by MYTOEFL Intelligence
@@ -170,11 +171,7 @@ class _ReviewQueuePageState extends State<ReviewQueuePage> {
                 child: OutlinedButton.icon(
                   onPressed: _designingExam ? null : _designExamPack,
                   icon: _designingExam
-                      ? const SizedBox(
-                          width: 15,
-                          height: 15,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
+                      ? MyToeflInlineLoader(size: 15, color: primary)
                       : Icon(Icons.assignment_add, color: primary, size: 18),
                   label: Text(
                     _designingExam
@@ -258,7 +255,7 @@ class _ReviewQueuePageState extends State<ReviewQueuePage> {
 
             Expanded(
               child: _loading
-                  ? const Center(child: CircularProgressIndicator())
+                  ? const MyToeflSkeletonPage(cardCount: 4)
                   : _items.isEmpty
                       ? Center(
                           child: Padding(

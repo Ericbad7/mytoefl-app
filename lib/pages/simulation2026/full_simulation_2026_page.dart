@@ -12,6 +12,7 @@ import 'package:toefl/pages/skills2026/speaking_2026_page.dart';
 import 'package:toefl/pages/skills2026/writing_2026_page.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 
 /// Phase 4: Complete TOEFL iBT 2026 Exam Simulation Runner covering ALL 6 official task blocks:
 /// 1. Reading (Adaptive 2-stage)
@@ -272,11 +273,7 @@ class _FullSimulation2026PageState extends State<FullSimulation2026Page> {
           IconButton(
             tooltip: 'Concevoir un nouvel examen (Exam Designer)',
             icon: _designing
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
+                ? MyToeflInlineLoader(size: 18, color: primary)
                 : Icon(Icons.auto_awesome_rounded, color: primary),
             onPressed: _designing ? null : _designCustomExam,
           ),

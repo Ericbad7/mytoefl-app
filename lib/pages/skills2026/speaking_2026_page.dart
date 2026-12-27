@@ -11,6 +11,7 @@ import 'package:toefl/core/local/study_repository.dart';
 import 'package:toefl/core/resources/resource_repository.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 import 'package:toefl/widgets/rubric_report_card.dart';
 
 /// Phase 3: TOEFL iBT 2026 Speaking — Take an Interview with GENUINE AAC (.m4a)
@@ -326,7 +327,7 @@ class _Speaking2026PageState extends State<Speaking2026Page> {
       ),
       body: SafeArea(
         child: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const MyToeflLoader(label: 'Préparation de l\'épreuve Speaking…')
             : _grading
                 ? const Center(
                     child: Padding(
@@ -334,7 +335,7 @@ class _Speaking2026PageState extends State<Speaking2026Page> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          CircularProgressIndicator(),
+                          MyToeflLoader(size: 42),
                           SizedBox(height: 14),
                           Text(
                             'Analyse acoustique & pédagogique de ta voix (/6)…',

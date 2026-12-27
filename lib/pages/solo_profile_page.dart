@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:toefl/core/ai/ai_engine_client.dart';
 import 'package:toefl/core/audio/natural_tts_service.dart';
@@ -21,6 +22,7 @@ import 'package:toefl/routes/route_key.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
 import 'package:toefl/utils/local_notification.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 
 class SoloProfilePage extends StatefulWidget {
   const SoloProfilePage({super.key, this.refreshSignal});
@@ -425,10 +427,10 @@ class _SoloProfilePageState extends State<SoloProfilePage> {
     final primary = HexColor(mariner700);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF6F8FC),
       body: SafeArea(
         child: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const MyToeflSkeletonPage(cardCount: 5)
             : RefreshIndicator(
                 onRefresh: _load,
                 child: SingleChildScrollView(
@@ -489,13 +491,13 @@ class _SoloProfilePageState extends State<SoloProfilePage> {
                       Row(
                         children: [
                           _statBox('Série', '${_profile.streakDays} j',
-                              Icons.local_fire_department_rounded, Colors.orange),
+                              LucideIcons.flame, Colors.orange),
                           const SizedBox(width: 10),
                           _statBox('Sessions', '$_totalSessionCount',
-                              Icons.check_circle_rounded, HexColor(colorSuccess)),
+                              LucideIcons.circleCheck, HexColor(colorSuccess)),
                           const SizedBox(width: 10),
                           _statBox('À revoir', '$_mistakeCount',
-                              Icons.psychology_rounded, HexColor('#6A5AE0')),
+                              LucideIcons.brain, HexColor('#6A5AE0')),
                         ],
                       ),
                       const SizedBox(height: 22),
@@ -1220,15 +1222,8 @@ class _AiEngineConfigSheetState extends State<_AiEngineConfigSheet> {
                     foregroundColor: Colors.white,
                   ),
                   icon: _saving
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Icon(Icons.save_rounded, size: 19),
+                      ? const MyToeflInlineLoader(size: 16, color: Colors.white)
+                      : const Icon(LucideIcons.save, size: 18),
                   label: Text(
                     _saving ? 'Enregistrement...' : 'Enregistrer la configuration',
                     style: const TextStyle(fontWeight: FontWeight.w800),
@@ -1242,12 +1237,8 @@ class _AiEngineConfigSheetState extends State<_AiEngineConfigSheet> {
                     child: OutlinedButton.icon(
                       onPressed: (_testing || _saving) ? null : _runTest,
                       icon: _testing
-                          ? const SizedBox(
-                              width: 14,
-                              height: 14,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.wifi_tethering_rounded, size: 18),
+                          ? MyToeflInlineLoader(size: 15, color: primary)
+                          : const Icon(LucideIcons.radio, size: 17),
                       label: Text(_testing ? 'Test...' : 'Tester'),
                     ),
                   ),

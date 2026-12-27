@@ -5,6 +5,7 @@ import 'package:toefl/pages/resources/resource_detail_page.dart';
 import 'package:toefl/pages/resources/resource_sync_sheet.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 
 class EnrichedResourcesPage extends StatefulWidget {
   const EnrichedResourcesPage({super.key, this.initialCategory = 'ALL'});
@@ -200,7 +201,7 @@ class _EnrichedResourcesPageState extends State<EnrichedResourcesPage> {
           // Results list
           Expanded(
             child: _loading
-                ? const Center(child: CircularProgressIndicator())
+                ? const MyToeflSkeletonPage(cardCount: 4)
                 : _docs.isEmpty
                     ? Center(
                         child: Padding(

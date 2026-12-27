@@ -50,11 +50,17 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final seedPrimary = HexColor(mariner700);
+    final surfaceCanvas = const Color(0xFFF6F8FC);
     final colorScheme = ColorScheme.fromSeed(
       seedColor: seedPrimary,
       primary: seedPrimary,
       surface: Colors.white,
-    ).copyWith(outline: HexColor(mariner800));
+    ).copyWith(
+      outline: const Color(0xFFD8E2F0),
+      outlineVariant: const Color(0xFFE7EEF7),
+    );
+
+    final baseTextTheme = GoogleFonts.plusJakartaSansTextTheme();
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -65,10 +71,11 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: colorScheme,
-        scaffoldBackgroundColor: Colors.white,
+        scaffoldBackgroundColor: surfaceCanvas,
         primaryColor: seedPrimary,
         secondaryHeaderColor: HexColor(mariner100),
-        fontFamily: GoogleFonts.nunito().fontFamily,
+        textTheme: baseTextTheme,
+        fontFamily: GoogleFonts.plusJakartaSans().fontFamily,
         appBarTheme: AppBarTheme(
           backgroundColor: Colors.white,
           surfaceTintColor: Colors.transparent,
@@ -76,38 +83,109 @@ class MyApp extends StatelessWidget {
           scrolledUnderElevation: 0.5,
           foregroundColor: HexColor(neutral90),
           centerTitle: false,
-          titleTextStyle: GoogleFonts.nunito(
-            fontSize: 18,
+          titleTextStyle: GoogleFonts.plusJakartaSans(
+            fontSize: 17.5,
             fontWeight: FontWeight.w800,
+            letterSpacing: -0.2,
             color: HexColor(neutral90),
+          ),
+        ),
+        cardTheme: CardThemeData(
+          color: Colors.white,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: const BorderSide(color: Color(0xFFE6ECF5)),
+          ),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: const Color(0xFFF3F6FB),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: Color(0xFFDDE5F0)),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: Color(0xFFDDE5F0)),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide(color: seedPrimary, width: 1.6),
           ),
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
             elevation: 0,
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            textStyle: GoogleFonts.plusJakartaSans(
+              fontWeight: FontWeight.w700,
+              fontSize: 14,
+            ),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
             ),
           ),
         ),
         outlinedButtonTheme: OutlinedButtonThemeData(
           style: OutlinedButton.styleFrom(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+            side: const BorderSide(color: Color(0xFFD6E0EE)),
+            textStyle: GoogleFonts.plusJakartaSans(
+              fontWeight: FontWeight.w700,
+              fontSize: 13.5,
             ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+          ),
+        ),
+        bottomSheetTheme: const BottomSheetThemeData(
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.transparent,
+          showDragHandle: true,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+          ),
+        ),
+        dialogTheme: DialogThemeData(
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
           ),
         ),
         snackBarTheme: SnackBarThemeData(
           behavior: SnackBarBehavior.floating,
+          backgroundColor: const Color(0xFF1A2538),
+          contentTextStyle: GoogleFonts.plusJakartaSans(
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+            fontSize: 13,
+          ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
           ),
         ),
         chipTheme: ChipThemeData(
+          backgroundColor: const Color(0xFFF1F5FB),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(20),
           ),
-          side: BorderSide(color: HexColor(neutral40)),
+          side: const BorderSide(color: Color(0xFFDCE5F2)),
+        ),
+        dividerTheme: const DividerThemeData(
+          color: Color(0xFFECF1F8),
+          thickness: 1,
+        ),
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: {
+            TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+            TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          },
         ),
       ),
       initialRoute: RouteKey.root,

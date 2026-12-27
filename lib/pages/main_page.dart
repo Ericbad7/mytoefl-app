@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:toefl/core/resources/auto_test_harvester.dart';
 import 'package:toefl/pages/coach_tab_page.dart';
 import 'package:toefl/pages/solo_profile_page.dart';
@@ -18,6 +19,13 @@ class _MainPageState extends State<MainPage> {
   int _index = 0;
   final ValueNotifier<int> _tabRefreshSignal = ValueNotifier<int>(0);
   late final List<Widget> _pages;
+
+  static const _navItems = [
+    (LucideIcons.calendarDays, 'Programme'),
+    (LucideIcons.graduationCap, 'Entraînement'),
+    (LucideIcons.sparkles, 'Coach IA'),
+    (LucideIcons.userRound, 'Profil'),
+  ];
 
   @override
   void initState() {
@@ -53,7 +61,6 @@ class _MainPageState extends State<MainPage> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('🌐 ${report.message}'),
-        behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 4),
       ),
     );
@@ -68,7 +75,8 @@ class _MainPageState extends State<MainPage> {
 
   @override
   Widget build(BuildContext context) {
-    final primary = HexColor(mariner800);
+    final primary = HexColor(mariner700);
+    final darkBlue = HexColor(mariner900);
 
     return PopScope(
       canPop: _index == 0,
@@ -78,46 +86,75 @@ class _MainPageState extends State<MainPage> {
         }
       },
       child: Scaffold(
-        backgroundColor: Colors.white,
         body: IndexedStack(
           index: _index,
           children: _pages,
         ),
-        bottomNavigationBar: Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border(top: BorderSide(color: HexColor(neutral40).withValues(alpha: 0.45))),
-          ),
-          child: NavigationBar(
-            height: 66,
-            backgroundColor: Colors.white,
-            surfaceTintColor: Colors.transparent,
-            indicatorColor: HexColor(mariner100),
-            selectedIndex: _index,
-            onDestinationSelected: _switchTab,
-            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-            destinations: [
-              NavigationDestination(
-                icon: Icon(Icons.today_outlined, color: HexColor(neutral60)),
-                selectedIcon: Icon(Icons.today_rounded, color: primary),
-                label: 'Programme',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.school_outlined, color: HexColor(neutral60)),
-                selectedIcon: Icon(Icons.school_rounded, color: primary),
-                label: 'Entraînement',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.auto_awesome_outlined, color: HexColor(neutral60)),
-                selectedIcon: Icon(Icons.auto_awesome_rounded, color: primary),
-                label: 'Coach IA',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.person_outline_rounded, color: HexColor(neutral60)),
-                selectedIcon: Icon(Icons.person_rounded, color: primary),
-                label: 'Profil',
-              ),
-            ],
+        bottomNavigationBar: SafeArea(
+          top: false,
+          child: Container(
+            margin: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: const Color(0xFFE3EBF6)),
+              boxShadow: [
+                BoxShadow(
+                  color: darkBlue.withValues(alpha: 0.08),
+                  blurRadius: 20,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Row(
+              children: List.generate(_navItems.length, (i) {
+                final (icon, label) = _navItems[i];
+                final active = _index == i;
+                return Expanded(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => _switchTab(i),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOutCubic,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: active
+                            ? primary.withValues(alpha: 0.11)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            icon,
+                            size: 21,
+                            color: active ? primary : HexColor(neutral60),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight:
+                                  active ? FontWeight.w800 : FontWeight.w600,
+                              color: active ? primary : HexColor(neutral60),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ),
           ),
         ),
       ),

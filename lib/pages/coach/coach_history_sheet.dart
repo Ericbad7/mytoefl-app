@@ -3,6 +3,7 @@ import 'package:toefl/core/local/study_repository.dart';
 import 'package:toefl/models/coach/coach_conversation.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 
 /// Conversation history modal sheet: search, group by date (Aujourd'hui / Hier / Plus ancien),
 /// resume, create new, rename, pin/unpin, and delete.
@@ -202,7 +203,7 @@ class _CoachHistorySheetState extends State<_CoachHistorySheet> {
               const SizedBox(height: 10),
               Expanded(
                 child: _loading
-                    ? const Center(child: CircularProgressIndicator())
+                    ? const MyToeflLoader(label: 'Chargement de l\'historique…')
                     : _conversations.isEmpty
                         ? Center(
                             child: Text(

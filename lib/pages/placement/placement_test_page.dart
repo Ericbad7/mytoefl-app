@@ -18,6 +18,7 @@ import 'package:toefl/remote/local/shared_pref/onboarding_shared_preferences.dar
 import 'package:toefl/routes/route_key.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 
 /// Complete 5-Part TOEFL iBT 2026 Placement Test (~7 min, 100% offline-capable):
 /// 1. Grammar & Vocabulary (4 calibrated A2 -> C1 items)
@@ -930,7 +931,7 @@ class _PlacementTestPageState extends State<PlacementTestPage> {
                                       child: Column(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          CircularProgressIndicator(),
+                                          MyToeflLoader(size: 42),
                                           SizedBox(height: 14),
                                           Text(
                                             'Calcul de ton profil de compétences (/6)…',

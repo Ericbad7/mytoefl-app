@@ -10,6 +10,7 @@ import 'package:toefl/core/local/study_repository.dart';
 import 'package:toefl/core/resources/resource_repository.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 
 /// Official TOEFL iBT 2026 Adaptive 2-Stage Reading module.
 /// Stage 1 evaluates performance and routes Stage 2 to Advanced (up to 6/6)
@@ -262,7 +263,7 @@ class _Reading2026PageState extends State<Reading2026Page> {
       ),
       body: SafeArea(
         child: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const MyToeflLoader(label: 'Préparation de l\'épreuve Reading…')
             : _finished
                 ? _buildResult(primary)
                 : _showStageTransition

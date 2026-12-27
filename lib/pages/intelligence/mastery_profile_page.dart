@@ -15,6 +15,7 @@ import 'package:toefl/pages/skills2026/speaking_2026_page.dart';
 import 'package:toefl/pages/skills2026/writing_2026_page.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 import 'package:toefl/widgets/progress_trend_chart.dart';
 
 class MasteryProfilePage extends StatefulWidget {
@@ -138,7 +139,7 @@ class _MasteryProfilePageState extends State<MasteryProfilePage> {
         ],
       ),
       body: _loading || snap == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const MyToeflSkeletonPage(cardCount: 5)
           : SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
               child: Column(
@@ -443,14 +444,8 @@ class _MasteryProfilePageState extends State<MasteryProfilePage> {
                           ),
                           onPressed: _adapting ? null : _adaptTodayPlan,
                           icon: _adapting
-                              ? const SizedBox(
-                                  width: 15,
-                                  height: 15,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
-                                  ),
-                                )
+                              ? const MyToeflInlineLoader(
+                                  size: 15, color: Colors.white)
                               : const Icon(Icons.auto_fix_high_rounded,
                                   size: 17),
                           label: const Text(

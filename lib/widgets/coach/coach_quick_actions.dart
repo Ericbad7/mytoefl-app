@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:toefl/core/intelligence/intelligence_models.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
@@ -34,29 +35,29 @@ class CoachQuickActions extends StatelessWidget {
     final weakSubskill = weak?.weakestSubskill.labelFr ?? 'Present Perfect';
 
     final primaryAction = switch (weakDomain) {
-      MasteryDomain.listening => CoachSuggestion(
+      MasteryDomain.listening => const CoachSuggestion(
           label: 'Listening audio',
           prompt: 'Lance un exercice Listening audio TOEFL 2026 adapté à mon niveau.',
           modeTag: 'listening_quiz',
-          icon: Icons.headphones_rounded,
+          icon: LucideIcons.headphones,
         ),
-      MasteryDomain.speaking => CoachSuggestion(
+      MasteryDomain.speaking => const CoachSuggestion(
           label: 'Interview Speaking',
           prompt: 'Lance une simulation Speaking "Take an Interview" TOEFL 2026.',
           modeTag: 'interview',
-          icon: Icons.mic_rounded,
+          icon: LucideIcons.mic,
         ),
-      MasteryDomain.writing => CoachSuggestion(
+      MasteryDomain.writing => const CoachSuggestion(
           label: 'Écrire un Email (/6)',
           prompt: 'Donne-moi un sujet "Write an Email" TOEFL 2026 à rédiger et noter sur 6.',
           modeTag: 'email',
-          icon: Icons.edit_note_rounded,
+          icon: LucideIcons.penTool,
         ),
       _ => CoachSuggestion(
           label: 'Leçon : ${weak?.labelFr ?? "Grammaire"}',
           prompt: 'Fais-moi une leçon structurée sur : $weakSubskill.',
           modeTag: 'lesson',
-          icon: Icons.menu_book_rounded,
+          icon: LucideIcons.bookOpen,
         ),
     };
 
@@ -65,28 +66,28 @@ class CoachQuickActions extends StatelessWidget {
         label: 'Séance guidée (4 étapes)',
         prompt: 'Démarre une séance guidée complète en 4 étapes sur : $weakSubskill.',
         modeTag: 'guided_session',
-        icon: Icons.play_lesson_rounded,
+        icon: LucideIcons.play,
       ),
       primaryAction,
       CoachSuggestion(
         label: 'Quiz interactif',
         prompt: 'Propose-moi un exercice interactif ciblé sur $weakSubskill.',
         modeTag: 'exercise',
-        icon: Icons.quiz_rounded,
+        icon: LucideIcons.circleHelp,
       ),
       if (weakDomain != MasteryDomain.listening)
         const CoachSuggestion(
           label: 'Listening audio',
           prompt: 'Propose-moi un exercice interactif Listening avec audio TOEFL 2026.',
           modeTag: 'listening_quiz',
-          icon: Icons.headphones_rounded,
+          icon: LucideIcons.headphones,
         )
       else
         CoachSuggestion(
           label: 'Leçon structurée',
           prompt: 'Fais-moi une leçon structurée complète sur : $weakSubskill.',
           modeTag: 'lesson',
-          icon: Icons.auto_stories_rounded,
+          icon: LucideIcons.bookOpen,
         ),
     ].take(4).toList();
   }
