@@ -27,6 +27,7 @@ from app.services.exam_designer import ExamDesignerService
 from app.services.learner_intelligence import LearnerIntelligenceService
 from app.services.learning_pipeline import LearningPipelineService
 from app.services.research_agent import ResearchAgentService
+from app.services.topic_to_toefl import TopicToToeflService
 
 
 class PedagogicalOrchestrator:
@@ -41,6 +42,7 @@ class PedagogicalOrchestrator:
         self.adaptive = AdaptiveLearningService()
         self.research = ResearchAgentService()
         self.learning = LearningPipelineService()
+        self.studio = TopicToToeflService(llm)
 
     def handle_turn(
         self,

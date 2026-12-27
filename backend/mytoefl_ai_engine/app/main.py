@@ -28,6 +28,7 @@ from app.schemas.api_models import (
     OrchestrateTurnRequest,
     RecordSignalRequest,
     SubmitExercisesRequest,
+    TopicTransformRequest,
     TrainModelRequest,
 )
 from app.services.orchestrator import PedagogicalOrchestrator
@@ -359,6 +360,16 @@ def create_app(
             "model": res.model,
             "is_online": res.is_online,
         }
+
+    @app.post("/v1/studio/transform", dependencies=[Depends(verify_auth_and_rate)])
+    def studio_transform_topic(body: TopicTransformRequest) -> dict[str, Any]:
+        return orchestrator.studio.transform(
+            raw_input=body.raw_input,
+            input_format=body.input_format,
+            cefr_level=body.cefr_level,
+            target_band=body.target_band,
+            source_url=body.source_url,
+        )
 
     return app
 

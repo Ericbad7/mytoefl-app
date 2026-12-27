@@ -13,6 +13,7 @@ import 'package:toefl/core/intelligence/intelligence_repository.dart';
 import 'package:toefl/core/intelligence/learner_analyst_service.dart';
 import 'package:toefl/core/intelligence/readiness_evaluator_service.dart';
 import 'package:toefl/core/intelligence/study_roadmap_planner.dart';
+import 'package:toefl/core/intelligence/topic_studio_service.dart';
 import 'package:toefl/core/local/local_models.dart';
 import 'package:toefl/core/resources/auto_test_harvester.dart';
 import 'package:toefl/models/coach/coach_content.dart';
@@ -447,6 +448,24 @@ void main() {
       expect(reply.structuredCard?['type'], 'lesson');
       expect(reply.citations.length, 1);
       expect(reply.citations.first.title, 'Open Grammar Guide');
+    });
+
+    test('TopicStudioService builds complete 4-step offline TOEFL 2026 pack', () {
+      final pack = TopicStudioService.buildOfflinePack(
+        rawInput: 'Artificial intelligence in hospitals',
+        cefrLevel: 'B1',
+      );
+      expect(pack.vocab.length, 5);
+      expect(pack.cTestItems.length, 3);
+      expect(pack.readingQuestions.length, 3);
+      expect(pack.listeningQuestions.length, 2);
+      expect(pack.speakingQuestionsEn.length, 3);
+      for (final q in [...pack.readingQuestions, ...pack.listeningQuestions]) {
+        expect(q.choices, contains(q.answer));
+      }
+      final roundTrip = ToeflTopicPack.fromJson(pack.toJson());
+      expect(roundTrip.titleFr, pack.titleFr);
+      expect(roundTrip.writingPromptEn, pack.writingPromptEn);
     });
   });
 }

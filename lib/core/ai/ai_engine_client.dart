@@ -282,6 +282,42 @@ class AiEngineClient {
     return null;
   }
 
+  /// Calls `POST /v1/studio/transform` to turn ANY topic, pasted text, notes or URL
+  /// into a 4-step progressive TOEFL iBT 2026 learning pack.
+  Future<Map<String, dynamic>?> transformTopicToToefl({
+    required String rawInput,
+    required String cefrLevel,
+    required double targetBand,
+    String inputFormat = 'auto',
+    String sourceUrl = '',
+  }) async {
+    final cfg = await loadConfig();
+    if (!cfg.isConfigured) return null;
+
+    try {
+      final res = await _dio.post(
+        '${cfg.baseUrl}/v1/studio/transform',
+        options: Options(
+          headers: _authHeaders(cfg.apiToken),
+          receiveTimeout: const Duration(seconds: 55),
+        ),
+        data: {
+          'raw_input': rawInput,
+          'input_format': inputFormat,
+          'cefr_level': cefrLevel,
+          'target_band': targetBand,
+          'source_url': sourceUrl,
+        },
+      );
+      if (res.statusCode == 200 && res.data is Map<String, dynamic>) {
+        return Map<String, dynamic>.from(res.data as Map);
+      }
+    } catch (e) {
+      debugPrint('[AiEngineClient] /v1/studio/transform fallback: $e');
+    }
+    return null;
+  }
+
   /// Best-effort fire-and-forget gold signal telemetry (`POST /v1/ml/signals`)
   /// when the learner votes 👍/👎 on a Coach explanation or completes a graded drill.
   Future<void> sendLearningSignal({

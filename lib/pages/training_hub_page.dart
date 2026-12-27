@@ -26,6 +26,7 @@ import 'package:toefl/pages/skills2026/listening_2026_page.dart';
 import 'package:toefl/pages/skills2026/reading_2026_page.dart';
 import 'package:toefl/pages/skills2026/speaking_2026_page.dart';
 import 'package:toefl/pages/skills2026/writing_2026_page.dart';
+import 'package:toefl/pages/studio/topic_to_toefl_page.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
 
@@ -148,6 +149,14 @@ class _TrainingHubPageState extends State<TrainingHubPage> {
                   ),
                 ),
                 const SizedBox(height: 10),
+                _moduleRow(
+                  icon: Icons.auto_fix_high_rounded,
+                  color: const Color(0xFF4527A0),
+                  title: 'Studio Sujet → TOEFL 2026 (IA)',
+                  subtitle:
+                      'Donne un sujet, texte, fichier ou lien : comprends-le pas à pas en R·L·W·S TOEFL',
+                  onTap: () => _openAndRefresh(const TopicToToeflPage()),
+                ),
                 _moduleRow(
                   icon: Icons.school_rounded,
                   color: HexColor('#2E7D32'),

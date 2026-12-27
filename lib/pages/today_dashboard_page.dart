@@ -19,6 +19,7 @@ import 'package:toefl/pages/skills2026/listening_2026_page.dart';
 import 'package:toefl/pages/skills2026/reading_2026_page.dart';
 import 'package:toefl/pages/skills2026/speaking_2026_page.dart';
 import 'package:toefl/pages/skills2026/writing_2026_page.dart';
+import 'package:toefl/pages/studio/topic_to_toefl_page.dart';
 import 'package:toefl/routes/route_key.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
@@ -644,7 +645,68 @@ class _TodayDashboardPageState extends State<TodayDashboardPage> {
                           ),
                         ),
                       ],
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 12),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: () async {
+                          await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const TopicToToeflPage()),
+                          );
+                          if (mounted) _loadData();
+                        },
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(13),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF3EEFF),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: const Color(0xFF4527A0)
+                                  .withValues(alpha: 0.28),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              const CircleAvatar(
+                                radius: 18,
+                                backgroundColor: Color(0xFF4527A0),
+                                child: Icon(Icons.auto_fix_high_rounded,
+                                    color: Colors.white, size: 19),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Studio Sujet → TOEFL 2026 (IA)',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w800,
+                                        color: HexColor(neutral90),
+                                      ),
+                                    ),
+                                    Text(
+                                      'Donne un sujet, texte, fichier ou lien → parcours R·L·W·S pas à pas',
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        color: HexColor(neutral60),
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const Icon(Icons.chevron_right_rounded,
+                                  color: Color(0xFF4527A0)),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
 
                       // Daily Plan Header
                       Row(

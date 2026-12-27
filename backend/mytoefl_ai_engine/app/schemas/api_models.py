@@ -110,3 +110,11 @@ class LlmGenerateRequest(BaseModel):
     temperature: float = Field(default=0.35, ge=0.0, le=1.2)
     max_tokens: int = Field(default=2048, ge=64, le=4096)
 
+
+class TopicTransformRequest(BaseModel):
+    raw_input: str = Field(..., min_length=3, max_length=15000)
+    input_format: str = Field(default="auto", max_length=24)  # auto | topic | text | notes | url
+    cefr_level: str = Field(default="B1", max_length=16)
+    target_band: float = Field(default=4.5, ge=1.0, le=6.0)
+    source_url: str = Field(default="", max_length=500)
+
