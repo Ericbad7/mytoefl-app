@@ -63,40 +63,47 @@ class _SoloProfilePageState extends State<SoloProfilePage> {
   }
 
   Future<void> _load() async {
-    final profile = await _repo.getProfile();
-    final sessions = await _repo.getRecentSessions(limit: 10);
-    final totalSessions = await _repo.getTotalSessionCount();
-    final bookmarkCount = await _repo.getBookmarkCount();
-    final mistakes = await _repo.getPendingMistakes(limit: 100);
-    final pendingReviews =
-        await IntelligenceRepository.instance.getPendingReviewCount();
-    final resStats = await ResourceRepository.instance.getStats();
-    final examDate = await _repo.getExamDate();
-    final goalReason = await _repo.getGoalReason();
-    final readiness =
-        await ReadinessEvaluatorService.instance.evaluateReadiness();
-    final engineCfg = await AiEngineClient.instance.loadConfig();
-    final tts = NaturalTtsService.instance;
-    final voiceName = tts.selectedEnglishVoice?.label ?? 'Voix système EN';
-    final speedLabel = tts.defaultRate <= 0.45
-        ? '0.85x'
-        : (tts.defaultRate >= 0.54 ? '1.15x' : '1.0x');
-    if (!mounted) return;
-    setState(() {
-      _profile = profile;
-      _sessions = sessions;
-      _totalSessionCount = totalSessions;
-      _bookmarkCount = bookmarkCount;
-      _examDate = examDate;
-      _goalReason = goalReason;
-      _readiness = readiness;
-      _mistakeCount = mistakes.length;
-      _pendingReviewCount = pendingReviews;
-      _resourceDocCount = resStats.totalDocuments;
-      _engineUrl = engineCfg.baseUrl;
-      _voiceSummary = '$voiceName · $speedLabel';
-      _loading = false;
-    });
+    try {
+      final profile = await _repo.getProfile();
+      final sessions = await _repo.getRecentSessions(limit: 10);
+      final totalSessions = await _repo.getTotalSessionCount();
+      final bookmarkCount = await _repo.getBookmarkCount();
+      final mistakes = await _repo.getPendingMistakes(limit: 100);
+      final pendingReviews =
+          await IntelligenceRepository.instance.getPendingReviewCount();
+      final resStats = await ResourceRepository.instance.getStats();
+      final examDate = await _repo.getExamDate();
+      final goalReason = await _repo.getGoalReason();
+      final readiness =
+          await ReadinessEvaluatorService.instance.evaluateReadiness();
+      final engineCfg = await AiEngineClient.instance.loadConfig();
+      final tts = NaturalTtsService.instance;
+      final voiceName = tts.selectedEnglishVoice?.label ?? 'Voix système EN';
+      final speedLabel = tts.defaultRate <= 0.45
+          ? '0.85x'
+          : (tts.defaultRate >= 0.54 ? '1.15x' : '1.0x');
+      if (!mounted) return;
+      setState(() {
+        _profile = profile;
+        _sessions = sessions;
+        _totalSessionCount = totalSessions;
+        _bookmarkCount = bookmarkCount;
+        _examDate = examDate;
+        _goalReason = goalReason;
+        _readiness = readiness;
+        _mistakeCount = mistakes.length;
+        _pendingReviewCount = pendingReviews;
+        _resourceDocCount = resStats.totalDocuments;
+        _engineUrl = engineCfg.baseUrl;
+        _voiceSummary = '$voiceName · $speedLabel';
+        _loading = false;
+      });
+    } catch (e) {
+      debugPrint('[SoloProfile] _load error: $e');
+      if (mounted && _loading) {
+        setState(() => _loading = false);
+      }
+    }
   }
 
   Future<void> _pickExamDate() async {

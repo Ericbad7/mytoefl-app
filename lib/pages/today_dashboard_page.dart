@@ -70,32 +70,39 @@ class _TodayDashboardPageState extends State<TodayDashboardPage> {
   }
 
   Future<void> _loadData() async {
-    final profile = await _repo.getProfile();
-    final focusMode = await _repo.getDailyPlanFocus();
-    final items = await _repo.getOrGenerateTodayPlan();
-    final doneMins = await _repo.getTotalMinutesToday();
-    final bookmarks = await _repo.getBookmarkCount();
-    final mastery = await LearnerAnalystService.instance.analyzeLearner();
-    final examDate = await _repo.getExamDate();
-    final readiness =
-        await ReadinessEvaluatorService.instance.evaluateReadiness();
-    final roadmap = StudyRoadmapPlanner.computePhase(
-      profile: profile,
-      examDate: examDate,
-    );
-    if (!mounted) return;
-    setState(() {
-      _profile = profile;
-      _focusMode = focusMode;
-      _planItems = items;
-      _completedMinutes = doneMins;
-      _bookmarkCount = bookmarks;
-      _mastery = mastery;
-      _readiness = readiness;
-      _roadmap = roadmap;
-      _examDate = examDate;
-      _loading = false;
-    });
+    try {
+      final profile = await _repo.getProfile();
+      final focusMode = await _repo.getDailyPlanFocus();
+      final items = await _repo.getOrGenerateTodayPlan();
+      final doneMins = await _repo.getTotalMinutesToday();
+      final bookmarks = await _repo.getBookmarkCount();
+      final mastery = await LearnerAnalystService.instance.analyzeLearner();
+      final examDate = await _repo.getExamDate();
+      final readiness =
+          await ReadinessEvaluatorService.instance.evaluateReadiness();
+      final roadmap = StudyRoadmapPlanner.computePhase(
+        profile: profile,
+        examDate: examDate,
+      );
+      if (!mounted) return;
+      setState(() {
+        _profile = profile;
+        _focusMode = focusMode;
+        _planItems = items;
+        _completedMinutes = doneMins;
+        _bookmarkCount = bookmarks;
+        _mastery = mastery;
+        _readiness = readiness;
+        _roadmap = roadmap;
+        _examDate = examDate;
+        _loading = false;
+      });
+    } catch (e) {
+      debugPrint('[TodayDashboard] _loadData error: $e');
+      if (mounted && _loading) {
+        setState(() => _loading = false);
+      }
+    }
   }
 
   Future<void> _toggleItem(DailyPlanItem item) async {

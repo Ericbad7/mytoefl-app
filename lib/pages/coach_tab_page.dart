@@ -89,26 +89,33 @@ class _CoachTabPageState extends State<CoachTabPage> {
   }
 
   Future<void> _init() async {
-    await _tts.ensureInitialized();
     try {
-      _sttReady = await _stt.initialize();
-    } catch (_) {
-      _sttReady = false;
-    }
+      await _tts.ensureInitialized();
+      try {
+        _sttReady = await _stt.initialize();
+      } catch (_) {
+        _sttReady = false;
+      }
 
-    final prefs = await SharedPreferences.getInstance();
-    final savedDraft = prefs.getString(_prefDraftKey) ?? '';
-    if (savedDraft.isNotEmpty) {
-      _inputController.text = savedDraft;
-    }
+      final prefs = await SharedPreferences.getInstance();
+      final savedDraft = prefs.getString(_prefDraftKey) ?? '';
+      if (savedDraft.isNotEmpty) {
+        _inputController.text = savedDraft;
+      }
 
-    final profile = await _repo.getProfile();
-    final mastery =
-        await LearnerAnalystService.instance.analyzeLearner(persist: false);
-    final engineCfg = await AiEngineClient.instance.loadConfig();
-    _engineConfigured = engineCfg.isConfigured;
-    final conv = await _repo.ensureDefaultConversation();
-    await _loadConversation(conv, profile: profile, mastery: mastery);
+      final profile = await _repo.getProfile();
+      final mastery =
+          await LearnerAnalystService.instance.analyzeLearner(persist: false);
+      final engineCfg = await AiEngineClient.instance.loadConfig();
+      _engineConfigured = engineCfg.isConfigured;
+      final conv = await _repo.ensureDefaultConversation();
+      await _loadConversation(conv, profile: profile, mastery: mastery);
+    } catch (e) {
+      debugPrint('[CoachTab] _init error: $e');
+      if (mounted && _loading) {
+        setState(() => _loading = false);
+      }
+    }
   }
 
   Future<void> _loadConversation(

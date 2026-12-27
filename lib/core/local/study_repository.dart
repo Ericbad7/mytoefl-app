@@ -924,15 +924,24 @@ class StudyRepository {
   }
 
   Future<int> getTotalSessionCount() async {
-    final db = await _db;
-    final rows = await db.rawQuery('SELECT COUNT(*) as c FROM study_sessions');
-    return (rows.first['c'] as num?)?.toInt() ?? 0;
+    try {
+      final db = await _db;
+      final rows = await db.rawQuery('SELECT COUNT(*) as c FROM study_sessions');
+      return (rows.first['c'] as num?)?.toInt() ?? 0;
+    } catch (_) {
+      return 0;
+    }
   }
 
   Future<int> getBookmarkCount() async {
-    final db = await _db;
-    final rows = await db.rawQuery('SELECT COUNT(*) as c FROM bookmarked_items');
-    return (rows.first['c'] as num?)?.toInt() ?? 0;
+    try {
+      final db = await _db;
+      final rows =
+          await db.rawQuery('SELECT COUNT(*) as c FROM local_bookmarks');
+      return (rows.first['c'] as num?)?.toInt() ?? 0;
+    } catch (_) {
+      return 0;
+    }
   }
 
   Future<int> getTotalMinutesToday() async {

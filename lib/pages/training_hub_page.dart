@@ -32,6 +32,13 @@ import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
 import 'package:toefl/widgets/modern_ui.dart';
 
+/// Restructured Tab 2 — Hub d'Entraînement TOEFL iBT 2026:
+/// - Clean category pills (Tout · Épreuves 2026 · Apprendre · Réflexes & Jeux)
+/// - Smart Hero row: Priority skill launch + Studio Sujet → TOEFL 2026
+/// - Clear 2×2 TOEFL 2026 Exam grid with live /6 bands & priority highlight
+/// - Structured Learning path cards with live SQLite badges
+/// - Compact 2-column grid for Reflexes & Quick Practice Workshops
+/// - Non-intrusive Auto-Harvest card at bottom
 class TrainingHubPage extends StatefulWidget {
   const TrainingHubPage({super.key, this.onSwitchTab, this.refreshSignal});
 
@@ -52,6 +59,7 @@ class _TrainingHubPageState extends State<TrainingHubPage> {
   int _mistakesDue = 0;
   int _resourceDocs = 0;
   int _simCount = 0;
+  String _activeFilter = 'all'; // all | exams | learn | workshops
 
   @override
   void initState() {
@@ -67,40 +75,44 @@ class _TrainingHubPageState extends State<TrainingHubPage> {
   }
 
   Future<void> _loadHubStats() async {
-    final repo = StudyRepository.instance;
-    final profile = await repo.getProfile();
-    final mastery =
-        await LearnerAnalystService.instance.analyzeLearner(persist: false);
-    final readiness =
-        await ReadinessEvaluatorService.instance.evaluateReadiness();
-    final courseBest = await repo.getCourseBestScores();
-    final genCourses =
-        await IntelligenceRepository.instance.getApprovedGeneratedCourses();
-    final vocabSrs = await repo.getVocabSrsMap();
-    final mistakes = await repo.getPendingMistakes(limit: 100);
-    final resStats = await ResourceRepository.instance.getStats();
-    final sims = await repo.getExamSimulations(limit: 50);
+    try {
+      final repo = StudyRepository.instance;
+      final profile = await repo.getProfile();
+      final mastery =
+          await LearnerAnalystService.instance.analyzeLearner(persist: false);
+      final readiness =
+          await ReadinessEvaluatorService.instance.evaluateReadiness();
+      final courseBest = await repo.getCourseBestScores();
+      final genCourses =
+          await IntelligenceRepository.instance.getApprovedGeneratedCourses();
+      final vocabSrs = await repo.getVocabSrsMap();
+      final mistakes = await repo.getPendingMistakes(limit: 100);
+      final resStats = await ResourceRepository.instance.getStats();
+      final sims = await repo.getExamSimulations(limit: 50);
 
-    final today = StudyRepository.todayKey();
-    final dueVocab = vocabSrs.values
-        .where((v) =>
-            v.nextReviewDate.isEmpty ||
-            v.nextReviewDate.compareTo(today) <= 0)
-        .length;
+      final today = StudyRepository.todayKey();
+      final dueVocab = vocabSrs.values
+          .where((v) =>
+              v.nextReviewDate.isEmpty ||
+              v.nextReviewDate.compareTo(today) <= 0)
+          .length;
 
-    if (!mounted) return;
-    setState(() {
-      _profile = profile;
-      _mastery = mastery;
-      _readiness = readiness;
-      _completedCourses =
-          courseBest.values.where((score) => score >= 70).length;
-      _generatedCourses = genCourses.length;
-      _vocabDue = dueVocab;
-      _mistakesDue = mistakes.length;
-      _resourceDocs = resStats.totalDocuments;
-      _simCount = sims.length;
-    });
+      if (!mounted) return;
+      setState(() {
+        _profile = profile;
+        _mastery = mastery;
+        _readiness = readiness;
+        _completedCourses =
+            courseBest.values.where((score) => score >= 70).length;
+        _generatedCourses = genCourses.length;
+        _vocabDue = dueVocab;
+        _mistakesDue = mistakes.length;
+        _resourceDocs = resStats.totalDocuments;
+        _simCount = sims.length;
+      });
+    } catch (e) {
+      debugPrint('[TrainingHub] _loadHubStats error: $e');
+    }
   }
 
   Future<void> _openAndRefresh(Widget page) async {
@@ -108,10 +120,45 @@ class _TrainingHubPageState extends State<TrainingHubPage> {
     if (mounted) _loadHubStats();
   }
 
+  Widget _pageForSkill(String skill) {
+    return switch (skill) {
+      'reading' => const Reading2026Page(),
+      'listening' => const Listening2026Page(),
+      'writing' => const Writing2026Page(),
+      'speaking' => const Speaking2026Page(),
+      _ => const CoursesPage(),
+    };
+  }
+
+  String _skillLabelFr(String skill) {
+    return switch (skill) {
+      'reading' => 'Reading',
+      'listening' => 'Listening',
+      'writing' => 'Writing',
+      'speaking' => 'Speaking',
+      _ => 'Grammaire',
+    };
+  }
+
+  double _bandForSkill(String skill) {
+    return switch (skill) {
+      'reading' => _profile.readingScore,
+      'listening' => _profile.listeningScore,
+      'writing' => _profile.writingScore,
+      'speaking' => _profile.speakingScore,
+      _ => _profile.overallScore,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
+    final primary = HexColor(mariner700);
     final totalCourses = 23 + _generatedCourses;
     final weakest = _mastery?.weakestDomain.domain ?? _profile.weakestSkill;
+    final showExams = _activeFilter == 'all' || _activeFilter == 'exams';
+    final showLearn = _activeFilter == 'all' || _activeFilter == 'learn';
+    final showWorkshops =
+        _activeFilter == 'all' || _activeFilter == 'workshops';
 
     return Scaffold(
       backgroundColor: const Color(0xFFF6F8FC),
@@ -120,295 +167,466 @@ class _TrainingHubPageState extends State<TrainingHubPage> {
           onRefresh: _loadHubStats,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Entraînement TOEFL iBT 2026',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    color: HexColor(neutral90),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Niveau ${_profile.level} · Cible ${ToeflScoreScale.formatBand(_profile.targetScore)}/6 · Reading · Listening · Writing · Speaking',
-                  style: TextStyle(fontSize: 12.5, color: HexColor(neutral60)),
-                ),
-                const SizedBox(height: 14),
-                const _AutoHarvestBanner(),
-                const SizedBox(height: 18),
-
-                // Cours Progressifs & Exercices Adaptatifs
-                Text(
-                  'Cours & Exercices Personnalisés',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: HexColor(neutral90),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                _moduleRow(
-                  icon: LucideIcons.wandSparkles,
-                  color: const Color(0xFF4527A0),
-                  title: 'Studio Sujet → TOEFL 2026 (IA)',
-                  subtitle:
-                      'Donne un sujet, texte, fichier ou lien : comprends-le pas à pas en R·L·W·S TOEFL',
-                  onTap: () => _openAndRefresh(const TopicToToeflPage()),
-                ),
-                _moduleRow(
-                  icon: LucideIcons.graduationCap,
-                  color: HexColor('#2E7D32'),
-                  title: 'Cours progressifs Pré-A1 → C1 ($_completedCourses/$totalCourses validés)',
-                  subtitle: _generatedCourses > 0
-                      ? '23 leçons + $_generatedCourses cours IA · pratique guidée & examens'
-                      : '$totalCourses leçons structurées + pratique guidée + examens de passage',
-                  onTap: () => _openAndRefresh(const CoursesPage()),
-                ),
-                _moduleRow(
-                  icon: LucideIcons.ear,
-                  color: const Color(0xFF00897B),
-                  title: 'Atelier Sons & Phonétique (Débutant → A2)',
-                  subtitle: 'Sons pièges FR→EN (TH, H, voyelles) + quiz paires minimales',
-                  onTap: () => _openAndRefresh(const PhoneticsLabPage()),
-                ),
-                _moduleRow(
-                  icon: LucideIcons.layers,
-                  color: const Color(0xFF0277BD),
-                  title: _vocabDue > 0
-                      ? 'Vocabulaire Gradué SRS ($_vocabDue à réviser)'
-                      : 'Vocabulaire Gradué Pré-A1 → C1 (SRS)',
-                  subtitle: 'Cartes flash contextualisées, audio, traduction FR & révision espacée',
-                  onTap: () => _openAndRefresh(const GradedVocabPage()),
-                ),
-                _moduleRow(
-                  icon: LucideIcons.brain,
-                  color: HexColor('#6A5AE0'),
-                  title: _mistakesDue > 0
-                      ? 'Exercices Adaptatifs ($_mistakesDue erreurs dues)'
-                      : 'Exercices Adaptatifs (Tes difficultés)',
-                  subtitle: _mistakesDue > 0
-                      ? 'Révision espacée prioritaire prête aujourd\'hui'
-                      : 'Répétition espacée ciblant tes erreurs enregistrées',
-                  onTap: () => _openAndRefresh(const AdaptivePracticePage()),
-                ),
-                _moduleRow(
-                  icon: LucideIcons.libraryBig,
-                  color: HexColor(mariner700),
-                  title: 'Ressources Enrichies ($_resourceDocs fiches)',
-                  subtitle: 'Textes, règles validées Pré-A1→C1, scripts TTS & base RAG',
-                  onTap: () => _openAndRefresh(const EnrichedResourcesPage()),
-                ),
-                const SizedBox(height: 18),
-
-                // 4 Épreuves TOEFL iBT 2026 dans l'ordre ETS avec scores réels & priorité
-                Text(
-                  'Les 4 Épreuves TOEFL iBT 2026',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: HexColor(neutral90),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 10,
-                  crossAxisSpacing: 10,
-                  childAspectRatio: 0.96,
+                // 1. Clean Header
+                Row(
                   children: [
-                    _skillTile(
-                      title: '1. Reading',
-                      badge:
-                          '${ToeflScoreScale.formatBand(_profile.readingScore)}/6${weakest == "reading" ? " · PRIORITÉ" : " · Chrono"}',
-                      tasks: 'Complete the Words\nDaily Life · Academic',
-                      icon: LucideIcons.bookOpen,
-                      color: HexColor('#6A5AE0'),
-                      onTap: () => _openAndRefresh(const Reading2026Page()),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Entraînement',
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.3,
+                              color: HexColor(neutral90),
+                            ),
+                          ),
+                          Text(
+                            'Niveau ${_profile.level} · Objectif ${ToeflScoreScale.formatBand(_profile.targetScore)}/6 · TOEFL iBT 2026',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: HexColor(neutral60),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    _skillTile(
-                      title: '2. Listening',
-                      badge:
-                          '${ToeflScoreScale.formatBand(_profile.listeningScore)}/6${weakest == "listening" ? " · PRIORITÉ" : " · US·UK·AU"}',
-                      tasks: '1 écoute stricte\nResponse · Talk',
-                      icon: LucideIcons.headphones,
-                      color: HexColor('#FB8A00'),
-                      onTap: () => _openAndRefresh(const Listening2026Page()),
-                    ),
-                    _skillTile(
-                      title: '3. Writing',
-                      badge:
-                          '${ToeflScoreScale.formatBand(_profile.writingScore)}/6${weakest == "writing" ? " · PRIORITÉ" : " · 4 critères"}',
-                      tasks: 'Write an Email\nAcademic Discussion',
-                      icon: LucideIcons.penTool,
-                      color: HexColor('#FD7366'),
-                      onTap: () => _openAndRefresh(const Writing2026Page()),
-                    ),
-                    _skillTile(
-                      title: '4. Speaking',
-                      badge:
-                          '${ToeflScoreScale.formatBand(_profile.speakingScore)}/6${weakest == "speaking" ? " · PRIORITÉ" : " · Audio .m4a"}',
-                      tasks: 'Take an Interview\nRéécoute & Prosodie',
-                      icon: LucideIcons.mic,
-                      color: HexColor('#24CE85'),
-                      onTap: () => _openAndRefresh(const Speaking2026Page()),
+                    IconButton(
+                      tooltip: 'Profil 30 compétences',
+                      onPressed: () =>
+                          _openAndRefresh(const MasteryProfilePage()),
+                      icon: Container(
+                        padding: const EdgeInsets.all(9),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xFFE3EBF6)),
+                        ),
+                        child: Icon(LucideIcons.chartLine,
+                            size: 18, color: primary),
+                      ),
                     ),
                   ],
                 ),
-              const SizedBox(height: 22),
+                const SizedBox(height: 12),
 
-              // Réflexes Linguistiques 2026 (100% hors-ligne)
+                // 2. Category Filter Pills (instant focus, zero clutter!)
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final tab in const [
+                        ('all', 'Tout', LucideIcons.layoutGrid),
+                        ('exams', 'Épreuves 2026', LucideIcons.award),
+                        ('learn', 'Apprendre', LucideIcons.graduationCap),
+                        ('workshops', 'Réflexes & Jeux', LucideIcons.zap),
+                      ])
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            avatar: Icon(
+                              tab.$3,
+                              size: 14,
+                              color: _activeFilter == tab.$1
+                                  ? Colors.white
+                                  : HexColor(neutral70),
+                            ),
+                            label: Text(
+                              tab.$2,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: _activeFilter == tab.$1
+                                    ? Colors.white
+                                    : HexColor(neutral90),
+                              ),
+                            ),
+                            selected: _activeFilter == tab.$1,
+                            selectedColor: primary,
+                            onSelected: (_) =>
+                                setState(() => _activeFilter = tab.$1),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+
+                // 3. Smart Hero Duo: Priority Target + Topic Studio IA
+                if (_activeFilter == 'all') ...[
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _heroQuickCard(
+                          icon: LucideIcons.target,
+                          badge: 'PRIORITÉ',
+                          title: _skillLabelFr(weakest),
+                          subtitle:
+                              '${ToeflScoreScale.formatBand(_bandForSkill(weakest))}/6 · Travailler maintenant',
+                          gradient: [HexColor(mariner900), primary],
+                          onTap: () =>
+                              _openAndRefresh(_pageForSkill(weakest)),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _heroQuickCard(
+                          icon: LucideIcons.wandSparkles,
+                          badge: 'STUDIO IA',
+                          title: 'Sujet → TOEFL',
+                          subtitle: 'Texte, lien ou sujet en 4 étapes',
+                          gradient: const [
+                            Color(0xFF311B92),
+                            Color(0xFF5E35B1),
+                          ],
+                          onTap: () =>
+                              _openAndRefresh(const TopicToToeflPage()),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                ],
+
+                // 4. SECTION 1 — LES 4 ÉPREUVES & SIMULATIONS TOEFL 2026
+                if (showExams) ...[
+                  _sectionHeader(
+                    'Épreuves TOEFL iBT 2026',
+                    'Ordre officiel ETS · Estimation /6',
+                  ),
+                  const SizedBox(height: 10),
+                  GridView.count(
+                    crossAxisCount: 2,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 10,
+                    crossAxisSpacing: 10,
+                    childAspectRatio: 1.05,
+                    children: [
+                      _skillTile(
+                        title: '1. Reading',
+                        band: _profile.readingScore,
+                        isPriority: weakest == 'reading',
+                        tasks: 'Complete Words · Academic',
+                        icon: LucideIcons.bookOpen,
+                        color: HexColor('#6A5AE0'),
+                        onTap: () => _openAndRefresh(const Reading2026Page()),
+                      ),
+                      _skillTile(
+                        title: '2. Listening',
+                        band: _profile.listeningScore,
+                        isPriority: weakest == 'listening',
+                        tasks: 'US·UK·AU · 1 écoute stricte',
+                        icon: LucideIcons.headphones,
+                        color: HexColor('#FB8A00'),
+                        onTap: () =>
+                            _openAndRefresh(const Listening2026Page()),
+                      ),
+                      _skillTile(
+                        title: '3. Writing',
+                        band: _profile.writingScore,
+                        isPriority: weakest == 'writing',
+                        tasks: 'Email · Academic Discussion',
+                        icon: LucideIcons.penTool,
+                        color: HexColor('#FD7366'),
+                        onTap: () => _openAndRefresh(const Writing2026Page()),
+                      ),
+                      _skillTile(
+                        title: '4. Speaking',
+                        band: _profile.speakingScore,
+                        isPriority: weakest == 'speaking',
+                        tasks: 'Interview · Audio .m4a',
+                        icon: LucideIcons.mic,
+                        color: HexColor('#24CE85'),
+                        onTap: () => _openAndRefresh(const Speaking2026Page()),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  _moduleRow(
+                    icon: LucideIcons.clipboardCheck,
+                    color: HexColor(mariner800),
+                    title: 'Simulation Complète 2026',
+                    subtitle: _readiness != null
+                        ? '6 blocs officiels · Maturité ${_readiness!.readinessPercent}%'
+                        : '6 blocs officiels + estimation /6',
+                    badgeText: _simCount > 0 ? '$_simCount faites' : '6 blocs',
+                    onTap: () =>
+                        _openAndRefresh(const FullSimulation2026Page()),
+                  ),
+                  _moduleRow(
+                    icon: LucideIcons.gauge,
+                    color: const Color(0xFF5E35B1),
+                    title: 'Test de Niveau Complet (Pré-A1 → C1)',
+                    subtitle: 'Recalibre tes 4 notes /6 et tes 30 compétences',
+                    onTap: () => _openAndRefresh(const PlacementTestPage()),
+                  ),
+                  const SizedBox(height: 18),
+                ],
+
+                // 5. SECTION 2 — APPRENDRE & CORRIGER SES LACUNES
+                if (showLearn) ...[
+                  _sectionHeader(
+                    'Apprendre & Consolider',
+                    'Parcours progressif Pré-A1 → C1',
+                  ),
+                  const SizedBox(height: 10),
+                  _moduleRow(
+                    icon: LucideIcons.graduationCap,
+                    color: HexColor('#2E7D32'),
+                    title: 'Cours progressifs Pré-A1 → C1',
+                    subtitle: _generatedCourses > 0
+                        ? '23 leçons + $_generatedCourses cours IA · examens de passage'
+                        : '$totalCourses leçons structurées + pratique guidée',
+                    badgeText: '$_completedCourses/$totalCourses',
+                    onTap: () => _openAndRefresh(const CoursesPage()),
+                  ),
+                  _moduleRow(
+                    icon: LucideIcons.brain,
+                    color: HexColor('#6A5AE0'),
+                    title: 'Exercices Adaptatifs (Erreurs)',
+                    subtitle: 'Répétition espacée SM-2 sur tes erreurs réelles',
+                    badgeText: _mistakesDue > 0 ? '$_mistakesDue dues' : null,
+                    badgeColor: const Color(0xFFD84315),
+                    onTap: () => _openAndRefresh(const AdaptivePracticePage()),
+                  ),
+                  _moduleRow(
+                    icon: LucideIcons.layers,
+                    color: const Color(0xFF0277BD),
+                    title: 'Vocabulaire Gradué (SRS)',
+                    subtitle: 'Cartes flash Pré-A1 → C1 avec audio & exemples',
+                    badgeText: _vocabDue > 0 ? '$_vocabDue à revoir' : null,
+                    onTap: () => _openAndRefresh(const GradedVocabPage()),
+                  ),
+                  _moduleRow(
+                    icon: LucideIcons.ear,
+                    color: const Color(0xFF00897B),
+                    title: 'Atelier Sons & Phonétique',
+                    subtitle: 'Sons pièges FR→EN (TH, H, voyelles) + paires',
+                    onTap: () => _openAndRefresh(const PhoneticsLabPage()),
+                  ),
+                  _moduleRow(
+                    icon: LucideIcons.libraryBig,
+                    color: primary,
+                    title: 'Ressources Enrichies & RAG',
+                    subtitle: 'Fiches validées Pré-A1→C1 & scripts audio',
+                    badgeText: '$_resourceDocs fiches',
+                    onTap: () => _openAndRefresh(const EnrichedResourcesPage()),
+                  ),
+                  if (_activeFilter == 'learn')
+                    _moduleRow(
+                      icon: LucideIcons.wandSparkles,
+                      color: const Color(0xFF4527A0),
+                      title: 'Studio Sujet → TOEFL 2026',
+                      subtitle: 'Transforme n\'importe quel sujet en 4 étapes',
+                      onTap: () => _openAndRefresh(const TopicToToeflPage()),
+                    ),
+                  const SizedBox(height: 18),
+                ],
+
+                // 6. SECTION 3 — RÉFLEXES 2026 & ATELIERS RAPIDES (Grille 2 colonnes compacte)
+                if (showWorkshops) ...[
+                  _sectionHeader(
+                    'Réflexes 2026 & Ateliers Rapides',
+                    'Sessions courtes 2–5 min · 100 % hors-ligne',
+                  ),
+                  const SizedBox(height: 10),
+                  GridView.count(
+                    crossAxisCount: 2,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 9,
+                    crossAxisSpacing: 9,
+                    childAspectRatio: 1.55,
+                    children: [
+                      _compactWorkshopCard(
+                        icon: LucideIcons.zap,
+                        color: primary,
+                        title: 'Build a Sentence',
+                        subtitle: 'Ordre SVOPT · Writing',
+                        onTap: () => _openAndRefresh(
+                            const Reflexes2026Page(initialTab: 0)),
+                      ),
+                      _compactWorkshopCard(
+                        icon: LucideIcons.type,
+                        color: const Color(0xFF5E35B1),
+                        title: 'Complete Words',
+                        subtitle: 'C-Test · Reading',
+                        onTap: () => _openAndRefresh(
+                            const Reflexes2026Page(initialTab: 1)),
+                      ),
+                      _compactWorkshopCard(
+                        icon: LucideIcons.audioLines,
+                        color: HexColor('#24CE85'),
+                        title: 'Listen & Repeat',
+                        subtitle: 'Audio + micro · Speaking',
+                        onTap: () => _openAndRefresh(
+                            const Reflexes2026Page(initialTab: 2)),
+                      ),
+                      _compactWorkshopCard(
+                        icon: LucideIcons.bookMarked,
+                        color: const Color(0xFF00897B),
+                        title: 'Word of the Day',
+                        subtitle: 'Dictionnaire + SRS',
+                        onTap: () =>
+                            _openAndRefresh(const WordOfTheDayPage()),
+                      ),
+                      _compactWorkshopCard(
+                        icon: LucideIcons.arrowLeftRight,
+                        color: const Color(0xFF7B1FA2),
+                        title: 'Synonymes',
+                        subtitle: 'Paires audio rapides',
+                        onTap: () => _openAndRefresh(const PairingGame()),
+                      ),
+                      _compactWorkshopCard(
+                        icon: LucideIcons.spellCheck,
+                        color: const Color(0xFF1565C0),
+                        title: 'Scrambled Word',
+                        subtitle: 'Orthographe + indices',
+                        onTap: () =>
+                            _openAndRefresh(const WordScramblePage()),
+                      ),
+                      _compactWorkshopCard(
+                        icon: LucideIcons.listOrdered,
+                        color: const Color(0xFF0277BD),
+                        title: 'Phrases Audio',
+                        subtitle: 'Remettre dans l\'ordre',
+                        onTap: () =>
+                            _openAndRefresh(const SentenceScramblePage()),
+                      ),
+                      _compactWorkshopCard(
+                        icon: LucideIcons.speech,
+                        color: const Color(0xFF00838F),
+                        title: 'Prononciation',
+                        subtitle: 'Lecture guidée ≥ 75%',
+                        onTap: () => _openAndRefresh(const SpeakingGame()),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                ],
+
+                // 7. Discreet Auto-Harvest & New Tests Card at the bottom
+                const _AutoHarvestBanner(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _sectionHeader(String title, String subtitle) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Text(
-                'Réflexes TOEFL 2026 (100 % Hors-Ligne)',
+                title,
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: 16.5,
                   fontWeight: FontWeight.w800,
                   color: HexColor(neutral90),
                 ),
               ),
-              const SizedBox(height: 10),
-              _moduleRow(
-                icon: Icons.bolt_rounded,
-                color: HexColor(mariner700),
-                title: 'Build a Sentence (Writing 2026)',
-                subtitle: 'Construire des phrases naturelles B1 → C1',
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) => const Reflexes2026Page(initialTab: 0)),
-                ),
-              ),
-              _moduleRow(
-                icon: Icons.text_fields_rounded,
-                color: HexColor('#5E35B1'),
-                title: 'Complete the Words (Reading 2026)',
-                subtitle: 'Compléter les mots tronqués en contexte (C-Test)',
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) => const Reflexes2026Page(initialTab: 1)),
-                ),
-              ),
-              _moduleRow(
-                icon: Icons.record_voice_over_rounded,
-                color: HexColor('#24CE85'),
-                title: 'Listen and Repeat (Speaking 2026)',
-                subtitle: 'Audio TTS + micro + score de fidélité',
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) => const Reflexes2026Page(initialTab: 2)),
-                ),
-              ),
-              const SizedBox(height: 18),
-
-              // Ateliers Vocabulaire, Syntaxe & Oral (100% SQLite, sans mock)
               Text(
-                'Ateliers Vocabulaire, Syntaxe & Oral',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: HexColor(neutral90),
-                ),
-              ),
-              const SizedBox(height: 10),
-              _moduleRow(
-                icon: Icons.menu_book_rounded,
-                color: HexColor('#00897B'),
-                title: 'Word of the Day (Dictionnaire)',
-                subtitle: 'Exploration du vocabulaire anglais avec audio neural',
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const WordOfTheDayPage()),
-                ),
-              ),
-              _moduleRow(
-                icon: Icons.compare_arrows_rounded,
-                color: HexColor('#7B1FA2'),
-                title: 'Synonymes · Pairing',
-                subtitle: 'Associer les synonymes clés avec prononciation audio',
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const PairingGame()),
-                ),
-              ),
-              _moduleRow(
-                icon: Icons.spellcheck_rounded,
-                color: HexColor('#1565C0'),
-                title: 'Orthographe · Scrambled Word',
-                subtitle: 'Reconstituer les mots en contexte avec audio & indices',
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const WordScramblePage()),
-                ),
-              ),
-              _moduleRow(
-                icon: Icons.extension_rounded,
-                color: HexColor('#0277BD'),
-                title: 'Phrases & Temps (Audio)',
-                subtitle: 'Écouter une phrase anglaise et remettre les mots dans l\'ordre',
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) => const SentenceScramblePage()),
-                ),
-              ),
-              _moduleRow(
-                icon: Icons.mic_external_on_rounded,
-                color: HexColor('#00838F'),
-                title: 'Prononciation Guidée',
-                subtitle: 'Écouter le modèle lent/normal puis lire à voix haute (≥ 75 %)',
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const SpeakingGame()),
-                ),
-              ),
-              const SizedBox(height: 18),
-
-              // Simulations, Diagnostics & Suivi
-              Text(
-                'Simulations, Diagnostics & Suivi',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: HexColor(neutral90),
-                ),
-              ),
-              const SizedBox(height: 10),
-              _moduleRow(
-                icon: Icons.assignment_turned_in_rounded,
-                color: HexColor(mariner800),
-                title: _simCount > 0
-                    ? 'Simulation Complète ($_simCount réalisée${_simCount > 1 ? "s" : ""})'
-                    : 'Simulation Complète TOEFL iBT 2026',
-                subtitle: _readiness != null
-                    ? '6 blocs officiels · Maturité : ${_readiness!.statusLabelFr} (${_readiness!.readinessPercent} %)'
-                    : '6 blocs officiels + estimation pédagogique /6 & historique Readiness',
-                onTap: () => _openAndRefresh(const FullSimulation2026Page()),
-              ),
-              _moduleRow(
-                icon: Icons.fact_check_rounded,
-                color: HexColor('#5E35B1'),
-                title: 'Test de Niveau Complet (Pré-A1 → C1)',
-                subtitle:
-                    'Diagnostic adaptatif 5 piliers pour calibrer ton niveau et ton plan',
-                onTap: () => _openAndRefresh(const PlacementTestPage()),
-              ),
-              _moduleRow(
-                icon: Icons.insights_rounded,
-                color: HexColor('#1565C0'),
-                title: 'Profil 30 Compétences & Courbe',
-                subtitle: 'Maturité examen, courbe de progression & Ranker ML embarqué',
-                onTap: () => _openAndRefresh(const MasteryProfilePage()),
+                subtitle,
+                style: TextStyle(fontSize: 11.5, color: HexColor(neutral60)),
               ),
             ],
           ),
         ),
+      ],
+    );
+  }
+
+  Widget _heroQuickCard({
+    required IconData icon,
+    required String badge,
+    required String title,
+    required String subtitle,
+    required List<Color> gradient,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: gradient,
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: [
+            BoxShadow(
+              color: gradient.first.withValues(alpha: 0.2),
+              blurRadius: 14,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, color: Colors.white, size: 18),
+                const Spacer(),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    badge,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 15.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white70,
+                fontSize: 11,
+                height: 1.25,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -416,21 +634,26 @@ class _TrainingHubPageState extends State<TrainingHubPage> {
 
   Widget _skillTile({
     required String title,
-    required String badge,
+    required double band,
+    required bool isPriority,
     required String tasks,
     required IconData icon,
     required Color color,
     required VoidCallback onTap,
   }) {
+    final pct = (band / 6.0).clamp(0.0, 1.0);
     return InkWell(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(18),
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(13),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.09),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: color.withValues(alpha: 0.35)),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: isPriority ? color : const Color(0xFFE5ECF5),
+            width: isPriority ? 1.5 : 1,
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -439,47 +662,74 @@ class _TrainingHubPageState extends State<TrainingHubPage> {
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(7),
+                  padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: color,
-                    borderRadius: BorderRadius.circular(9),
+                    color: color.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(icon, color: Colors.white, size: 19),
+                  child: Icon(icon, color: color, size: 18),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: HexColor(neutral90),
+                const Spacer(),
+                if (isPriority)
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: color,
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    overflow: TextOverflow.ellipsis,
+                    child: const Text(
+                      'PRIORITÉ',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  )
+                else
+                  Text(
+                    '${ToeflScoreScale.formatBand(band)}/6',
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w900,
+                      color: color,
+                    ),
+                  ),
+              ],
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w800,
+                    color: HexColor(neutral90),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  tasks,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: HexColor(neutral60),
                   ),
                 ),
               ],
             ),
-            Text(
-              badge,
-              style: TextStyle(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w700,
-                color: color,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            Flexible(
-              child: Text(
-                tasks,
-                style: TextStyle(
-                  fontSize: 11.5,
-                  color: HexColor(neutral70),
-                  height: 1.3,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(
+                value: pct,
+                minHeight: 5,
+                backgroundColor: color.withValues(alpha: 0.12),
+                valueColor: AlwaysStoppedAnimation<Color>(color),
               ),
             ),
           ],
@@ -493,29 +743,31 @@ class _TrainingHubPageState extends State<TrainingHubPage> {
     required Color color,
     required String title,
     required String subtitle,
+    String? badgeText,
+    Color? badgeColor,
     required VoidCallback onTap,
   }) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(bottom: 9),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(13),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: HexColor(neutral40)),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFFE5ECF5)),
           ),
           child: Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(9),
                 decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
+                  color: color.withValues(alpha: 0.11),
+                  borderRadius: BorderRadius.circular(11),
                 ),
-                child: Icon(icon, color: color, size: 22),
+                child: Icon(icon, color: color, size: 19),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -524,22 +776,117 @@ class _TrainingHubPageState extends State<TrainingHubPage> {
                   children: [
                     Text(
                       title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
+                        fontSize: 13.8,
                         fontWeight: FontWeight.w700,
-                        fontSize: 14,
                         color: HexColor(neutral90),
                       ),
                     ),
+                    const SizedBox(height: 2),
                     Text(
                       subtitle,
-                      style: TextStyle(fontSize: 12, color: HexColor(neutral60)),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: HexColor(neutral60),
+                      ),
                     ),
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, color: HexColor(neutral60)),
+              if (badgeText != null) ...[
+                const SizedBox(width: 6),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: (badgeColor ?? color).withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    badgeText,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      color: badgeColor ?? color,
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(width: 4),
+              Icon(LucideIcons.chevronRight,
+                  size: 17, color: HexColor(neutral50)),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _compactWorkshopCard({
+    required IconData icon,
+    required Color color,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFE5ECF5)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(7),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.11),
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                  child: Icon(icon, color: color, size: 16),
+                ),
+                const Spacer(),
+                Icon(LucideIcons.arrowUpRight,
+                    size: 15, color: HexColor(neutral50)),
+              ],
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: HexColor(neutral90),
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: HexColor(neutral60),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
@@ -555,48 +902,50 @@ class _AutoHarvestBanner extends StatefulWidget {
 
 class _AutoHarvestBannerState extends State<_AutoHarvestBanner> {
   final _harvester = AutoTestHarvesterService.instance;
-  int _count = 0;
-  int _pendingReview = 0;
-  bool _autoEnabled = true;
+  bool _enabled = true;
   bool _running = false;
-  String? _feedback;
+  int _harvestedCount = 0;
+  int _pendingReview = 0;
 
   @override
   void initState() {
     super.initState();
-    _load();
+    _loadStatus();
   }
 
-  Future<void> _load() async {
-    final c = await ResourceRepository.instance.getHarvestedExamCount();
-    final pending =
-        await IntelligenceRepository.instance.getPendingReviewCount();
-    final auto = await _harvester.isAutoHarvestEnabled();
+  Future<void> _loadStatus() async {
+    try {
+      final enabled = await _harvester.isAutoHarvestEnabled();
+      final count = await ResourceRepository.instance.getHarvestedExamCount();
+      final pending =
+          await IntelligenceRepository.instance.getPendingReviewCount();
+      if (!mounted) return;
+      setState(() {
+        _enabled = enabled;
+        _harvestedCount = count;
+        _pendingReview = pending;
+      });
+    } catch (e) {
+      debugPrint('[AutoHarvestBanner] load error: $e');
+    }
+  }
+
+  Future<void> _toggleAuto(bool v) async {
+    await _harvester.setAutoHarvestEnabled(v);
     if (!mounted) return;
-    setState(() {
-      _count = c;
-      _pendingReview = pending;
-      _autoEnabled = auto;
-      _running = _harvester.isRunning;
-    });
+    setState(() => _enabled = v);
   }
 
   Future<void> _harvestNow() async {
-    setState(() {
-      _running = true;
-      _feedback = 'Recherche sur Internet & génération TOEFL 2026...';
-    });
+    if (_running) return;
+    setState(() => _running = true);
     final report = await _harvester.harvestFreshTestsNow();
-    final c = await ResourceRepository.instance.getHarvestedExamCount();
-    final pending =
-        await IntelligenceRepository.instance.getPendingReviewCount();
+    await _loadStatus();
     if (!mounted) return;
-    setState(() {
-      _running = false;
-      _count = c;
-      _pendingReview = pending;
-      _feedback = report.message;
-    });
+    setState(() => _running = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(report.message)),
+    );
   }
 
   @override
@@ -606,31 +955,38 @@ class _AutoHarvestBannerState extends State<_AutoHarvestBanner> {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: HexColor(mariner50),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: HexColor(mariner200)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFE5ECF5)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.travel_explore_rounded, color: primary, size: 22),
-              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: primary.withValues(alpha: 0.11),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(LucideIcons.globe, color: primary, size: 18),
+              ),
+              const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Collecte auto de tests Internet',
+                      'Collecteur Web & Tests IA',
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: 13.5,
                         fontWeight: FontWeight.w800,
                         color: HexColor(neutral90),
                       ),
                     ),
                     Text(
-                      '$_count validés hors-ligne · $_pendingReview en attente de validation',
+                      '$_harvestedCount tests validés · $_pendingReview en attente',
                       style:
                           TextStyle(fontSize: 11.5, color: HexColor(neutral60)),
                     ),
@@ -638,60 +994,33 @@ class _AutoHarvestBannerState extends State<_AutoHarvestBanner> {
                 ),
               ),
               Switch(
-                value: _autoEnabled,
+                value: _enabled,
                 activeThumbColor: primary,
-                onChanged: (val) async {
-                  await _harvester.setAutoHarvestEnabled(val);
-                  if (mounted) setState(() => _autoEnabled = val);
-                },
+                onChanged: _toggleAuto,
               ),
             ],
           ),
-          if (_feedback != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              _feedback!,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: HexColor(mariner900),
-              ),
-            ),
-          ],
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: primary,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
+                child: OutlinedButton.icon(
                   onPressed: _running ? null : _harvestNow,
                   icon: _running
-                      ? const MyToeflInlineLoader(
-                          size: 16, color: Colors.white)
-                      : const Icon(LucideIcons.sparkles, size: 17),
+                      ? MyToeflInlineLoader(size: 15, color: primary)
+                      : Icon(LucideIcons.sparkles, size: 16, color: primary),
                   label: Text(
                     _running ? 'Collecte...' : 'Chercher nouveaux tests',
-                    style: const TextStyle(
-                        fontSize: 12.5, fontWeight: FontWeight.w700),
+                    style: const TextStyle(fontSize: 12),
                   ),
                 ),
               ),
               if (_pendingReview > 0) ...[
                 const SizedBox(width: 8),
-                OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 10),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF2E7D32),
+                    foregroundColor: Colors.white,
                   ),
                   onPressed: () async {
                     await Navigator.push(
@@ -699,16 +1028,10 @@ class _AutoHarvestBannerState extends State<_AutoHarvestBanner> {
                       MaterialPageRoute(
                           builder: (_) => const ReviewQueuePage()),
                     );
-                    if (mounted) _load();
+                    if (mounted) _loadStatus();
                   },
-                  child: Text(
-                    'Valider ($_pendingReview)',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      color: primary,
-                    ),
-                  ),
+                  child: Text('Valider ($_pendingReview)',
+                      style: const TextStyle(fontSize: 12)),
                 ),
               ],
             ],
