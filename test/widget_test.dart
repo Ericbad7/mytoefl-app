@@ -15,6 +15,7 @@ import 'package:toefl/core/intelligence/readiness_evaluator_service.dart';
 import 'package:toefl/core/intelligence/study_roadmap_planner.dart';
 import 'package:toefl/core/intelligence/topic_studio_service.dart';
 import 'package:toefl/core/local/local_models.dart';
+import 'package:toefl/core/local/study_repository.dart';
 import 'package:toefl/core/resources/auto_test_harvester.dart';
 import 'package:toefl/models/coach/coach_content.dart';
 import 'package:toefl/pages/courses/level_gate_exam_page.dart';
@@ -466,6 +467,29 @@ void main() {
       final roundTrip = ToeflTopicPack.fromJson(pack.toJson());
       expect(roundTrip.titleFr, pack.titleFr);
       expect(roundTrip.writingPromptEn, pack.writingPromptEn);
+    });
+
+    test('StudyRepository.buildOptimizedDailyPlan matches budget & prioritizes due mistakes', () {
+      const b1 = LocalUserProfile(level: 'B1', dailyMinutes: 45);
+      final plan = StudyRepository.buildOptimizedDailyPlan(
+        planDate: '2026-12-27',
+        profile: b1,
+        dueMistakesCount: 4,
+        yesterdaySkill: 'reading',
+      );
+      expect(plan.length, 4);
+      final totalMins = plan.fold<int>(0, (s, e) => s + e.durationMinutes);
+      expect(totalMins, 45);
+      expect(plan.first.actionRoute, 'phase3:adaptive');
+      expect(plan.first.title, contains('4 erreurs dues'));
+
+      const express = LocalUserProfile(level: 'B1', dailyMinutes: 15);
+      final fastPlan = StudyRepository.buildOptimizedDailyPlan(
+        planDate: '2026-12-27',
+        profile: express,
+      );
+      expect(fastPlan.length, 2);
+      expect(fastPlan.fold<int>(0, (s, e) => s + e.durationMinutes), 15);
     });
   });
 }

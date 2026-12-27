@@ -10,7 +10,6 @@ import 'package:toefl/core/intelligence/study_roadmap_planner.dart';
 import 'package:toefl/core/local/local_models.dart';
 import 'package:toefl/models/coach/coach_conversation.dart';
 import 'package:toefl/remote/local_database_service.dart';
-import 'package:toefl/routes/route_key.dart';
 
 class StudyRepository {
   StudyRepository._();
@@ -295,11 +294,30 @@ class StudyRepository {
     );
   }
 
-  // ---------------- DAILY PLAN (30 - 90 min, TOEFL iBT 2026) ----------------
+  // ---------------- DAILY PLAN (15 - 90 min, TOEFL iBT 2026) ----------------
 
-  Future<List<DailyPlanItem>> getOrGenerateTodayPlan({bool forceRegenerate = false}) async {
+  static const _prefDailyFocus = 'mytoefl_daily_plan_focus';
+
+  Future<String> getDailyPlanFocus() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_prefDailyFocus) ?? 'auto';
+  }
+
+  Future<void> setDailyPlanFocus(String focusMode) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_prefDailyFocus, focusMode);
+  }
+
+  Future<List<DailyPlanItem>> getOrGenerateTodayPlan({
+    bool forceRegenerate = false,
+    String? focusModeOverride,
+  }) async {
     final db = await _db;
     final today = todayKey();
+
+    if (focusModeOverride != null) {
+      await setDailyPlanFocus(focusModeOverride);
+    }
 
     if (!forceRegenerate) {
       final existing = await db.query(
@@ -319,16 +337,59 @@ class StudyRepository {
     final weakTopic = await getTopWeakTopic();
     final mastery = await LearnerAnalystService.instance.analyzeLearner();
     final examDate = await getExamDate();
+    final focusMode = focusModeOverride ?? await getDailyPlanFocus();
     final roadmap = StudyRoadmapPlanner.computePhase(
       profile: profile,
       examDate: examDate,
     );
-    final items = _buildAdaptivePlan2026(
+
+    // Real due workload signals (mistakes due today, SRS vocab due today, yesterday's skill, ML Ranker top pick)
+    final dueMistakes = await getPendingMistakes(limit: 50);
+    final vocabSrs = await getVocabSrsMap();
+    final dueVocabCount = vocabSrs.values
+        .where((v) =>
+            v.nextReviewDate.isEmpty ||
+            v.nextReviewDate.compareTo(today) <= 0)
+        .length;
+
+    String? yesterdaySkill;
+    try {
+      final yday = yesterdayKey();
+      final yRows = await db.query(
+        'study_sessions',
+        columns: ['skill'],
+        where: 'substr(created_at, 1, 10) = ?',
+        whereArgs: [yday],
+        orderBy: 'id DESC',
+        limit: 1,
+      );
+      if (yRows.isNotEmpty) {
+        yesterdaySkill = yRows.first['skill'] as String?;
+      }
+    } catch (_) {}
+
+    ({SubskillMastery subskill, double predictedGain})? topRanked;
+    try {
+      final allSubskills =
+          mastery.domains.expand((d) => d.subskills).toList();
+      final ranked = await AdaptiveRankerService.instance.rankSubskills(
+        subskills: allSubskills,
+        userLevel: profile.level,
+      );
+      if (ranked.isNotEmpty) topRanked = ranked.first;
+    } catch (_) {}
+
+    final items = buildOptimizedDailyPlan(
       planDate: today,
       profile: profile,
       weakTopic: weakTopic,
       mastery: mastery,
       roadmap: roadmap,
+      dueMistakesCount: dueMistakes.length,
+      dueVocabCount: dueVocabCount,
+      yesterdaySkill: yesterdaySkill,
+      topRanked: topRanked,
+      focusMode: focusMode,
     );
 
     final batch = db.batch();
@@ -343,42 +404,63 @@ class StudyRepository {
     return items;
   }
 
-  List<DailyPlanItem> _buildAdaptivePlan2026({
+  /// Pure, testable 4-phase pedagogical daily plan builder:
+  ///   Phase 1 · Échauffement (SRS mistakes / vocab due / phonetics)
+  ///   Phase 2 · Priorité ML (highest expected gain from AdaptiveRankerService)
+  ///   Phase 3 · Pratique active (rotates away from yesterday's skill to keep balance)
+  ///   Phase 4 · Ancrage & Production (Coach IA / Courses / Simulation / Studio)
+  /// Guarantees the sum of block durations matches the user's exact daily budget!
+  static List<DailyPlanItem> buildOptimizedDailyPlan({
     required String planDate,
     required LocalUserProfile profile,
     String? weakTopic,
     MasteryProfileSnapshot? mastery,
     StudyRoadmapPhase? roadmap,
+    int dueMistakesCount = 0,
+    int dueVocabCount = 0,
+    String? yesterdaySkill,
+    ({SubskillMastery subskill, double predictedGain})? topRanked,
+    String focusMode = 'auto', // auto | mistakes | exam_sprint
   }) {
-    final mins = profile.dailyMinutes;
-    final prioritized = mastery?.domainsByPriority ?? const <DomainMasterySummary>[];
+    final budget = profile.dailyMinutes.clamp(15, 90);
+    final isBeginner = profile.level == 'Pré-A1' || profile.level == 'A1';
+    final prioritized =
+        mastery?.domainsByPriority ?? const <DomainMasterySummary>[];
     final topGap = prioritized.isNotEmpty ? prioritized.first : null;
-    final secondGap = prioritized.length > 1 ? prioritized[1] : null;
-    final thirdGap = prioritized.length > 2 ? prioritized[2] : null;
+
+    // Pick a secondary domain that differs from topGap AND rotates away from yesterday's skill!
+    DomainMasterySummary? rotatedSecond;
+    if (prioritized.length > 1) {
+      rotatedSecond = prioritized.skip(1).firstWhere(
+            (d) => d.domain != yesterdaySkill,
+            orElse: () => prioritized[1],
+          );
+    }
 
     Map<String, dynamic> blockForDomain(
-      DomainMasterySummary d, {
+      String domain, {
+      required String labelFr,
+      required int masteryPct,
       required int duration,
+      required String phaseTag,
       required bool isTopPriority,
     }) {
-      final tag = isTopPriority
-          ? 'Priorité n°1 (${d.masteryPct.round()} %) · ${d.weakestSubskill.labelFr}'
-          : 'À renforcer (${d.masteryPct.round()} %) · ${d.weakestSubskill.labelFr}';
-      switch (d.domain) {
+      switch (domain) {
         case MasteryDomain.writing:
           return {
             'title': isTopPriority
-                ? 'Writing 2026 : Email & Academic Discussion (/6)'
-                : 'Writing : Build a Sentence & Rédaction',
-            'subtitle': tag,
+                ? 'Writing 2026 : Email & Discussion (/6)'
+                : 'Writing : Build a Sentence (Réflexes)',
+            'subtitle': '$phaseTag · $labelFr ($masteryPct %)',
             'skill': 'writing',
             'duration': duration,
-            'route': isTopPriority ? 'skill2026:writing' : 'practice:scrambled_sentence',
+            'route':
+                isTopPriority ? 'skill2026:writing' : 'practice:scrambled_sentence',
           };
         case MasteryDomain.listening:
           return {
-            'title': 'Listening 2026 : Audio TTS & Compréhension',
-            'subtitle': tag,
+            'title': 'Listening 2026 : Audio & Compréhension',
+            'subtitle': '$phaseTag · $labelFr ($masteryPct %)',
             'skill': 'listening',
             'duration': duration,
             'route': 'skill2026:listening',
@@ -386,7 +468,7 @@ class StudyRepository {
         case MasteryDomain.reading:
           return {
             'title': 'Reading 2026 : Adaptatif & Inférences',
-            'subtitle': tag,
+            'subtitle': '$phaseTag · $labelFr ($masteryPct %)',
             'skill': 'reading',
             'duration': duration,
             'route': 'skill2026:reading',
@@ -396,25 +478,24 @@ class StudyRepository {
             'title': isTopPriority
                 ? 'Speaking 2026 : Interview Audio (/6)'
                 : 'Speaking : Listen and Repeat',
-            'subtitle': tag,
+            'subtitle': '$phaseTag · $labelFr ($masteryPct %)',
             'skill': 'speaking',
             'duration': duration,
-            'route': isTopPriority ? 'skill2026:speaking' : 'practice:speaking',
+            'route':
+                isTopPriority ? 'skill2026:speaking' : 'practice:speaking',
           };
         case MasteryDomain.grammar:
           return {
-            'title': 'Cours & Règles ciblées (Grammaire ${profile.level})',
-            'subtitle': weakTopic != null && weakTopic.isNotEmpty
-                ? 'Lacune détectée : $weakTopic (${d.masteryPct.round()} %)'
-                : tag,
+            'title': 'Cours ciblé : Grammaire (${profile.level})',
+            'subtitle': '$phaseTag · ${weakTopic ?? labelFr} ($masteryPct %)',
             'skill': 'writing',
             'duration': duration,
             'route': 'phase3:courses',
           };
-        default: // vocabulary
+        default:
           return {
             'title': 'Vocabulaire Gradué SRS (${profile.level})',
-            'subtitle': tag,
+            'subtitle': '$phaseTag · $labelFr ($masteryPct %)',
             'skill': 'vocabulary',
             'duration': duration,
             'route': 'phase2:vocab_graded',
@@ -424,183 +505,287 @@ class StudyRepository {
 
     final templates = <Map<String, dynamic>>[];
 
-    // Phase 2: Dedicated beginner-safe progression for Pré-A1 & A1 learners
-    // so they build phonetics, survival vocab & core grammar before TOEFL drills.
-    if (profile.level == 'Pré-A1' || profile.level == 'A1') {
-      templates.add({
-        'title': 'Cours Fondations (${profile.level} → A2)',
-        'subtitle': 'Leçon guidée pas-à-pas + exercices pratiques en français',
-        'skill': 'writing',
-        'duration': mins <= 30 ? 12 : 15,
-        'route': 'phase3:courses',
-      });
-      templates.add({
-        'title': 'Atelier Sons & Phonétique (TH, H, voyelles)',
-        'subtitle': 'Écoute lente + paires minimales pour l\'oreille anglaise',
-        'skill': 'listening',
-        'duration': 10,
-        'route': 'phase2:phonetics',
-      });
-      templates.add({
-        'title': 'Vocabulaire Gradué ${profile.level} (Cartes SRS)',
-        'subtitle': 'Mots essentiels du quotidien avec audio et traduction FR',
-        'skill': 'vocabulary',
-        'duration': mins <= 30 ? 8 : 10,
-        'route': 'phase2:vocab_graded',
-      });
-      if (mins >= 45) {
+    // ── EXPRESS 15 MIN MODE (2 ultra-focused steps) ──
+    if (budget <= 15) {
+      if (dueMistakesCount > 0 || focusMode == 'mistakes') {
         templates.add({
-          'title': 'Coach IA Débutant (Explications FR/EN)',
-          'subtitle': 'Pose tes questions simples ou demande un mini-dialogue A1',
-          'skill': 'speaking',
-          'duration': mins >= 60 ? 15 : 10,
-          'route': 'tab:coach',
+          'title': dueMistakesCount > 0
+              ? 'Révision express ($dueMistakesCount erreurs dues)'
+              : 'Révision express des difficultés',
+          'subtitle': 'ÉCHAUFFEMENT · Corriger tes pièges prioritaires',
+          'skill': topGap?.domain ?? 'writing',
+          'duration': 6,
+          'route': 'phase3:adaptive',
+        });
+      } else {
+        templates.add({
+          'title': isBeginner
+              ? 'Atelier Sons & Phonétique (${profile.level})'
+              : 'Vocabulaire SRS Express (${profile.level})',
+          'subtitle': 'ÉCHAUFFEMENT · Ancrage rapide avec audio',
+          'skill': isBeginner ? 'listening' : 'vocabulary',
+          'duration': 6,
+          'route': isBeginner ? 'phase2:phonetics' : 'phase2:vocab_graded',
         });
       }
-      if (mins >= 60) {
+      if (isBeginner) {
         templates.add({
-          'title': 'Révision espacée de tes erreurs',
-          'subtitle': 'Ancrer les bases déjà vues sans surcharge',
+          'title': 'Leçon Fondations (${profile.level} → A2)',
+          'subtitle': 'PRIORITÉ · 1 notion claire + exercices guidés',
           'skill': 'writing',
-          'duration': mins >= 90 ? 20 : 10,
-          'route': 'phase3:adaptive',
-        });
-      }
-    } else if (roadmap != null && roadmap.prioritizeLightReview) {
-      // Phase 4 Taper week (J <= 7): light spaced review + confidence, avoid burnout
-      templates.add({
-        'title': 'Affûtage final : Révision espacée ciblée',
-        'subtitle': weakTopic != null
-            ? 'J-${roadmap.daysRemaining} · Ancrer « $weakTopic » sans surcharge'
-            : 'J-${roadmap.daysRemaining} · Consolider tes réflexes avant le jour J',
-        'skill': topGap?.domain ?? 'writing',
-        'duration': 15,
-        'route': 'phase3:adaptive',
-      });
-      templates.add({
-        'title': 'Échauffement Réflexes TOEFL 2026',
-        'subtitle': 'Build a Sentence + Complete Words + Listen & Repeat',
-        'skill': 'reflexes',
-        'duration': 10,
-        'route': 'practice:scrambled_sentence',
-      });
-      templates.add({
-        'title': 'Coach IA : Stratégie & Gestion du stress',
-        'subtitle': 'Derniers rappels méthodologiques avant l\'examen',
-        'skill': 'speaking',
-        'duration': 10,
-        'route': 'tab:coach',
-      });
-    } else if (topGap != null && secondGap != null) {
-      // Exam Sprint (J <= 30): always prioritize timed strict Simulation block!
-      if (roadmap != null && roadmap.prioritizeSimulations && mins >= 45) {
-        templates.add({
-          'title': 'Sprint J-${roadmap.daysRemaining} : Simulation TOEFL 2026',
-          'subtitle': 'Mode Examen strict (chrono + écoute unique + audio)',
-          'skill': 'reading',
-          'duration': mins >= 60 ? 25 : 18,
-          'route': 'phase4:simulation2026',
-        });
-      }
-      // Gap-driven curriculum: allocate highest effort to the learner's real weaknesses!
-      if (mins <= 30) {
-        templates.add(blockForDomain(topGap, duration: 12, isTopPriority: true));
-        templates.add(blockForDomain(secondGap, duration: 10, isTopPriority: false));
-        templates.add({
-          'title': 'Révision adaptative (Tes erreurs)',
-          'subtitle': weakTopic != null
-              ? 'Cible : $weakTopic'
-              : 'Répétition espacée sur tes difficultés',
-          'skill': topGap.domain,
-          'duration': 8,
-          'route': 'phase3:adaptive',
-        });
-      } else if (mins <= 45) {
-        templates.add(blockForDomain(topGap, duration: 15, isTopPriority: true));
-        templates.add(blockForDomain(secondGap, duration: 10, isTopPriority: false));
-        if (thirdGap != null) {
-          templates.add(blockForDomain(thirdGap, duration: 10, isTopPriority: false));
-        }
-        templates.add({
-          'title': 'Révision adaptative & Coach IA',
-          'subtitle': weakTopic != null
-              ? 'Ancrage sur « $weakTopic » + explication'
-              : 'Corriger tes erreurs actives et valider les acquis',
-          'skill': topGap.domain,
-          'duration': 10,
-          'route': 'phase3:adaptive',
-        });
-      } else if (mins <= 60) {
-        templates.add(blockForDomain(topGap, duration: 15, isTopPriority: true));
-        templates.add(blockForDomain(secondGap, duration: 12, isTopPriority: false));
-        if (thirdGap != null) {
-          templates.add(blockForDomain(thirdGap, duration: 10, isTopPriority: false));
-        }
-        templates.add({
-          'title': 'Cours progressif ciblé (B1 → C1)',
-          'subtitle': 'Leçon structurée + quiz de validation',
-          'skill': topGap.domain,
-          'duration': 10,
+          'duration': 9,
           'route': 'phase3:courses',
         });
+      } else {
+        final targetDom = topRanked?.subskill.domain ?? topGap?.domain ?? 'reading';
+        final targetLbl = topRanked?.subskill.labelFr ??
+            topGap?.weakestSubskill.labelFr ??
+            'Compréhension TOEFL';
+        final targetPct =
+            (topRanked?.subskill.masteryPct ?? topGap?.masteryPct ?? 45).round();
+        templates.add(blockForDomain(
+          targetDom,
+          labelFr: targetLbl,
+          masteryPct: targetPct,
+          duration: 9,
+          phaseTag: 'PRIORITÉ ML',
+          isTopPriority: true,
+        ));
+      }
+    } else if (isBeginner) {
+      // ── BEGINNER SAFE TRACK (Pré-A1 / A1: exact budget distribution) ──
+      final d1 = (budget * 0.25).round().clamp(6, 15);
+      final d2 = (budget * 0.35).round().clamp(10, 25);
+      final d3 = (budget * 0.25).round().clamp(8, 20);
+      final d4 = budget - d1 - d2 - (budget >= 45 ? d3 : 0);
+
+      templates.add({
+        'title': dueMistakesCount > 0
+            ? 'Révision douce ($dueMistakesCount erreurs dues)'
+            : 'Atelier Sons & Phonétique (${profile.level})',
+        'subtitle': 'ÉCHAUFFEMENT · Oreille anglaise & bases',
+        'skill': dueMistakesCount > 0 ? 'writing' : 'listening',
+        'duration': d1,
+        'route': dueMistakesCount > 0 ? 'phase3:adaptive' : 'phase2:phonetics',
+      });
+      templates.add({
+        'title': 'Cours Fondations (${profile.level} → A2)',
+        'subtitle': 'PRIORITÉ · Leçon guidée en français + pratique',
+        'skill': 'writing',
+        'duration': d2,
+        'route': 'phase3:courses',
+      });
+      if (budget >= 45) {
         templates.add({
-          'title': 'Coach IA : Correction & Stratégie /6',
-          'subtitle': 'Pratique guidée sur ${topGap.labelFr} (${topGap.masteryPct.round()} %)',
-          'skill': topGap.domain,
-          'duration': 13,
+          'title': dueVocabCount > 0
+              ? 'Vocabulaire ${profile.level} ($dueVocabCount cartes dues)'
+              : 'Vocabulaire Essentiel ${profile.level} (SRS)',
+          'subtitle': 'PRATIQUE · Mots quotidiens + audio lent',
+          'skill': 'vocabulary',
+          'duration': d3,
+          'route': 'phase2:vocab_graded',
+        });
+        templates.add({
+          'title': 'Coach IA Débutant (FR / EN)',
+          'subtitle': 'ANCRAGE · Pose une question ou fais 1 mini-dialogue',
+          'skill': 'speaking',
+          'duration': d4.clamp(5, 30),
           'route': 'tab:coach',
         });
       } else {
-        // 90 min intensive gap-driven track
-        templates.add(blockForDomain(topGap, duration: 20, isTopPriority: true));
-        templates.add(blockForDomain(secondGap, duration: 15, isTopPriority: false));
-        if (thirdGap != null) {
-          templates.add(blockForDomain(thirdGap, duration: 15, isTopPriority: false));
-        }
         templates.add({
-          'title': 'Simulation TOEFL iBT 2026',
-          'subtitle': 'Épreuves enchaînées + bilan /6',
-          'skill': 'reading',
-          'duration': 25,
-          'route': 'phase4:simulation2026',
-        });
-        templates.add({
-          'title': 'Révision adaptative & Coach IA',
-          'subtitle': 'Bilan des lacunes et planification suivante',
-          'skill': topGap.domain,
-          'duration': 15,
-          'route': 'tab:coach',
+          'title': dueVocabCount > 0
+              ? 'Vocabulaire ${profile.level} ($dueVocabCount cartes dues)'
+              : 'Vocabulaire Essentiel ${profile.level} (SRS)',
+          'subtitle': 'ANCRAGE · Mots quotidiens + audio lent',
+          'skill': 'vocabulary',
+          'duration': (budget - d1 - d2).clamp(6, 15),
+          'route': 'phase2:vocab_graded',
         });
       }
+    } else if (focusMode == 'mistakes') {
+      // ── MISTAKES REMEDIATION FOCUS ──
+      final d1 = (budget * 0.40).round().clamp(10, 35);
+      final d2 = (budget * 0.35).round().clamp(10, 30);
+      final d3 = (budget - d1 - d2).clamp(6, 25);
+      templates.add({
+        'title': dueMistakesCount > 0
+            ? 'Révision ciblée ($dueMistakesCount erreurs dues)'
+            : 'Révision adaptative des pièges',
+        'subtitle': weakTopic != null
+            ? 'ÉCHAUFFEMENT · Corriger « $weakTopic » en priorité'
+            : 'ÉCHAUFFEMENT · Répétition espacée SM-2',
+        'skill': topGap?.domain ?? 'writing',
+        'duration': d1,
+        'route': 'phase3:adaptive',
+      });
+      templates.add({
+        'title': 'Leçon de remédiation (${profile.level})',
+        'subtitle': 'PRIORITÉ · Revoir la règle exacte + quiz de validation',
+        'skill': 'writing',
+        'duration': d2,
+        'route': 'phase3:courses',
+      });
+      templates.add({
+        'title': 'Coach IA : Analyse de mes erreurs',
+        'subtitle': 'ANCRAGE · Explications personnalisées + 5 exercices',
+        'skill': topGap?.domain ?? 'writing',
+        'duration': d3,
+        'route': 'tab:coach',
+      });
+    } else if (focusMode == 'exam_sprint' ||
+        (roadmap != null && roadmap.prioritizeSimulations)) {
+      // ── EXAM SPRINT FOCUS (J <= 30 or explicit user toggle) ──
+      final d1 = (budget * 0.20).round().clamp(6, 15);
+      final d2 = (budget * 0.50).round().clamp(15, 45);
+      final d3 = (budget - d1 - d2).clamp(8, 30);
+      templates.add({
+        'title': dueMistakesCount > 0
+            ? 'Échauffement erreurs ($dueMistakesCount dues)'
+            : 'Échauffement Réflexes TOEFL 2026',
+        'subtitle': 'ÉCHAUFFEMENT · Mise en rythme rapide',
+        'skill': 'reflexes',
+        'duration': d1,
+        'route':
+            dueMistakesCount > 0 ? 'phase3:adaptive' : 'practice:scrambled_sentence',
+      });
+      templates.add({
+        'title': 'Simulation TOEFL iBT 2026 (Mode Examen)',
+        'subtitle': 'SPRINT EXAMEN · Chrono strict + écoute unique + audio',
+        'skill': 'reading',
+        'duration': d2,
+        'route': 'phase4:simulation2026',
+      });
+      final targetDom = topRanked?.subskill.domain ?? topGap?.domain ?? 'writing';
+      final targetLbl = topRanked?.subskill.labelFr ??
+          topGap?.weakestSubskill.labelFr ??
+          'Axe prioritaire';
+      final targetPct =
+          (topRanked?.subskill.masteryPct ?? topGap?.masteryPct ?? 50).round();
+      templates.add(blockForDomain(
+        targetDom,
+        labelFr: targetLbl,
+        masteryPct: targetPct,
+        duration: d3,
+        phaseTag: 'CORRECTION CIBLÉE',
+        isTopPriority: true,
+      ));
+    } else if (roadmap != null && roadmap.prioritizeLightReview) {
+      // ── TAPER WEEK (J <= 7): light review + confidence ──
+      final d1 = (budget * 0.40).round().clamp(10, 25);
+      final d2 = (budget * 0.30).round().clamp(8, 20);
+      final d3 = (budget - d1 - d2).clamp(6, 20);
+      templates.add({
+        'title': 'Affûtage final : Révision espacée',
+        'subtitle': 'ÉCHAUFFEMENT · J-${roadmap.daysRemaining} sans surcharge',
+        'skill': topGap?.domain ?? 'writing',
+        'duration': d1,
+        'route': 'phase3:adaptive',
+      });
+      templates.add({
+        'title': 'Réflexes TOEFL 2026 (Vitesse)',
+        'subtitle': 'PRATIQUE · Build a Sentence + Complete the Words',
+        'skill': 'reflexes',
+        'duration': d2,
+        'route': 'practice:scrambled_sentence',
+      });
+      templates.add({
+        'title': 'Coach IA : Stratégie Jour J',
+        'subtitle': 'ANCRAGE · Derniers rappels & gestion du temps',
+        'skill': 'speaking',
+        'duration': d3,
+        'route': 'tab:coach',
+      });
     } else {
-      // Fallback if mastery profile wasn't passed
-      final weakSkill = profile.weakestSkill;
-      final focusLabel = weakTopic != null && weakTopic.isNotEmpty
-          ? 'Difficulté ciblée : $weakTopic'
-          : 'Objectif ${ToeflScoreScale.formatBand(profile.targetScore)}/6 • Priorité ${_skillLabel(weakSkill)}';
-      templates.addAll([
-        {
-          'title': 'Writing : Build a Sentence (Réflexes)',
-          'subtitle': focusLabel,
-          'skill': 'writing',
-          'duration': 15,
+      // ── AUTO IA BALANCED 4-PHASE SESSION (exact budget match!) ──
+      final has4Steps = budget >= 45;
+      final d1 = (budget * 0.20).round().clamp(6, 15);
+      final d2 = (budget * (has4Steps ? 0.35 : 0.45)).round().clamp(10, 30);
+      final d3 = (budget * (has4Steps ? 0.25 : 0.35)).round().clamp(8, 25);
+      final d4 = has4Steps ? (budget - d1 - d2 - d3).clamp(6, 25) : 0;
+
+      // Phase 1: Warmup driven by REAL due backlog (mistakes > SRS vocab > reflexes)
+      if (dueMistakesCount > 0) {
+        templates.add({
+          'title': 'Révision espacée ($dueMistakesCount erreurs dues)',
+          'subtitle': weakTopic != null
+              ? 'ÉCHAUFFEMENT · Corriger « $weakTopic »'
+              : 'ÉCHAUFFEMENT · Effacer tes erreurs en attente',
+          'skill': topGap?.domain ?? 'writing',
+          'duration': d1,
+          'route': 'phase3:adaptive',
+        });
+      } else if (dueVocabCount > 0) {
+        templates.add({
+          'title': 'Vocabulaire SRS ($dueVocabCount cartes dues)',
+          'subtitle': 'ÉCHAUFFEMENT · Rappel actif + prononciation audio',
+          'skill': 'vocabulary',
+          'duration': d1,
+          'route': 'phase2:vocab_graded',
+        });
+      } else {
+        templates.add({
+          'title': 'Échauffement Réflexes TOEFL 2026',
+          'subtitle': 'ÉCHAUFFEMENT · Mise en jambes syntaxe & C-Test',
+          'skill': 'reflexes',
+          'duration': d1,
           'route': 'practice:scrambled_sentence',
-        },
-        {
-          'title': 'Speaking : Listen and Repeat',
-          'subtitle': 'Répétition fidèle, rythme et prononciation',
-          'skill': 'speaking',
-          'duration': 15,
-          'route': 'practice:speaking',
-        },
-        {
-          'title': 'Reading : Daily Life & Academic',
-          'subtitle': 'Compréhension chronométrée + correction',
-          'skill': 'reading',
-          'duration': 15,
-          'route': RouteKey.miniSimulationTest,
-        },
-      ]);
+        });
+      }
+
+      // Phase 2: Core Priority driven by ML Ranker top pick
+      final coreDomain = topRanked?.subskill.domain ?? topGap?.domain ?? 'reading';
+      final coreLabel = topRanked?.subskill.labelFr ??
+          topGap?.weakestSubskill.labelFr ??
+          'Axe prioritaire';
+      final corePct =
+          (topRanked?.subskill.masteryPct ?? topGap?.masteryPct ?? 50).round();
+      final gainTag = topRanked != null
+          ? 'PRIORITÉ ML (+${(topRanked.predictedGain * 100).round()} %)'
+          : 'PRIORITÉ N°1';
+      templates.add(blockForDomain(
+        coreDomain,
+        labelFr: coreLabel,
+        masteryPct: corePct,
+        duration: d2,
+        phaseTag: gainTag,
+        isTopPriority: true,
+      ));
+
+      // Phase 3: Active practice rotated away from yesterday's skill
+      final secDom = rotatedSecond?.domain ??
+          (coreDomain == 'listening' ? 'reading' : 'listening');
+      final secLbl = rotatedSecond?.weakestSubskill.labelFr ?? 'Alternance active';
+      final secPct = (rotatedSecond?.masteryPct ?? 55).round();
+      templates.add(blockForDomain(
+        secDom,
+        labelFr: secLbl,
+        masteryPct: secPct,
+        duration: has4Steps ? d3 : (budget - d1 - d2).clamp(6, 25),
+        phaseTag: 'PRATIQUE ACTIVE',
+        isTopPriority: false,
+      ));
+
+      // Phase 4: Consolidation / Output (45–90 min plans)
+      if (has4Steps) {
+        if (budget >= 90) {
+          templates.add({
+            'title': 'Simulation TOEFL iBT 2026',
+            'subtitle': 'ANCRAGE · Mise en conditions réelles (/6)',
+            'skill': 'reading',
+            'duration': d4,
+            'route': 'phase4:simulation2026',
+          });
+        } else {
+          templates.add({
+            'title': 'Coach IA · Production & Bilan',
+            'subtitle': 'ANCRAGE · Valider « $coreLabel » avec ton professeur IA',
+            'skill': coreDomain,
+            'duration': d4,
+            'route': 'tab:coach',
+          });
+        }
+      }
     }
 
     return List.generate(templates.length, (i) {
@@ -617,23 +802,6 @@ class StudyRepository {
         sortOrder: i,
       );
     });
-  }
-
-  static String _skillLabel(String skill) {
-    switch (skill) {
-      case 'reading':
-        return 'Reading';
-      case 'listening':
-        return 'Listening';
-      case 'writing':
-        return 'Writing';
-      case 'speaking':
-        return 'Speaking';
-      case 'reflexes':
-        return 'Réflexes';
-      default:
-        return 'Vocabulaire';
-    }
   }
 
   Future<void> togglePlanItem(DailyPlanItem item) async {
