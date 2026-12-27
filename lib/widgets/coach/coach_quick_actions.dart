@@ -67,12 +67,7 @@ class CoachQuickActions extends StatelessWidget {
         modeTag: 'guided_session',
         icon: Icons.play_lesson_rounded,
       ),
-      CoachSuggestion(
-        label: 'Leçon structurée',
-        prompt: 'Fais-moi une leçon structurée complète sur : $weakSubskill.',
-        modeTag: 'lesson',
-        icon: Icons.auto_stories_rounded,
-      ),
+      primaryAction,
       CoachSuggestion(
         label: 'Quiz interactif',
         prompt: 'Propose-moi un exercice interactif ciblé sur $weakSubskill.',
@@ -87,7 +82,12 @@ class CoachQuickActions extends StatelessWidget {
           icon: Icons.headphones_rounded,
         )
       else
-        primaryAction,
+        CoachSuggestion(
+          label: 'Leçon structurée',
+          prompt: 'Fais-moi une leçon structurée complète sur : $weakSubskill.',
+          modeTag: 'lesson',
+          icon: Icons.auto_stories_rounded,
+        ),
     ].take(4).toList();
   }
 

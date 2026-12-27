@@ -24,7 +24,7 @@ class _EnrichedResourcesPageState extends State<EnrichedResourcesPage> {
   String _selectedLevel = 'TOUS';
   bool _loading = true;
 
-  static const _levels = ['TOUS', 'A2', 'B1', 'B2', 'C1'];
+  static const _levels = ['TOUS', 'Pré-A1', 'A1', 'A2', 'B1', 'B2', 'C1'];
 
   @override
   void initState() {
@@ -82,8 +82,8 @@ class _EnrichedResourcesPageState extends State<EnrichedResourcesPage> {
         elevation: 0,
         foregroundColor: HexColor(neutral90),
         title: const Text(
-          'Ressources Enrichies (A2–C1)',
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+          'Ressources Enrichies (Pré-A1→C1)',
+          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17.5),
         ),
         actions: [
           IconButton(
@@ -142,7 +142,7 @@ class _EnrichedResourcesPageState extends State<EnrichedResourcesPage> {
                 final cat = categories[i];
                 final sel = _selectedCategory == cat;
                 final label = cat == 'ALL'
-                    ? 'Toutes (6)'
+                    ? 'Toutes (${ResourceCategory.all.length})'
                     : ResourceCategory.labelFr(cat);
                 return ChoiceChip(
                   label: Text(

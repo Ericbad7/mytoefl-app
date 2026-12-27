@@ -411,14 +411,15 @@ void main() {
   });
 
   group('MYTOEFL AI ENGINE Flutter Bridge', () {
-    test('normalizes backend URLs cleanly', () {
-      expect(AiEngineClient.normalizeBaseUrl('  https://api.mytoefl.app/// '),
+    test('normalizes backend URLs and tokens cleanly', () {
+      expect(AiEngineClient.normalizeBaseUrl('  https://api.mytoefl.app///\n '),
           'https://api.mytoefl.app');
       expect(AiEngineClient.normalizeBaseUrl('http://192.168.1.20:8000/'),
           'http://192.168.1.20:8000');
       expect(AiEngineClient.normalizeBaseUrl('engine.mytoefl.fr'),
           'https://engine.mytoefl.fr');
       expect(AiEngineClient.normalizeBaseUrl('   '), '');
+      expect(AiEngineClient.sanitizeToken('  "tok_123\nabc" '), 'tok_123abc');
     });
 
     test('parses /v1/orchestrate/turn structured lesson and citations', () {

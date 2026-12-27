@@ -34,17 +34,19 @@ class StudyRoadmapPlanner {
     DateTime? now,
   }) {
     final today = now ?? DateTime.now();
+    final hasDate = examDate != null;
     final days = examDate == null
         ? 60
         : examDate.difference(today).inDays.clamp(0, 730);
+    final jSuffix = hasDate ? ' (J-$days)' : '';
     final gap = (profile.targetScore - profile.overallScore).clamp(0.0, 5.0);
     final isBeginner =
         profile.level == 'Pré-A1' || profile.level == 'A1' || profile.level == 'A2';
 
-    if (days <= 7) {
+    if (hasDate && days <= 7) {
       return StudyRoadmapPhase(
         code: 'taper',
-        titleFr: 'Phase 4 · Affûtage final (J-$days)',
+        titleFr: 'Phase 4 · Affûtage final$jSuffix',
         badgeFr: 'Dernière ligne droite',
         guidanceFr:
             'Évite le surmenage : privilégie la révision espacée de tes erreurs clés, 1 mini-simulation chronométrée et le repos avant le jour J.',
@@ -55,10 +57,10 @@ class StudyRoadmapPlanner {
       );
     }
 
-    if (days <= 30 && !isBeginner) {
+    if (hasDate && days <= 30 && !isBeginner) {
       return StudyRoadmapPhase(
         code: 'intensive',
-        titleFr: 'Phase 3 · Simulations intensives (J-$days)',
+        titleFr: 'Phase 3 · Simulations intensives$jSuffix',
         badgeFr: 'Sprint Examen',
         guidanceFr:
             'Écart restant : ${gap.toStringAsFixed(1)} pt/6. Enchaîne des simulations TOEFL 2026 en mode Examen strict (écoute unique + chrono) et corrige immédiatement tes lacunes.',
@@ -69,12 +71,12 @@ class StudyRoadmapPlanner {
       );
     }
 
-    if (isBeginner || days > 60) {
+    if (isBeginner || (hasDate && days > 60)) {
       return StudyRoadmapPhase(
         code: 'foundations',
         titleFr: isBeginner
-            ? 'Phase 1 · Fondations ${profile.level} → B1 (J-$days)'
-            : 'Phase 1 · Socle & Méthode (J-$days)',
+            ? 'Phase 1 · Fondations ${profile.level} → B1$jSuffix'
+            : 'Phase 1 · Socle & Méthode$jSuffix',
         badgeFr: 'Construction',
         guidanceFr: isBeginner
             ? 'Consolide d\'abord phonétique, vocabulaire gradué et grammaire de base avant de passer aux simulations chronométrées.'
@@ -88,7 +90,7 @@ class StudyRoadmapPlanner {
 
     return StudyRoadmapPhase(
       code: 'consolidation',
-      titleFr: 'Phase 2 · Consolidation ciblée (J-$days)',
+      titleFr: 'Phase 2 · Consolidation ciblée$jSuffix',
       badgeFr: 'Montée en puissance',
       guidanceFr:
           'Alterne leçons ciblées sur tes axes faibles, tâches TOEFL 2026 chronométrées et 1 simulation complète par semaine.',

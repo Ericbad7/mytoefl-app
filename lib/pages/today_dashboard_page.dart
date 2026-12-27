@@ -17,6 +17,8 @@ import 'package:toefl/pages/reflexes/reflexes_2026_page.dart';
 import 'package:toefl/pages/simulation2026/full_simulation_2026_page.dart';
 import 'package:toefl/pages/skills2026/listening_2026_page.dart';
 import 'package:toefl/pages/skills2026/reading_2026_page.dart';
+import 'package:toefl/pages/skills2026/speaking_2026_page.dart';
+import 'package:toefl/pages/skills2026/writing_2026_page.dart';
 import 'package:toefl/routes/route_key.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
@@ -238,6 +240,16 @@ class _TodayDashboardPageState extends State<TodayDashboardPage> {
       await Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => const Listening2026Page()),
+      );
+    } else if (route == 'skill2026:writing') {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const Writing2026Page()),
+      );
+    } else if (route == 'skill2026:speaking') {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const Speaking2026Page()),
       );
     } else if (route == 'phase4:simulation2026' ||
         route == RouteKey.simulationpage) {

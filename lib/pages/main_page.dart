@@ -27,7 +27,10 @@ class _MainPageState extends State<MainPage> {
         onSwitchTab: _switchTab,
         refreshSignal: _tabRefreshSignal,
       ),
-      TrainingHubPage(onSwitchTab: _switchTab),
+      TrainingHubPage(
+        onSwitchTab: _switchTab,
+        refreshSignal: _tabRefreshSignal,
+      ),
       CoachTabPage(refreshSignal: _tabRefreshSignal),
       SoloProfilePage(refreshSignal: _tabRefreshSignal),
     ];
@@ -46,6 +49,7 @@ class _MainPageState extends State<MainPage> {
     if (!mounted || report == null || !report.ok || report.itemsAdded <= 0) {
       return;
     }
+    _tabRefreshSignal.value++;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('🌐 ${report.message}'),
@@ -58,9 +62,7 @@ class _MainPageState extends State<MainPage> {
   void _switchTab(int index) {
     if (index == _index) return;
     setState(() => _index = index);
-    if (index == 0 || index == 2 || index == 3) {
-      _tabRefreshSignal.value++;
-    }
+    _tabRefreshSignal.value++;
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
   }
 

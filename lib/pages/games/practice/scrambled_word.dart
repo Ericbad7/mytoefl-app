@@ -60,7 +60,9 @@ class _WordScramblePageState extends State<WordScramblePage> {
         clean.add({
           'word': word,
           'example': ex,
-          'definition': (item['Definition'] as String?)?.trim() ?? '',
+          'definition': ((item['Meaning'] ?? item['Definition']) as String?)
+                  ?.trim() ??
+              '',
         });
       }
     }

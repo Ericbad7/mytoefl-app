@@ -228,9 +228,14 @@ class _Listening2026PageState extends State<Listening2026Page> {
   }
 
   void _startStage2() {
+    final s2Items = _isAdvancedStage2 ? _stage2Advanced : _stage2Standard;
+    ExamVarietyService.instance.markSeen(
+      _isAdvancedStage2 ? 'listening_s2a' : 'listening_s2s',
+      s2Items.map((e) => (e['id'] ?? e['title'] ?? '').toString()).toList(),
+    );
     setState(() {
       _stage = 2;
-      _currentItems = _isAdvancedStage2 ? _stage2Advanced : _stage2Standard;
+      _currentItems = s2Items;
       _index = 0;
       _selectedChoice = null;
       _answered = false;
@@ -246,6 +251,8 @@ class _Listening2026PageState extends State<Listening2026Page> {
         (_isAdvancedStage2 ? _stage2Advanced.length : _stage2Standard.length);
     final totalCorrect = _stage1Correct + _stage2Correct;
     final accuracy = total == 0 ? 0.0 : totalCorrect / total;
+    final elapsedSec = (12 * 60 - _remainingSeconds).clamp(20, 12 * 60).toDouble();
+    final elapsedMin = (elapsedSec / 60.0).ceil().clamp(1, 15);
 
     final double rawBand = _isAdvancedStage2
         ? 3.5 + accuracy * 2.5
@@ -257,8 +264,9 @@ class _Listening2026PageState extends State<Listening2026Page> {
       skill: 'listening',
       topic:
           'Listening Adaptatif 2026 (${_isAdvancedStage2 ? "Avancé" : "Standard"})',
-      durationMinutes: 10,
+      durationMinutes: elapsedMin,
       scorePercent: (accuracy * 100).round(),
+      measuredSeconds: elapsedSec,
     );
 
     if (!mounted) return;

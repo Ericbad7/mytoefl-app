@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:toefl/core/intelligence/exam_designer_service.dart';
+import 'package:toefl/core/intelligence/learner_analyst_service.dart';
 import 'package:toefl/core/intelligence/readiness_evaluator_service.dart';
 import 'package:toefl/core/local/local_models.dart';
 import 'package:toefl/core/local/study_repository.dart';
@@ -38,6 +39,7 @@ class _FullSimulation2026PageState extends State<FullSimulation2026Page> {
   double _targetBand = 5.0;
   bool _designing = false;
   bool _savedCurrentRun = false;
+  DateTime? _runStartedAt;
   List<ExamSimulationRecord> _history = [];
 
   @override
@@ -156,6 +158,7 @@ class _FullSimulation2026PageState extends State<FullSimulation2026Page> {
         );
     }
 
+    _runStartedAt ??= DateTime.now();
     final result = await Navigator.push<double>(
       context,
       MaterialPageRoute(builder: (_) => page),
@@ -175,6 +178,9 @@ class _FullSimulation2026PageState extends State<FullSimulation2026Page> {
       final w = _combinedWritingBand!;
       final s = _combinedSpeakingBand!;
       final overall = _overallBand;
+      final elapsedMin = _runStartedAt == null
+          ? 35
+          : DateTime.now().difference(_runStartedAt!).inMinutes.clamp(5, 140);
       final repo = StudyRepository.instance;
       await repo.setSkillBand('writing', w);
       await repo.setSkillBand('speaking', s);
@@ -185,8 +191,15 @@ class _FullSimulation2026PageState extends State<FullSimulation2026Page> {
         speakingBand: s,
         overallBand: overall,
         strictMode: true,
-        durationMinutes: 45,
+        durationMinutes: elapsedMin,
       );
+      await repo.logStudySession(
+        skill: 'reading',
+        topic: 'Simulation Complète TOEFL iBT 2026 (${ToeflScoreScale.formatBand(overall)}/6)',
+        durationMinutes: elapsedMin,
+        scorePercent: ((overall / 6.0) * 100).round(),
+      );
+      await LearnerAnalystService.instance.analyzeLearner(persist: true);
       await _loadMeta();
     }
   }

@@ -51,36 +51,68 @@ class _AdaptivePracticePageState extends State<AdaptivePracticePage> {
     var activeTotal = await _repo.getActiveMistakeCount();
     final nextDate = await _repo.getNextScheduledMistakeDate();
 
-    // Seed 3 diagnostic traps ONLY if the learner has zero active mistakes at all.
+    // Seed 3 CEFR-adapted diagnostic traps ONLY if the learner has zero active mistakes at all.
     if (items.isEmpty && activeTotal == 0) {
-      await _repo.recordMistake(
-        skill: 'writing',
-        topic: 'Since vs For (Present Perfect)',
-        question: 'I have been preparing for the TOEFL _____ three months.',
-        userAnswer: 'since',
-        correctAnswer: 'for',
-        explanation:
-            'Devant une durée (three months), on utilise toujours "for", jamais "since".',
-      );
-      await _repo.recordMistake(
-        skill: 'writing',
-        topic: 'Despite vs Although',
-        question: '_____ the heavy rain, the campus tour continued as planned.',
-        userAnswer: 'Although',
-        correctAnswer: 'Despite',
-        explanation:
-            '"the heavy rain" est un groupe nominal → préposition "Despite".',
-      );
-      await _repo.recordMistake(
-        skill: 'writing',
-        topic: 'Inversion C1 (Not only)',
-        question:
-            'Not only _____ clear arguments, but the essay also provides strong evidence.',
-        userAnswer: 'it presents',
-        correctAnswer: 'does it present',
-        explanation:
-            'Après "Not only" en début de phrase : auxiliaire + sujet + base verbale.',
-      );
+      final profile = await _repo.getProfile();
+      if (profile.level == 'Pré-A1' || profile.level == 'A1') {
+        await _repo.recordMistake(
+          skill: 'writing',
+          topic: 'Verbe BE (am / is / are)',
+          question: 'My sister _____ a student in Paris.',
+          userAnswer: 'are',
+          correctAnswer: 'is',
+          explanation:
+              'Avec He / She / It (3e personne du singulier), le verbe BE se conjugue "is".',
+        );
+        await _repo.recordMistake(
+          skill: 'writing',
+          topic: 'Present Simple (-s)',
+          question: 'She _____ English every evening.',
+          userAnswer: 'study',
+          correctAnswer: 'studies',
+          explanation:
+              'Au présent simple avec She/He/It, consonne + y devient "-ies" ("studies").',
+        );
+        await _repo.recordMistake(
+          skill: 'writing',
+          topic: 'Questions (Do / Does)',
+          question: '_____ you speak French and English?',
+          userAnswer: 'Are',
+          correctAnswer: 'Do',
+          explanation:
+              'Pour poser une question au présent avec un verbe ordinaire (speak), on utilise "Do" + you.',
+        );
+      } else {
+        await _repo.recordMistake(
+          skill: 'writing',
+          topic: 'Since vs For (Present Perfect)',
+          question: 'I have been preparing for the TOEFL _____ three months.',
+          userAnswer: 'since',
+          correctAnswer: 'for',
+          explanation:
+              'Devant une durée (three months), on utilise toujours "for", jamais "since".',
+        );
+        await _repo.recordMistake(
+          skill: 'writing',
+          topic: 'Despite vs Although',
+          question:
+              '_____ the heavy rain, the campus tour continued as planned.',
+          userAnswer: 'Although',
+          correctAnswer: 'Despite',
+          explanation:
+              '"the heavy rain" est un groupe nominal → préposition "Despite".',
+        );
+        await _repo.recordMistake(
+          skill: 'writing',
+          topic: 'Inversion C1 (Not only)',
+          question:
+              'Not only _____ clear arguments, but the essay also provides strong evidence.',
+          userAnswer: 'it presents',
+          correctAnswer: 'does it present',
+          explanation:
+              'Après "Not only" en début de phrase : auxiliaire + sujet + base verbale.',
+        );
+      }
       items = await _repo.getPendingMistakes(limit: 20, includeFuture: true);
       activeTotal = items.length;
     }
@@ -141,10 +173,20 @@ class _AdaptivePracticePageState extends State<AdaptivePracticePage> {
       final pct = _mistakes.isEmpty
           ? 100
           : ((_fixedCount / _mistakes.length) * 100).round();
+      // Log dominant skill actually practiced across the reviewed mistakes
+      final counts = <String, int>{};
+      for (final m in _mistakes) {
+        counts[m.skill] = (counts[m.skill] ?? 0) + 1;
+      }
+      final dominantSkill = counts.isEmpty
+          ? 'writing'
+          : (counts.entries.toList()..sort((a, b) => b.value.compareTo(a.value)))
+              .first
+              .key;
       await _repo.logStudySession(
-        skill: 'writing',
+        skill: dominantSkill,
         topic: 'Révision adaptative des difficultés',
-        durationMinutes: 10,
+        durationMinutes: (_mistakes.length * 1.5).ceil().clamp(2, 20),
         scorePercent: pct,
       );
       if (!mounted) return;

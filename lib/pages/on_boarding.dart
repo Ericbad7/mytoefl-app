@@ -115,6 +115,8 @@ class _OnBoardingState extends State<OnBoarding> {
           initialName: _nameController.text,
           targetScore: _selectedTarget,
           dailyMinutes: _selectedDailyMinutes,
+          reminderHour: _reminderHour,
+          reminderMinute: _reminderMinute,
         ),
       ),
     );

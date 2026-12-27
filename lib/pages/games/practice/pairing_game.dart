@@ -127,6 +127,29 @@ class _PairingGameState extends State<PairingGame> {
         _selectedIndices.clear();
       });
     } else {
+      final w1 = _shuffledWords[i1];
+      final w2 = _shuffledWords[i2];
+      String expectedSyn = '';
+      for (final w in _words) {
+        if (w.word == w1 && w.synonyms.isNotEmpty) {
+          expectedSyn = w.synonyms.first;
+          break;
+        }
+        if (w.synonyms.contains(w1)) {
+          expectedSyn = w.word;
+          break;
+        }
+      }
+      if (expectedSyn.isNotEmpty) {
+        await StudyRepository.instance.recordMistake(
+          skill: 'vocabulary',
+          topic: 'Synonymes (Pairing)',
+          question: 'Quel est le synonyme anglais de "$w1" ?',
+          userAnswer: w2,
+          correctAnswer: expectedSyn,
+          explanation: '"$w1" s\'associe au synonyme "$expectedSyn" (et non "$w2").',
+        );
+      }
       setState(() => _lives = (_lives - 1).clamp(0, 5));
       await Future.delayed(const Duration(milliseconds: 550));
       if (!mounted) return;

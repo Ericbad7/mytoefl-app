@@ -46,15 +46,15 @@ class AiEngineClient {
 
   final Dio _dio = Dio(
     BaseOptions(
-      connectTimeout: const Duration(seconds: 6),
-      receiveTimeout: const Duration(seconds: 15),
+      connectTimeout: const Duration(seconds: 15),
+      receiveTimeout: const Duration(seconds: 40),
       headers: {'Content-Type': 'application/json'},
     ),
   );
 
-  /// Normalizes a user-supplied URL (trims spaces & trailing slash).
+  /// Normalizes a user-supplied URL (strips whitespace/newlines & trailing slash).
   static String normalizeBaseUrl(String raw) {
-    var cleaned = raw.trim();
+    var cleaned = raw.replaceAll(RegExp(r'\s+'), '');
     while (cleaned.endsWith('/')) {
       cleaned = cleaned.substring(0, cleaned.length - 1);
     }
@@ -65,6 +65,14 @@ class AiEngineClient {
     return cleaned;
   }
 
+  /// Strips accidental spaces, line breaks and surrounding quotes from pasted tokens.
+  static String sanitizeToken(String raw) {
+    return raw
+        .replaceAll(RegExp(r'\s+'), '')
+        .replaceAll('"', '')
+        .replaceAll("'", '');
+  }
+
   Future<AiEngineConfig> loadConfig() async {
     final prefs = await SharedPreferences.getInstance();
     return AiEngineConfig(
@@ -73,14 +81,21 @@ class AiEngineClient {
     );
   }
 
-  Future<void> saveConfig({
+  Future<AiEngineConfig> saveConfig({
     required String baseUrl,
     required String apiToken,
   }) async {
     final prefs = await SharedPreferences.getInstance();
     final norm = normalizeBaseUrl(baseUrl);
+    final tok = sanitizeToken(apiToken);
+    if (norm.isEmpty) {
+      await prefs.remove(_prefBaseUrl);
+      await prefs.remove(_prefToken);
+      return const AiEngineConfig();
+    }
     await prefs.setString(_prefBaseUrl, norm);
-    await prefs.setString(_prefToken, apiToken.trim());
+    await prefs.setString(_prefToken, tok);
+    return AiEngineConfig(baseUrl: norm, apiToken: tok);
   }
 
   Future<void> clearConfig() async {
@@ -96,7 +111,7 @@ class AiEngineClient {
     final cfg = baseUrl != null
         ? AiEngineConfig(
             baseUrl: normalizeBaseUrl(baseUrl),
-            apiToken: (apiToken ?? '').trim(),
+            apiToken: sanitizeToken(apiToken ?? ''),
           )
         : await loadConfig();
 
@@ -110,10 +125,32 @@ class AiEngineClient {
     try {
       final res = await _dio.get(
         '${cfg.baseUrl}/v1/health',
-        options: Options(headers: _authHeaders(cfg.apiToken)),
+        options: Options(
+          headers: _authHeaders(cfg.apiToken),
+          receiveTimeout: const Duration(seconds: 45),
+        ),
       );
       final data = res.data;
       if (res.statusCode == 200 && data is Map<String, dynamic>) {
+        // Also verify Bearer token authentication against a protected endpoint!
+        try {
+          await _dio.get(
+            '${cfg.baseUrl}/v1/ml/models',
+            options: Options(
+              headers: _authHeaders(cfg.apiToken),
+              receiveTimeout: const Duration(seconds: 15),
+            ),
+          );
+        } on DioException catch (authErr) {
+          if (authErr.response?.statusCode == 401) {
+            return const AiEngineHealthResult(
+              ok: false,
+              message:
+                  'Serveur joignable, mais le jeton Bearer est invalide ou manquant (401). Copie exactement MYTOEFL_API_TOKEN depuis Render.',
+            );
+          }
+        }
+
         final providers = (data['active_llm_providers'] as List?)
                 ?.map((e) => e.toString())
                 .toList() ??
@@ -129,7 +166,7 @@ class AiEngineClient {
           activeProviders: providers,
           validationGateEnabled: gate,
           message:
-              'MYTOEFL AI ENGINE connecté ($providerLabel · validation ${gate ? 'ON' : 'OFF'}).',
+              'MYTOEFL AI ENGINE connecté & authentifié ($providerLabel · validation ${gate ? 'ON' : 'OFF'}).',
         );
       }
       return AiEngineHealthResult(
@@ -137,6 +174,14 @@ class AiEngineClient {
         message: 'Réponse inattendue du serveur (HTTP ${res.statusCode}).',
       );
     } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout) {
+        return const AiEngineHealthResult(
+          ok: false,
+          message:
+              'Le serveur met du temps à se réveiller (Render gratuit). Réessaie dans 10 secondes.',
+        );
+      }
       return AiEngineHealthResult(
         ok: false,
         message: 'Serveur injoignable : ${e.message ?? e.type.name}',
@@ -156,29 +201,38 @@ class AiEngineClient {
     required String userMessage,
     String modeTag = '',
     List<ResourceCitation> localCitations = const [],
+    String? contextHint,
   }) async {
     final cfg = await loadConfig();
     if (!cfg.isConfigured) return null;
 
     final mappedIntent = switch (modeTag) {
-      'lesson' => 'lesson',
-      'exercise' || 'audio' => 'exercise_set',
+      'lesson' || 'rule' || 'guided_session' => 'lesson',
+      'exercise' || 'audio' || 'listening_quiz' => 'exercise_set',
       'email' || 'discussion' || 'sentence' => 'evaluate_open',
       'exam' => 'exam',
       'plan' => 'study_plan',
       _ => null,
     };
 
+    final enrichedMessage = (contextHint != null && contextHint.trim().isNotEmpty)
+        ? '$userMessage\n\n[Contexte élève : $contextHint]'
+        : userMessage;
+
     try {
       final res = await _dio.post(
         '${cfg.baseUrl}/v1/orchestrate/turn',
-        options: Options(headers: _authHeaders(cfg.apiToken)),
+        options: Options(
+          headers: _authHeaders(cfg.apiToken),
+          receiveTimeout: const Duration(seconds: 35),
+        ),
         data: {
-          'learner_id': 'solo-${profile.name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '_')}',
+          'learner_id':
+              'solo-${profile.name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '_')}',
           'name': profile.name,
           'cefr_level': profile.level,
           'target_band': profile.targetScore,
-          'message': userMessage,
+          'message': enrichedMessage,
           if (mappedIntent != null) 'requested_intent': mappedIntent,
         },
       );
@@ -192,6 +246,77 @@ class AiEngineClient {
       debugPrint('[AiEngineClient] Fallback local (${cfg.baseUrl}): $e');
     }
     return null;
+  }
+
+  /// Calls `POST /v1/llm/generate` on MYTOEFL AI ENGINE so Writing/Speaking rubrics,
+  /// Course Designer, Exam Designer, AutoTestHarvester and Placement calibration all use
+  /// the server-side Gemini/OpenAI key when the backend is configured.
+  Future<String?> generateStructuredText(
+    String prompt, {
+    int maxOutputTokens = 2048,
+    double temperature = 0.35,
+  }) async {
+    final cfg = await loadConfig();
+    if (!cfg.isConfigured) return null;
+
+    try {
+      final res = await _dio.post(
+        '${cfg.baseUrl}/v1/llm/generate',
+        options: Options(
+          headers: _authHeaders(cfg.apiToken),
+          receiveTimeout: const Duration(seconds: 40),
+        ),
+        data: {
+          'prompt': prompt,
+          'temperature': temperature,
+          'max_tokens': maxOutputTokens,
+        },
+      );
+      if (res.statusCode == 200 && res.data is Map<String, dynamic>) {
+        final text = (res.data['text'] ?? '').toString().trim();
+        if (text.isNotEmpty) return text;
+      }
+    } catch (e) {
+      debugPrint('[AiEngineClient] /v1/llm/generate fallback: $e');
+    }
+    return null;
+  }
+
+  /// Best-effort fire-and-forget gold signal telemetry (`POST /v1/ml/signals`)
+  /// when the learner votes 👍/👎 on a Coach explanation or completes a graded drill.
+  Future<void> sendLearningSignal({
+    required LocalUserProfile profile,
+    required String subskillKey,
+    required String actionType,
+    required double scoreDelta,
+    int userVote = 0,
+    String promptText = '',
+    String responseText = '',
+  }) async {
+    final cfg = await loadConfig();
+    if (!cfg.isConfigured) return;
+    try {
+      await _dio.post(
+        '${cfg.baseUrl}/v1/ml/signals',
+        options: Options(
+          headers: _authHeaders(cfg.apiToken),
+          receiveTimeout: const Duration(seconds: 10),
+        ),
+        data: {
+          'learner_id':
+              'solo-${profile.name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '_')}',
+          'subskill_key': subskillKey,
+          'action_type': actionType,
+          'cefr_level': profile.level,
+          'score_delta': scoreDelta.clamp(-1.0, 1.0),
+          'user_vote': userVote.clamp(-1, 1),
+          'prompt_text': promptText,
+          'response_text': responseText,
+        },
+      );
+    } catch (_) {
+      // Never interrupt UX on telemetry failure
+    }
   }
 
   /// Pure parser for `/v1/orchestrate/turn` payloads (unit-testable without network).
@@ -242,7 +367,8 @@ class AiEngineClient {
   }
 
   static Map<String, String> _authHeaders(String token) {
-    if (token.trim().isEmpty) return const {};
-    return {'Authorization': 'Bearer ${token.trim()}'};
+    final clean = sanitizeToken(token);
+    if (clean.isEmpty) return const {};
+    return {'Authorization': 'Bearer $clean'};
   }
 }

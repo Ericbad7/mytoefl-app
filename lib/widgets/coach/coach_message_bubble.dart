@@ -263,13 +263,68 @@ class _CoachMessageBubbleState extends State<CoachMessageBubble> {
                     children: widget.citations.map((c) {
                       return InkWell(
                         borderRadius: BorderRadius.circular(8),
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                ResourceDetailPage(documentId: c.documentId),
-                          ),
-                        ),
+                        onTap: () {
+                          if (c.documentId.startsWith('remote-')) {
+                            showModalBottomSheet<void>(
+                              context: context,
+                              shape: const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.vertical(
+                                    top: Radius.circular(18)),
+                              ),
+                              builder: (ctx) => SafeArea(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(20),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        c.title,
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w800,
+                                          color: HexColor(neutral90),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        'Niveau : ${c.cefrLevel} · Source : ${c.attribution}',
+                                        style: TextStyle(
+                                            fontSize: 12,
+                                            color: HexColor(neutral60)),
+                                      ),
+                                      if (c.url.isNotEmpty) ...[
+                                        const SizedBox(height: 10),
+                                        SelectableText(
+                                          c.url,
+                                          style: TextStyle(
+                                              fontSize: 12.5, color: primary),
+                                        ),
+                                      ],
+                                      const SizedBox(height: 12),
+                                      Align(
+                                        alignment: Alignment.centerRight,
+                                        child: TextButton(
+                                          onPressed: () => Navigator.pop(ctx),
+                                          child: const Text('Fermer'),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                            return;
+                          }
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  ResourceDetailPage(documentId: c.documentId),
+                            ),
+                          );
+                        },
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 4),

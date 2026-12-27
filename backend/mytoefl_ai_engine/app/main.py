@@ -24,6 +24,7 @@ from app.schemas.api_models import (
     GenerateUnitRequest,
     IngestResourceRequest,
     LearnerAnalyzeRequest,
+    LlmGenerateRequest,
     OrchestrateTurnRequest,
     RecordSignalRequest,
     SubmitExercisesRequest,
@@ -336,6 +337,28 @@ def create_app(
         db: Session = Depends(get_db),
     ) -> dict[str, Any]:
         return orchestrator.learning.export_validated_jsonl(db, limit=limit)
+
+    @app.post("/v1/llm/generate", dependencies=[Depends(verify_auth_and_rate)])
+    def llm_generate(body: LlmGenerateRequest) -> dict[str, Any]:
+        res = orchestrator.llm.generate(
+            system_prompt=body.system_prompt,
+            user_prompt=body.prompt,
+            temperature=body.temperature,
+            max_tokens=body.max_tokens,
+        )
+        if res is None:
+            return {
+                "text": "",
+                "provider": "offline",
+                "model": "none",
+                "is_online": False,
+            }
+        return {
+            "text": res.text,
+            "provider": res.provider,
+            "model": res.model,
+            "is_online": res.is_online,
+        }
 
     return app
 

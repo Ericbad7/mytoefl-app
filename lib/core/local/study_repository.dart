@@ -368,12 +368,12 @@ class StudyRepository {
         case MasteryDomain.writing:
           return {
             'title': isTopPriority
-                ? 'Writing : Build a Sentence & Rédaction'
-                : 'Coach IA : Email / Academic Discussion (/6)',
+                ? 'Writing 2026 : Email & Academic Discussion (/6)'
+                : 'Writing : Build a Sentence & Rédaction',
             'subtitle': tag,
             'skill': 'writing',
             'duration': duration,
-            'route': isTopPriority ? 'practice:scrambled_sentence' : 'tab:coach',
+            'route': isTopPriority ? 'skill2026:writing' : 'practice:scrambled_sentence',
           };
         case MasteryDomain.listening:
           return {
@@ -393,15 +393,17 @@ class StudyRepository {
           };
         case MasteryDomain.speaking:
           return {
-            'title': 'Speaking 2026 : Listen & Repeat / Interview',
+            'title': isTopPriority
+                ? 'Speaking 2026 : Interview Audio (/6)'
+                : 'Speaking : Listen and Repeat',
             'subtitle': tag,
             'skill': 'speaking',
             'duration': duration,
-            'route': 'practice:speaking',
+            'route': isTopPriority ? 'skill2026:speaking' : 'practice:speaking',
           };
         case MasteryDomain.grammar:
           return {
-            'title': 'Cours & Règles ciblées (Grammaire A2–C1)',
+            'title': 'Cours & Règles ciblées (Grammaire ${profile.level})',
             'subtitle': weakTopic != null && weakTopic.isNotEmpty
                 ? 'Lacune détectée : $weakTopic (${d.masteryPct.round()} %)'
                 : tag,
@@ -411,11 +413,11 @@ class StudyRepository {
           };
         default: // vocabulary
           return {
-            'title': 'Vocabulaire & Synonymes contextuels',
+            'title': 'Vocabulaire Gradué SRS (${profile.level})',
             'subtitle': tag,
             'skill': 'vocabulary',
             'duration': duration,
-            'route': 'practice:pairing',
+            'route': 'phase2:vocab_graded',
           };
       }
     }
@@ -717,6 +719,29 @@ class StudyRepository {
       );
     } catch (_) {}
 
+    // Auto-complete the first matching pending block in today's plan for this skill!
+    try {
+      final today = todayKey();
+      final pending = await db.query(
+        'daily_plan_items',
+        where: 'plan_date = ? AND is_completed = 0 AND skill = ?',
+        whereArgs: [today, skill],
+        orderBy: 'id ASC',
+        limit: 1,
+      );
+      if (pending.isNotEmpty) {
+        await db.update(
+          'daily_plan_items',
+          {
+            'is_completed': 1,
+            'completed_at': DateTime.now().toIso8601String(),
+          },
+          where: 'id = ?',
+          whereArgs: [pending.first['id']],
+        );
+      }
+    } catch (_) {}
+
     await _touchDailyStreak();
   }
 
@@ -730,14 +755,33 @@ class StudyRepository {
     return rows.map(StudySession.fromMap).toList();
   }
 
+  Future<int> getTotalSessionCount() async {
+    final db = await _db;
+    final rows = await db.rawQuery('SELECT COUNT(*) as c FROM study_sessions');
+    return (rows.first['c'] as num?)?.toInt() ?? 0;
+  }
+
+  Future<int> getBookmarkCount() async {
+    final db = await _db;
+    final rows = await db.rawQuery('SELECT COUNT(*) as c FROM bookmarked_items');
+    return (rows.first['c'] as num?)?.toInt() ?? 0;
+  }
+
   Future<int> getTotalMinutesToday() async {
     final db = await _db;
     final today = todayKey();
-    final rows = await db.rawQuery(
+    final planRows = await db.rawQuery(
       'SELECT SUM(duration_minutes) as total FROM daily_plan_items WHERE plan_date = ? AND is_completed = 1',
       [today],
     );
-    return (rows.first['total'] as num?)?.toInt() ?? 0;
+    final planMins = (planRows.first['total'] as num?)?.toInt() ?? 0;
+
+    final sessionRows = await db.rawQuery(
+      'SELECT SUM(duration_minutes) as total FROM study_sessions WHERE substr(created_at, 1, 10) = ?',
+      [today],
+    );
+    final sessionMins = (sessionRows.first['total'] as num?)?.toInt() ?? 0;
+    return sessionMins > planMins ? sessionMins : planMins;
   }
 
   // ---------------- MISTAKES (ADAPTIVE) ----------------

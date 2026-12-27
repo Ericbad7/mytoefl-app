@@ -100,3 +100,13 @@ class TrainModelRequest(BaseModel):
     learning_rate: float = Field(default=0.08, gt=0.0, le=0.5)
     epochs: int = Field(default=120, ge=10, le=1000)
 
+
+class LlmGenerateRequest(BaseModel):
+    prompt: str = Field(..., min_length=4, max_length=12000)
+    system_prompt: str = Field(
+        default="Tu es MYTOEFL AI ENGINE (Pré-A1 à C1 + TOEFL iBT 2026). Suis strictement le format demandé.",
+        max_length=2000,
+    )
+    temperature: float = Field(default=0.35, ge=0.0, le=1.2)
+    max_tokens: int = Field(default=2048, ge=64, le=4096)
+

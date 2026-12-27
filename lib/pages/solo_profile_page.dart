@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:toefl/core/ai/ai_engine_client.dart';
 import 'package:toefl/core/audio/natural_tts_service.dart';
@@ -37,9 +38,13 @@ class _SoloProfilePageState extends State<SoloProfilePage> {
   DateTime? _examDate;
   ExamReadinessReport? _readiness;
   int _mistakeCount = 0;
+  int _totalSessionCount = 0;
+  int _bookmarkCount = 0;
   int _pendingReviewCount = 0;
   int _resourceDocCount = 0;
   String _engineUrl = '';
+  String _goalReason = '';
+  String _voiceSummary = '';
   bool _loading = true;
 
   @override
@@ -58,25 +63,36 @@ class _SoloProfilePageState extends State<SoloProfilePage> {
   Future<void> _load() async {
     final profile = await _repo.getProfile();
     final sessions = await _repo.getRecentSessions(limit: 10);
-    final mistakes =
-        await _repo.getPendingMistakes(limit: 100, includeFuture: true);
+    final totalSessions = await _repo.getTotalSessionCount();
+    final bookmarkCount = await _repo.getBookmarkCount();
+    final mistakes = await _repo.getPendingMistakes(limit: 100);
     final pendingReviews =
         await IntelligenceRepository.instance.getPendingReviewCount();
     final resStats = await ResourceRepository.instance.getStats();
     final examDate = await _repo.getExamDate();
+    final goalReason = await _repo.getGoalReason();
     final readiness =
         await ReadinessEvaluatorService.instance.evaluateReadiness();
     final engineCfg = await AiEngineClient.instance.loadConfig();
+    final tts = NaturalTtsService.instance;
+    final voiceName = tts.selectedEnglishVoice?.label ?? 'Voix système EN';
+    final speedLabel = tts.defaultRate <= 0.45
+        ? '0.85x'
+        : (tts.defaultRate >= 0.54 ? '1.15x' : '1.0x');
     if (!mounted) return;
     setState(() {
       _profile = profile;
       _sessions = sessions;
+      _totalSessionCount = totalSessions;
+      _bookmarkCount = bookmarkCount;
       _examDate = examDate;
+      _goalReason = goalReason;
       _readiness = readiness;
       _mistakeCount = mistakes.length;
       _pendingReviewCount = pendingReviews;
       _resourceDocCount = resStats.totalDocuments;
       _engineUrl = engineCfg.baseUrl;
+      _voiceSummary = '$voiceName · $speedLabel';
       _loading = false;
     });
   }
@@ -355,157 +371,25 @@ class _SoloProfilePageState extends State<SoloProfilePage> {
 
   Future<void> _openAiEngineSheet() async {
     final cfg = await AiEngineClient.instance.loadConfig();
-    final urlCtrl = TextEditingController(text: cfg.baseUrl);
-    final tokenCtrl = TextEditingController(text: cfg.apiToken);
-    AiEngineHealthResult? health;
-    bool testing = false;
+    if (!mounted) return;
 
-    if (!mounted) {
-      urlCtrl.dispose();
-      tokenCtrl.dispose();
-      return;
-    }
-
-    await showModalBottomSheet<void>(
+    final result = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) => SafeArea(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              20,
-              18,
-              20,
-              MediaQuery.of(ctx).viewInsets.bottom + 22,
-            ),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'MYTOEFL AI ENGINE (Backend Distant)',
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
-                      color: HexColor(neutral90),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Connecte MYTOEFL à ton serveur Python FastAPI (clés LLM sécurisées côté serveur, validation de contenu, RAG). Hors ligne, SQLite prend toujours le relais.',
-                    style: TextStyle(fontSize: 12, color: HexColor(neutral60)),
-                  ),
-                  const SizedBox(height: 14),
-                  TextField(
-                    controller: urlCtrl,
-                    keyboardType: TextInputType.url,
-                    decoration: const InputDecoration(
-                      labelText: 'URL du serveur (ex. https://api.mon-toefl.fr)',
-                      hintText: 'http://192.168.1.20:8000',
-                      border: OutlineInputBorder(),
-                      isDense: true,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: tokenCtrl,
-                    obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Jeton Bearer (optionnel)',
-                      hintText: 'MYTOEFL_API_TOKEN',
-                      border: OutlineInputBorder(),
-                      isDense: true,
-                    ),
-                  ),
-                  if (health != null) ...[
-                    const SizedBox(height: 10),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: health!.ok
-                            ? const Color(0xFFE8F5E9)
-                            : const Color(0xFFFFEBEE),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        health!.message,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: health!.ok
-                              ? const Color(0xFF1B5E20)
-                              : const Color(0xFFB71C1C),
-                        ),
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      OutlinedButton.icon(
-                        onPressed: testing
-                            ? null
-                            : () async {
-                                setModalState(() => testing = true);
-                                final res = await AiEngineClient.instance
-                                    .checkHealth(
-                                  baseUrl: urlCtrl.text,
-                                  apiToken: tokenCtrl.text,
-                                );
-                                setModalState(() {
-                                  testing = false;
-                                  health = res;
-                                });
-                              },
-                        icon: testing
-                            ? const SizedBox(
-                                width: 14,
-                                height: 14,
-                                child:
-                                    CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : const Icon(Icons.wifi_tethering_rounded,
-                                size: 18),
-                        label: const Text('Tester'),
-                      ),
-                      const SizedBox(width: 8),
-                      if (cfg.isConfigured)
-                        TextButton(
-                          onPressed: () async {
-                            await AiEngineClient.instance.clearConfig();
-                            if (ctx.mounted) Navigator.pop(ctx);
-                            await _load();
-                          },
-                          child: const Text('Désactiver'),
-                        ),
-                      const Spacer(),
-                      ElevatedButton(
-                        onPressed: () async {
-                          await AiEngineClient.instance.saveConfig(
-                            baseUrl: urlCtrl.text,
-                            apiToken: tokenCtrl.text,
-                          );
-                          if (ctx.mounted) Navigator.pop(ctx);
-                          await _load();
-                        },
-                        child: const Text('Enregistrer'),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
+      builder: (ctx) => _AiEngineConfigSheet(initialConfig: cfg),
+    );
+    if (!mounted) return;
+    await _load();
+    if (!mounted || result == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(result),
+        behavior: SnackBarBehavior.floating,
       ),
     );
-    urlCtrl.dispose();
-    tokenCtrl.dispose();
   }
 
   Future<void> _pickReminderTime() async {
@@ -584,7 +468,7 @@ class _SoloProfilePageState extends State<SoloProfilePage> {
                                   ),
                                 ),
                                 Text(
-                                  'Niveau ${_profile.level} • Objectif ${ToeflScoreScale.formatBand(_profile.targetScore)}/6 (${ToeflScoreScale.cefrForBand(_profile.targetScore)}) • ${_profile.dailyMinutes} min/j',
+                                  'Niveau ${_profile.level} • Objectif ${ToeflScoreScale.formatBand(_profile.targetScore)}/6 (${ToeflScoreScale.cefrForBand(_profile.targetScore)}) • ${_profile.dailyMinutes} min/j${_goalReason.isNotEmpty ? " • $_goalReason" : ""}',
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: HexColor(neutral60),
@@ -607,7 +491,7 @@ class _SoloProfilePageState extends State<SoloProfilePage> {
                           _statBox('Série', '${_profile.streakDays} j',
                               Icons.local_fire_department_rounded, Colors.orange),
                           const SizedBox(width: 10),
-                          _statBox('Sessions', '${_sessions.length}',
+                          _statBox('Sessions', '$_totalSessionCount',
                               Icons.check_circle_rounded, HexColor(colorSuccess)),
                           const SizedBox(width: 10),
                           _statBox('À revoir', '$_mistakeCount',
@@ -894,13 +778,19 @@ class _SoloProfilePageState extends State<SoloProfilePage> {
                             ListTile(
                               leading:
                                   Icon(Icons.bookmarks_rounded, color: primary),
-                              title: const Text('Questions en favoris',
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 14)),
+                              title: Text(
+                                _bookmarkCount > 0
+                                    ? 'Questions en favoris ($_bookmarkCount)'
+                                    : 'Questions en favoris',
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w700, fontSize: 14),
+                              ),
                               trailing: const Icon(Icons.chevron_right_rounded),
-                              onTap: () => Navigator.of(context)
-                                  .pushNamed(RouteKey.bookmarkedpage),
+                              onTap: () async {
+                                await Navigator.of(context)
+                                    .pushNamed(RouteKey.bookmarkedpage);
+                                if (mounted) _load();
+                              },
                             ),
                             Divider(height: 1, color: HexColor(neutral20)),
                             ListTile(
@@ -911,12 +801,19 @@ class _SoloProfilePageState extends State<SoloProfilePage> {
                                       fontWeight: FontWeight.w700,
                                       fontSize: 14)),
                               subtitle: Text(
-                                'Choisir et tester une voix anglaise naturelle (Neural HD)',
+                                _voiceSummary.isNotEmpty
+                                    ? _voiceSummary
+                                    : 'Choisir et tester une voix anglaise naturelle (Neural HD)',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                     fontSize: 11.5, color: HexColor(neutral60)),
                               ),
                               trailing: const Icon(Icons.chevron_right_rounded),
-                              onTap: _openVoicePickerSheet,
+                              onTap: () async {
+                                await _openVoicePickerSheet();
+                                if (mounted) _load();
+                              },
                             ),
                             Divider(height: 1, color: HexColor(neutral20)),
                             ListTile(
@@ -1074,6 +971,304 @@ class _SoloProfilePageState extends State<SoloProfilePage> {
               style: TextStyle(fontSize: 11, color: HexColor(neutral60)),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Dedicated StatefulWidget so TextEditingControllers are disposed cleanly
+/// ONLY after the bottom-sheet close animation finishes (zero disposed-controller crash).
+class _AiEngineConfigSheet extends StatefulWidget {
+  const _AiEngineConfigSheet({required this.initialConfig});
+
+  final AiEngineConfig initialConfig;
+
+  @override
+  State<_AiEngineConfigSheet> createState() => _AiEngineConfigSheetState();
+}
+
+class _AiEngineConfigSheetState extends State<_AiEngineConfigSheet> {
+  late final TextEditingController _urlCtrl;
+  late final TextEditingController _tokenCtrl;
+  AiEngineHealthResult? _health;
+  bool _testing = false;
+  bool _saving = false;
+  bool _obscureToken = true;
+  String? _errorMsg;
+
+  @override
+  void initState() {
+    super.initState();
+    _urlCtrl = TextEditingController(text: widget.initialConfig.baseUrl);
+    _tokenCtrl = TextEditingController(text: widget.initialConfig.apiToken);
+  }
+
+  @override
+  void dispose() {
+    _urlCtrl.dispose();
+    _tokenCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pasteInto(TextEditingController ctrl) async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final raw = data?.text?.trim() ?? '';
+    if (raw.isEmpty || !mounted) return;
+    setState(() {
+      ctrl.text = raw;
+      _errorMsg = null;
+    });
+  }
+
+  Future<void> _runTest() async {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _testing = true;
+      _errorMsg = null;
+    });
+    final res = await AiEngineClient.instance.checkHealth(
+      baseUrl: _urlCtrl.text,
+      apiToken: _tokenCtrl.text,
+    );
+    if (!mounted) return;
+    setState(() {
+      _testing = false;
+      _health = res;
+    });
+  }
+
+  Future<void> _save() async {
+    FocusScope.of(context).unfocus();
+    final normUrl = AiEngineClient.normalizeBaseUrl(_urlCtrl.text);
+    if (normUrl.isEmpty) {
+      setState(() {
+        _errorMsg =
+            'Saisis l\'URL du serveur (ex. https://mytoefl-ai-engine.onrender.com) ou clique sur Désactiver.';
+      });
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _errorMsg = null;
+    });
+    try {
+      final saved = await AiEngineClient.instance.saveConfig(
+        baseUrl: normUrl,
+        apiToken: _tokenCtrl.text,
+      );
+      if (!mounted) return;
+      Navigator.of(context).pop(
+        'Moteur IA enregistré : ${saved.baseUrl}',
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _errorMsg = 'Impossible d\'enregistrer : $e';
+      });
+    }
+  }
+
+  Future<void> _disable() async {
+    FocusScope.of(context).unfocus();
+    setState(() => _saving = true);
+    try {
+      await AiEngineClient.instance.clearConfig();
+      if (!mounted) return;
+      Navigator.of(context).pop(
+        'Moteur IA distant désactivé (mode 100 % local actif).',
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _errorMsg = 'Erreur lors de la désactivation : $e';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = HexColor(mariner700);
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          18,
+          20,
+          MediaQuery.of(context).viewInsets.bottom + 20,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'MYTOEFL AI ENGINE (Backend Distant)',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  color: HexColor(neutral90),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Connecte MYTOEFL à ton serveur FastAPI (clés LLM sécurisées côté serveur, validation de contenu, RAG). Hors ligne, SQLite prend toujours le relais.',
+                style: TextStyle(fontSize: 12, color: HexColor(neutral60)),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: _urlCtrl,
+                keyboardType: TextInputType.url,
+                autocorrect: false,
+                decoration: InputDecoration(
+                  labelText: 'URL du serveur',
+                  hintText: 'https://mytoefl-ai-engine.onrender.com',
+                  border: const OutlineInputBorder(),
+                  isDense: true,
+                  suffixIcon: IconButton(
+                    tooltip: 'Coller l\'URL',
+                    icon: const Icon(Icons.content_paste_rounded, size: 19),
+                    onPressed: () => _pasteInto(_urlCtrl),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _tokenCtrl,
+                obscureText: _obscureToken,
+                autocorrect: false,
+                decoration: InputDecoration(
+                  labelText: 'Jeton Bearer (MYTOEFL_API_TOKEN)',
+                  hintText: 'Colle le jeton Render ici',
+                  border: const OutlineInputBorder(),
+                  isDense: true,
+                  suffixIcon: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        tooltip: 'Afficher / masquer',
+                        icon: Icon(
+                          _obscureToken
+                              ? Icons.visibility_rounded
+                              : Icons.visibility_off_rounded,
+                          size: 19,
+                        ),
+                        onPressed: () =>
+                            setState(() => _obscureToken = !_obscureToken),
+                      ),
+                      IconButton(
+                        tooltip: 'Coller le jeton',
+                        icon: const Icon(Icons.content_paste_rounded, size: 19),
+                        onPressed: () => _pasteInto(_tokenCtrl),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (_errorMsg != null) ...[
+                const SizedBox(height: 10),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFEBEE),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    _errorMsg!,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFFB71C1C),
+                    ),
+                  ),
+                ),
+              ],
+              if (_health != null) ...[
+                const SizedBox(height: 10),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: _health!.ok
+                        ? const Color(0xFFE8F5E9)
+                        : const Color(0xFFFFEBEE),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    _health!.message,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: _health!.ok
+                          ? const Color(0xFF1B5E20)
+                          : const Color(0xFFB71C1C),
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 14),
+              SizedBox(
+                width: double.infinity,
+                height: 46,
+                child: ElevatedButton.icon(
+                  onPressed: (_saving || _testing) ? null : _save,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: primary,
+                    foregroundColor: Colors.white,
+                  ),
+                  icon: _saving
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Icon(Icons.save_rounded, size: 19),
+                  label: Text(
+                    _saving ? 'Enregistrement...' : 'Enregistrer la configuration',
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: (_testing || _saving) ? null : _runTest,
+                      icon: _testing
+                          ? const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.wifi_tethering_rounded, size: 18),
+                      label: Text(_testing ? 'Test...' : 'Tester'),
+                    ),
+                  ),
+                  if (widget.initialConfig.isConfigured) ...[
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: (_saving || _testing) ? null : _disable,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFFB71C1C),
+                          side: const BorderSide(color: Color(0xFFE57373)),
+                        ),
+                        icon: const Icon(Icons.link_off_rounded, size: 18),
+                        label: const Text('Désactiver'),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

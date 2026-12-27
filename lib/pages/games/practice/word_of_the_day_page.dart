@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:toefl/core/audio/natural_tts_service.dart';
+import 'package:toefl/core/local/study_repository.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
 
@@ -24,8 +25,11 @@ class _WordOfTheDayPageState extends State<WordOfTheDayPage> {
   final Random _rng = Random();
 
   int _index = 0;
+  int _wordsExplored = 0;
   bool _showMeaning = false;
   bool _loading = true;
+  final Set<String> _savedSrsWords = {};
+  final DateTime _startedAt = DateTime.now();
 
   @override
   void initState() {
@@ -77,16 +81,54 @@ class _WordOfTheDayPageState extends State<WordOfTheDayPage> {
   @override
   void dispose() {
     _tts.stop();
+    if (_wordsExplored > 0) {
+      final elapsedSec =
+          DateTime.now().difference(_startedAt).inSeconds.toDouble();
+      StudyRepository.instance.logStudySession(
+        skill: 'vocabulary',
+        topic: 'Word of the Day ($_wordsExplored mots)',
+        durationMinutes: (elapsedSec / 60.0).ceil().clamp(1, 20),
+        scorePercent: 80,
+        measuredSeconds: elapsedSec.clamp(10.0, 1200.0),
+      );
+    }
     super.dispose();
   }
 
   void _nextWord({bool random = false}) {
     final list = _cachedWords;
     if (list == null || list.isEmpty) return;
+    _wordsExplored++;
     setState(() {
       _showMeaning = false;
       _index = random ? _rng.nextInt(list.length) : (_index + 1) % list.length;
     });
+  }
+
+  Future<void> _addWordToSrs(String word, String meaning) async {
+    if (word.isEmpty) return;
+    final slug = 'wotd_${word.toLowerCase()}';
+    await StudyRepository.instance.recordVocabReview(
+      wordId: slug,
+      known: false,
+    );
+    await StudyRepository.instance.recordMistake(
+      skill: 'vocabulary',
+      topic: 'Vocabulaire Word of the Day',
+      question: 'Que signifie le mot anglais "$word" ?',
+      userAnswer: 'À mémoriser',
+      correctAnswer: word,
+      explanation: meaning.isNotEmpty ? meaning : 'Mot ajouté à ta révision espacée.',
+    );
+    _wordsExplored++;
+    if (!mounted) return;
+    setState(() => _savedSrsWords.add(word));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('🧠 "$word" ajouté à ta révision espacée !'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   Future<void> _pronounce(String word) async {
@@ -194,6 +236,27 @@ class _WordOfTheDayPageState extends State<WordOfTheDayPage> {
                                   style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                     color: primary,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              TextButton.icon(
+                                onPressed: _savedSrsWords.contains(word)
+                                    ? null
+                                    : () => _addWordToSrs(word, meaning),
+                                icon: Icon(
+                                  _savedSrsWords.contains(word)
+                                      ? Icons.check_circle_rounded
+                                      : Icons.add_task_rounded,
+                                  size: 18,
+                                ),
+                                label: Text(
+                                  _savedSrsWords.contains(word)
+                                      ? 'Ajouté aux révisions SRS'
+                                      : 'Ajouter à mes révisions SRS',
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ),

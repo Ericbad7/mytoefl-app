@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:toefl/core/ai/ai_coach_service.dart';
+import 'package:toefl/core/ai/ai_engine_client.dart';
 import 'package:toefl/core/audio/natural_tts_service.dart';
 import 'package:toefl/core/intelligence/exam_variety_service.dart';
 import 'package:toefl/core/intelligence/learner_analyst_service.dart';
@@ -34,12 +35,16 @@ class PlacementTestPage extends StatefulWidget {
     this.initialName = '',
     this.targetScore = 5.0,
     this.dailyMinutes = 45,
+    this.reminderHour,
+    this.reminderMinute,
   });
 
   final bool fromOnboarding;
   final String initialName;
   final double targetScore;
   final int dailyMinutes;
+  final int? reminderHour;
+  final int? reminderMinute;
 
   @override
   State<PlacementTestPage> createState() => _PlacementTestPageState();
@@ -728,10 +733,12 @@ class _PlacementTestPageState extends State<PlacementTestPage> {
         ? 'Réponse orale très brève (${sWords.length} mots) — entraîne la structure P-R-E-C sur 45 secondes.'
         : 'Fluidité évaluée sur ${sWords.length} mots avec structure et connecteurs.';
 
-    // Optional online Gemini refinement if user already has a key
+    // Optional online AI refinement via MYTOEFL AI ENGINE or local Gemini key
     final repo = StudyRepository.instance;
     final currentProfile = await repo.getProfile();
-    if (currentProfile.geminiApiKey.trim().isNotEmpty &&
+    final engineCfg = await AiEngineClient.instance.loadConfig();
+    if ((engineCfg.isConfigured ||
+            currentProfile.geminiApiKey.trim().isNotEmpty) &&
         (wWords.length >= 25 || sWords.length >= 15)) {
       final aiEst = await _tryQuickAiCalibration(writingText, speakingText);
       if (aiEst != null) {
@@ -757,6 +764,8 @@ class _PlacementTestPageState extends State<PlacementTestPage> {
       dailyMinutes: widget.fromOnboarding
           ? widget.dailyMinutes
           : currentProfile.dailyMinutes,
+      reminderHour: widget.reminderHour ?? currentProfile.reminderHour,
+      reminderMinute: widget.reminderMinute ?? currentProfile.reminderMinute,
       readingScore: _readingBand,
       listeningScore: _listeningBand,
       writingScore: _writingBand,
@@ -971,7 +980,7 @@ class _PlacementTestPageState extends State<PlacementTestPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Ce test rapide mesure tes 5 piliers pour calibrer ton score /6, tes 24 sous-compétences et ton programme quotidien sur mesure :',
+            'Ce test rapide mesure tes 5 piliers pour calibrer ton score /6, tes 30 sous-compétences et ton programme quotidien sur mesure :',
             style: TextStyle(
                 fontSize: 13.5, height: 1.45, color: HexColor(neutral60)),
           ),
@@ -1447,7 +1456,7 @@ class _PlacementTestPageState extends State<PlacementTestPage> {
               border: Border.all(color: HexColor(mariner200)),
             ),
             child: Text(
-              '✅ Tes 24 sous-compétences, ${_recordedMistakes.length} erreur(s) à revoir et ton programme du jour ont été calibrés automatiquement.',
+              '✅ Tes 30 sous-compétences, ${_recordedMistakes.length} erreur(s) à revoir et ton programme du jour ont été calibrés automatiquement.',
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,

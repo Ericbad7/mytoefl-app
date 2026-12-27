@@ -9,6 +9,7 @@ class CoachInputBar extends StatelessWidget {
     required this.isListening,
     required this.isSending,
     required this.hasApiKey,
+    this.isEngineConnected = false,
     this.micLocale = 'fr_FR',
     this.onToggleMicLocale,
     this.lastFailedPrompt,
@@ -21,6 +22,7 @@ class CoachInputBar extends StatelessWidget {
   final bool isListening;
   final bool isSending;
   final bool hasApiKey;
+  final bool isEngineConnected;
   final String micLocale;
   final VoidCallback? onToggleMicLocale;
   final String? lastFailedPrompt;
@@ -50,7 +52,9 @@ class CoachInputBar extends StatelessWidget {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      'Réponse hors-ligne — réessayer avec Gemini ?',
+                      isEngineConnected
+                          ? 'Réponse hors-ligne — réessayer avec MYTOEFL AI Engine ?'
+                          : 'Réponse hors-ligne — réessayer avec Gemini ?',
                       style: TextStyle(
                           fontSize: 11.5, color: Colors.orange.shade900),
                     ),
@@ -143,7 +147,7 @@ class CoachInputBar extends StatelessWidget {
           ),
           const SizedBox(height: 5),
           Text(
-            '${hasApiKey ? "Coach intelligent hybride" : "Mode hors-ligne local"} · Le Coach peut faire des erreurs. Vérifiez les informations importantes.',
+            '${isEngineConnected ? "MYTOEFL AI Engine connecté" : (hasApiKey ? "Coach intelligent hybride" : "Mode hors-ligne local")} · Le Coach peut faire des erreurs. Vérifiez les informations importantes.',
             style: TextStyle(fontSize: 10, color: HexColor(neutral50)),
             textAlign: TextAlign.center,
           ),

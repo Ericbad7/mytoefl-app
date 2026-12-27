@@ -163,13 +163,29 @@ class _Writing2026PageState extends State<Writing2026Page> {
       minWords: minWords,
     );
 
+    final maxSec = ((promptData['time_minutes'] as num?)?.toInt() ?? 8) * 60;
+    final elapsedSec = (maxSec - _remainingSeconds).clamp(20, maxSec).toDouble();
+    final elapsedMin = (elapsedSec / 60.0).ceil().clamp(1, 20);
+
     await StudyRepository.instance.setSkillBand('writing', report.overallBand);
     await StudyRepository.instance.logStudySession(
       skill: 'writing',
       topic: '$taskName — ${promptData['title']}',
-      durationMinutes: (promptData['time_minutes'] as num?)?.toInt() ?? 8,
+      durationMinutes: elapsedMin,
       scorePercent: ((report.overallBand / 6.0) * 100).round(),
+      measuredSeconds: elapsedSec,
     );
+    // Log top rubric corrections into mistake_log for spaced-repetition review
+    for (final c in report.corrections.take(2)) {
+      await StudyRepository.instance.recordMistake(
+        skill: 'writing',
+        topic: taskName,
+        question: 'Correction rédaction (${promptData['title']}) : $c',
+        userAnswer: 'Production écrite',
+        correctAnswer: c,
+        explanation: report.summaryFr,
+      );
+    }
 
     if (!mounted) return;
     setState(() {
@@ -191,9 +207,14 @@ class _Writing2026PageState extends State<Writing2026Page> {
 
   void _nextPrompt() {
     final list = _taskMode == 0 ? _emails : _discussions;
+    final nextIdx = (_promptIndex + 1) % list.length;
+    ExamVarietyService.instance.markSeen(
+      _taskMode == 0 ? 'writing_email' : 'writing_discussion',
+      [(list[nextIdx]['id'] ?? list[nextIdx]['title'] ?? '').toString()],
+    );
     _editorController.clear();
     setState(() {
-      _promptIndex = (_promptIndex + 1) % list.length;
+      _promptIndex = nextIdx;
       _report = null;
     });
     _resetTimerForTask();

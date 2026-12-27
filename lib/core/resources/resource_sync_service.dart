@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:toefl/core/ai/ai_engine_client.dart';
 import 'package:toefl/core/intelligence/intelligence_models.dart';
 import 'package:toefl/core/intelligence/intelligence_repository.dart';
 import 'package:toefl/core/resources/resource_repository.dart';
@@ -181,11 +182,20 @@ class ResourceSyncService {
   }
 
   /// Option B: optional on-demand lookup via FastAPI when local SQLite has no match.
+  /// Automatically inherits MYTOEFL AI ENGINE URL + Bearer token when configured.
   Future<bool> fetchOnDemandTopic({
     required String query,
     required String cefrLevel,
   }) async {
-    final baseUrl = (await getOnDemandApiUrl()).trim();
+    var baseUrl = (await getOnDemandApiUrl()).trim();
+    String bearerToken = '';
+    if (baseUrl.isEmpty) {
+      final engineCfg = await AiEngineClient.instance.loadConfig();
+      if (engineCfg.isConfigured) {
+        baseUrl = engineCfg.baseUrl;
+        bearerToken = engineCfg.apiToken;
+      }
+    }
     if (baseUrl.isEmpty) return false;
 
     try {
@@ -194,7 +204,12 @@ class ResourceSyncService {
           : '$baseUrl/v1/lookup';
       final res = await _dio.post(
         endpoint,
-        options: Options(receiveTimeout: const Duration(seconds: 10)),
+        options: Options(
+          receiveTimeout: const Duration(seconds: 10),
+          headers: bearerToken.isNotEmpty
+              ? {'Authorization': 'Bearer $bearerToken'}
+              : null,
+        ),
         data: {
           'query': query,
           'cefr_level': cefrLevel,

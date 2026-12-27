@@ -61,9 +61,25 @@ class _GradedVocabPageState extends State<GradedVocabPage> {
     });
   }
 
+  final DateTime _startedAt = DateTime.now();
+  int _lastLoggedReviewed = 0;
+
   @override
   void dispose() {
     _tts.stop();
+    if (_sessionReviewed > _lastLoggedReviewed) {
+      final deltaCount = _sessionReviewed - _lastLoggedReviewed;
+      final pct = ((_sessionKnown / _sessionReviewed) * 100).round();
+      final elapsedSec =
+          DateTime.now().difference(_startedAt).inSeconds.toDouble();
+      _repo.logStudySession(
+        skill: 'vocabulary',
+        topic: 'Vocabulaire gradué ($_selectedLevel · $deltaCount mots)',
+        durationMinutes: (elapsedSec / 60.0).ceil().clamp(1, 25),
+        scorePercent: pct,
+        measuredSeconds: elapsedSec.clamp(10.0, 1500.0),
+      );
+    }
     super.dispose();
   }
 
@@ -99,12 +115,16 @@ class _GradedVocabPageState extends State<GradedVocabPage> {
     if (known) _sessionKnown++;
 
     if (_sessionReviewed % 5 == 0) {
+      _lastLoggedReviewed = _sessionReviewed;
       final pct = ((_sessionKnown / _sessionReviewed) * 100).round();
+      final elapsedSec =
+          DateTime.now().difference(_startedAt).inSeconds.toDouble();
       await _repo.logStudySession(
         skill: 'vocabulary',
         topic: 'Vocabulaire gradué ($_selectedLevel)',
-        durationMinutes: 5,
+        durationMinutes: (elapsedSec / 60.0).ceil().clamp(1, 25),
         scorePercent: pct,
+        measuredSeconds: elapsedSec.clamp(15.0, 1500.0),
       );
     }
 

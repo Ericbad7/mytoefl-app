@@ -359,43 +359,70 @@ class _MasteryProfilePageState extends State<MasteryProfilePage> {
                   ),
                   if (_topRankedSubskill != null) ...[
                     const SizedBox(height: 12),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(13),
-                      decoration: BoxDecoration(
-                        color: HexColor(mariner50),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: HexColor(mariner200)),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(Icons.auto_graph_rounded,
-                              color: primary, size: 22),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Ranker ML embarqué · Gain max estimé (${(_topRankedSubskill!.predictedGain * 100).round()} %)',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w800,
-                                    color: HexColor(mariner900),
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  'Cible optimale : « ${_topRankedSubskill!.subskill.labelFr} » (${_topRankedSubskill!.subskill.cefrLevel}) · $_rankerUpdates mise(s) à jour apprises.',
-                                  style: TextStyle(
-                                    fontSize: 11.8,
-                                    color: HexColor(neutral70),
-                                  ),
-                                ),
-                              ],
-                            ),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () {
+                        final sub = _topRankedSubskill!.subskill;
+                        final dom = sub.domain;
+                        _openRecommendation(
+                          LearningRecommendation(
+                            domain: dom,
+                            subskillKey: sub.subskillKey,
+                            priority: 1,
+                            titleFr: sub.labelFr,
+                            reasonFr: 'Cible optimale Ranker ML',
+                            actionType: (dom == MasteryDomain.reading ||
+                                    dom == MasteryDomain.listening ||
+                                    dom == MasteryDomain.writing ||
+                                    dom == MasteryDomain.speaking)
+                                ? 'skill2026'
+                                : (dom == MasteryDomain.vocabulary
+                                    ? 'resources'
+                                    : 'course'),
+                            actionTarget: dom,
+                            createdAt: DateTime.now().toIso8601String(),
                           ),
-                        ],
+                        );
+                      },
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(13),
+                        decoration: BoxDecoration(
+                          color: HexColor(mariner50),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: HexColor(mariner200)),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.auto_graph_rounded,
+                                color: primary, size: 22),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Ranker ML embarqué · Gain max estimé (${(_topRankedSubskill!.predictedGain * 100).round()} %)',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w800,
+                                      color: HexColor(mariner900),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'Cible optimale : « ${_topRankedSubskill!.subskill.labelFr} » (${_topRankedSubskill!.subskill.cefrLevel}) · $_rankerUpdates mise(s) à jour apprises.',
+                                    style: TextStyle(
+                                      fontSize: 11.8,
+                                      color: HexColor(neutral70),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Icon(Icons.play_arrow_rounded, color: primary),
+                          ],
+                        ),
                       ),
                     ),
                   ],
@@ -625,9 +652,9 @@ class _MasteryProfilePageState extends State<MasteryProfilePage> {
                   }),
                   const SizedBox(height: 18),
 
-                  // 24 Subskills Detail
+                  // Dynamic Subskills Detail
                   Text(
-                    'Détail des 24 sous-compétences',
+                    'Détail des ${snap.domains.fold<int>(0, (acc, d) => acc + d.subskills.length)} sous-compétences',
                     style: TextStyle(
                       fontSize: 16.5,
                       fontWeight: FontWeight.w800,

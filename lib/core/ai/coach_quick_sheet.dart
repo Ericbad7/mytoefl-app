@@ -44,6 +44,7 @@ class _CoachQuickSheetContent extends StatefulWidget {
 
 class _CoachQuickSheetContentState extends State<_CoachQuickSheetContent> {
   String? _replyText;
+  String? _modelLabel;
   bool _isOnline = false;
   bool _loading = true;
 
@@ -77,6 +78,7 @@ class _CoachQuickSheetContentState extends State<_CoachQuickSheetContent> {
     if (!mounted) return;
     setState(() {
       _replyText = reply.text;
+      _modelLabel = reply.modelUsed;
       _isOnline = reply.isOnline;
       _loading = false;
     });
@@ -132,7 +134,11 @@ class _CoachQuickSheetContentState extends State<_CoachQuickSheetContent> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
-                      _isOnline ? 'Gemini' : 'Hors-ligne',
+                      _isOnline
+                          ? (_modelLabel?.isNotEmpty == true
+                              ? _modelLabel!
+                              : 'En ligne')
+                          : 'Hors-ligne',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,

@@ -147,6 +147,17 @@ class _SpeakingGameState extends State<SpeakingGame> {
       durationMinutes: 2,
       scorePercent: pct,
     );
+    if (pct < 75) {
+      await StudyRepository.instance.recordMistake(
+        skill: 'speaking',
+        topic: 'Prononciation ($_tenseName)',
+        question: 'Répéter la phrase : $_targetSentence',
+        userAnswer: _spoken.trim(),
+        correctAnswer: _targetSentence,
+        explanation:
+            'Fidélité orale $pct % (< 75 %). Réécoute à vitesse lente (0.75x) puis articule chaque mot clé.',
+      );
+    }
 
     if (!mounted) return;
     setState(() {

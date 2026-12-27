@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:toefl/core/intelligence/intelligence_models.dart';
 import 'package:toefl/core/intelligence/intelligence_repository.dart';
+import 'package:toefl/core/intelligence/learner_analyst_service.dart';
+import 'package:toefl/core/intelligence/readiness_evaluator_service.dart';
+import 'package:toefl/core/local/local_models.dart';
+import 'package:toefl/core/local/study_repository.dart';
 import 'package:toefl/core/resources/auto_test_harvester.dart';
 import 'package:toefl/core/resources/resource_repository.dart';
 import 'package:toefl/pages/adaptive/adaptive_practice_page.dart';
@@ -24,170 +29,226 @@ import 'package:toefl/pages/skills2026/writing_2026_page.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
 
-class TrainingHubPage extends StatelessWidget {
-  const TrainingHubPage({super.key, this.onSwitchTab});
+class TrainingHubPage extends StatefulWidget {
+  const TrainingHubPage({super.key, this.onSwitchTab, this.refreshSignal});
 
   final ValueChanged<int>? onSwitchTab;
+  final ValueNotifier<int>? refreshSignal;
+
+  @override
+  State<TrainingHubPage> createState() => _TrainingHubPageState();
+}
+
+class _TrainingHubPageState extends State<TrainingHubPage> {
+  LocalUserProfile _profile = const LocalUserProfile();
+  MasteryProfileSnapshot? _mastery;
+  ExamReadinessReport? _readiness;
+  int _completedCourses = 0;
+  int _generatedCourses = 0;
+  int _vocabDue = 0;
+  int _mistakesDue = 0;
+  int _resourceDocs = 0;
+  int _simCount = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.refreshSignal?.addListener(_loadHubStats);
+    _loadHubStats();
+  }
+
+  @override
+  void dispose() {
+    widget.refreshSignal?.removeListener(_loadHubStats);
+    super.dispose();
+  }
+
+  Future<void> _loadHubStats() async {
+    final repo = StudyRepository.instance;
+    final profile = await repo.getProfile();
+    final mastery =
+        await LearnerAnalystService.instance.analyzeLearner(persist: false);
+    final readiness =
+        await ReadinessEvaluatorService.instance.evaluateReadiness();
+    final courseBest = await repo.getCourseBestScores();
+    final genCourses =
+        await IntelligenceRepository.instance.getApprovedGeneratedCourses();
+    final vocabSrs = await repo.getVocabSrsMap();
+    final mistakes = await repo.getPendingMistakes(limit: 100);
+    final resStats = await ResourceRepository.instance.getStats();
+    final sims = await repo.getExamSimulations(limit: 50);
+
+    final today = StudyRepository.todayKey();
+    final dueVocab = vocabSrs.values
+        .where((v) =>
+            v.nextReviewDate.isEmpty ||
+            v.nextReviewDate.compareTo(today) <= 0)
+        .length;
+
+    if (!mounted) return;
+    setState(() {
+      _profile = profile;
+      _mastery = mastery;
+      _readiness = readiness;
+      _completedCourses =
+          courseBest.values.where((score) => score >= 70).length;
+      _generatedCourses = genCourses.length;
+      _vocabDue = dueVocab;
+      _mistakesDue = mistakes.length;
+      _resourceDocs = resStats.totalDocuments;
+      _simCount = sims.length;
+    });
+  }
+
+  Future<void> _openAndRefresh(Widget page) async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+    if (mounted) _loadHubStats();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final totalCourses = 23 + _generatedCourses;
+    final weakest = _mastery?.weakestDomain.domain ?? _profile.weakestSkill;
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Entraînement TOEFL iBT 2026',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: HexColor(neutral90),
+        child: RefreshIndicator(
+          onRefresh: _loadHubStats,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Entraînement TOEFL iBT 2026',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: HexColor(neutral90),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Ordre officiel (~2h) : Reading · Listening · Writing · Speaking',
-                style: TextStyle(fontSize: 12.5, color: HexColor(neutral60)),
-              ),
-              const SizedBox(height: 14),
-              const _AutoHarvestBanner(),
-              const SizedBox(height: 18),
+                const SizedBox(height: 4),
+                Text(
+                  'Niveau ${_profile.level} · Cible ${ToeflScoreScale.formatBand(_profile.targetScore)}/6 · Reading · Listening · Writing · Speaking',
+                  style: TextStyle(fontSize: 12.5, color: HexColor(neutral60)),
+                ),
+                const SizedBox(height: 14),
+                const _AutoHarvestBanner(),
+                const SizedBox(height: 18),
 
-              // Cours Progressifs & Exercices Adaptatifs (Phase 3)
-              Text(
-                'Cours & Exercices Personnalisés',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: HexColor(neutral90),
+                // Cours Progressifs & Exercices Adaptatifs
+                Text(
+                  'Cours & Exercices Personnalisés',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: HexColor(neutral90),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              _moduleRow(
-                icon: Icons.school_rounded,
-                color: HexColor('#2E7D32'),
-                title: 'Cours progressifs Pré-A1 → C1 (0 à 6/6)',
-                subtitle: '23 leçons structurées + pratique guidée + examens de passage',
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const CoursesPage()),
+                const SizedBox(height: 10),
+                _moduleRow(
+                  icon: Icons.school_rounded,
+                  color: HexColor('#2E7D32'),
+                  title: 'Cours progressifs Pré-A1 → C1 ($_completedCourses/$totalCourses validés)',
+                  subtitle: _generatedCourses > 0
+                      ? '23 leçons + $_generatedCourses cours IA · pratique guidée & examens'
+                      : '$totalCourses leçons structurées + pratique guidée + examens de passage',
+                  onTap: () => _openAndRefresh(const CoursesPage()),
                 ),
-              ),
-              _moduleRow(
-                icon: Icons.hearing_rounded,
-                color: const Color(0xFF00897B),
-                title: 'Atelier Sons & Phonétique (Débutant → A2)',
-                subtitle: 'Sons pièges FR→EN (TH, H, voyelles) + quiz paires minimales',
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const PhoneticsLabPage()),
+                _moduleRow(
+                  icon: Icons.hearing_rounded,
+                  color: const Color(0xFF00897B),
+                  title: 'Atelier Sons & Phonétique (Débutant → A2)',
+                  subtitle: 'Sons pièges FR→EN (TH, H, voyelles) + quiz paires minimales',
+                  onTap: () => _openAndRefresh(const PhoneticsLabPage()),
                 ),
-              ),
-              _moduleRow(
-                icon: Icons.style_rounded,
-                color: const Color(0xFF0277BD),
-                title: 'Vocabulaire Gradué Pré-A1 → C1 (SRS)',
-                subtitle: 'Cartes flash contextualisées, audio, traduction FR & révision espacée',
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const GradedVocabPage()),
+                _moduleRow(
+                  icon: Icons.style_rounded,
+                  color: const Color(0xFF0277BD),
+                  title: _vocabDue > 0
+                      ? 'Vocabulaire Gradué SRS ($_vocabDue à réviser)'
+                      : 'Vocabulaire Gradué Pré-A1 → C1 (SRS)',
+                  subtitle: 'Cartes flash contextualisées, audio, traduction FR & révision espacée',
+                  onTap: () => _openAndRefresh(const GradedVocabPage()),
                 ),
-              ),
-              _moduleRow(
-                icon: Icons.psychology_rounded,
-                color: HexColor('#6A5AE0'),
-                title: 'Exercices Adaptatifs (Tes difficultés)',
-                subtitle: 'Répétition espacée ciblant tes erreurs enregistrées',
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) => const AdaptivePracticePage()),
+                _moduleRow(
+                  icon: Icons.psychology_rounded,
+                  color: HexColor('#6A5AE0'),
+                  title: _mistakesDue > 0
+                      ? 'Exercices Adaptatifs ($_mistakesDue erreurs dues)'
+                      : 'Exercices Adaptatifs (Tes difficultés)',
+                  subtitle: _mistakesDue > 0
+                      ? 'Révision espacée prioritaire prête aujourd\'hui'
+                      : 'Répétition espacée ciblant tes erreurs enregistrées',
+                  onTap: () => _openAndRefresh(const AdaptivePracticePage()),
                 ),
-              ),
-              _moduleRow(
-                icon: Icons.library_books_rounded,
-                color: HexColor(mariner700),
-                title: 'Ressources Enrichies (A2–C1)',
-                subtitle: 'Textes, règles validées, scripts TTS & base RAG hors-ligne',
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) => const EnrichedResourcesPage()),
+                _moduleRow(
+                  icon: Icons.library_books_rounded,
+                  color: HexColor(mariner700),
+                  title: 'Ressources Enrichies ($_resourceDocs fiches)',
+                  subtitle: 'Textes, règles validées Pré-A1→C1, scripts TTS & base RAG',
+                  onTap: () => _openAndRefresh(const EnrichedResourcesPage()),
                 ),
-              ),
-              const SizedBox(height: 18),
+                const SizedBox(height: 18),
 
-              // 4 Épreuves TOEFL iBT 2026 dans l'ordre ETS
-              Text(
-                'Les 4 Épreuves TOEFL iBT 2026',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: HexColor(neutral90),
+                // 4 Épreuves TOEFL iBT 2026 dans l'ordre ETS avec scores réels & priorité
+                Text(
+                  'Les 4 Épreuves TOEFL iBT 2026',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: HexColor(neutral90),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 10,
-                crossAxisSpacing: 10,
-                childAspectRatio: 0.98,
-                children: [
-                  _skillTile(
-                    title: '1. Reading',
-                    badge: 'Adaptatif 2 étapes · Chrono',
-                    tasks: 'Complete the Words\nDaily Life · Academic',
-                    icon: Icons.menu_book_rounded,
-                    color: HexColor('#6A5AE0'),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const Reading2026Page()),
+                const SizedBox(height: 10),
+                GridView.count(
+                  crossAxisCount: 2,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                  childAspectRatio: 0.96,
+                  children: [
+                    _skillTile(
+                      title: '1. Reading',
+                      badge:
+                          '${ToeflScoreScale.formatBand(_profile.readingScore)}/6${weakest == "reading" ? " · PRIORITÉ" : " · Chrono"}',
+                      tasks: 'Complete the Words\nDaily Life · Academic',
+                      icon: Icons.menu_book_rounded,
+                      color: HexColor('#6A5AE0'),
+                      onTap: () => _openAndRefresh(const Reading2026Page()),
                     ),
-                  ),
-                  _skillTile(
-                    title: '2. Listening',
-                    badge: 'Multi-accents · Mode Examen',
-                    tasks: 'US · UK · AU · 1 écoute\nResponse · Talk',
-                    icon: Icons.headphones_rounded,
-                    color: HexColor('#FB8A00'),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const Listening2026Page()),
+                    _skillTile(
+                      title: '2. Listening',
+                      badge:
+                          '${ToeflScoreScale.formatBand(_profile.listeningScore)}/6${weakest == "listening" ? " · PRIORITÉ" : " · US·UK·AU"}',
+                      tasks: '1 écoute stricte\nResponse · Talk',
+                      icon: Icons.headphones_rounded,
+                      color: HexColor('#FB8A00'),
+                      onTap: () => _openAndRefresh(const Listening2026Page()),
                     ),
-                  ),
-                  _skillTile(
-                    title: '3. Writing',
-                    badge: 'Grille 4 critères · /6',
-                    tasks: 'Write an Email\nAcademic Discussion',
-                    icon: Icons.edit_note_rounded,
-                    color: HexColor('#FD7366'),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const Writing2026Page()),
+                    _skillTile(
+                      title: '3. Writing',
+                      badge:
+                          '${ToeflScoreScale.formatBand(_profile.writingScore)}/6${weakest == "writing" ? " · PRIORITÉ" : " · 4 critères"}',
+                      tasks: 'Write an Email\nAcademic Discussion',
+                      icon: Icons.edit_note_rounded,
+                      color: HexColor('#FD7366'),
+                      onTap: () => _openAndRefresh(const Writing2026Page()),
                     ),
-                  ),
-                  _skillTile(
-                    title: '4. Speaking',
-                    badge: 'Audio .m4a · Gemini IA',
-                    tasks: 'Take an Interview\nRéécoute & Prosodie',
-                    icon: Icons.mic_rounded,
-                    color: HexColor('#24CE85'),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const Speaking2026Page()),
+                    _skillTile(
+                      title: '4. Speaking',
+                      badge:
+                          '${ToeflScoreScale.formatBand(_profile.speakingScore)}/6${weakest == "speaking" ? " · PRIORITÉ" : " · Audio .m4a"}',
+                      tasks: 'Take an Interview\nRéécoute & Prosodie',
+                      icon: Icons.mic_rounded,
+                      color: HexColor('#24CE85'),
+                      onTap: () => _openAndRefresh(const Speaking2026Page()),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
               const SizedBox(height: 22),
 
               // Réflexes Linguistiques 2026 (100% hors-ligne)
@@ -311,14 +372,13 @@ class TrainingHubPage extends StatelessWidget {
               _moduleRow(
                 icon: Icons.assignment_turned_in_rounded,
                 color: HexColor(mariner800),
-                title: 'Simulation Complète TOEFL iBT 2026',
-                subtitle:
-                    '6 blocs officiels + estimation pédagogique /6 & historique Readiness',
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) => const FullSimulation2026Page()),
-                ),
+                title: _simCount > 0
+                    ? 'Simulation Complète ($_simCount réalisée${_simCount > 1 ? "s" : ""})'
+                    : 'Simulation Complète TOEFL iBT 2026',
+                subtitle: _readiness != null
+                    ? '6 blocs officiels · Maturité : ${_readiness!.statusLabelFr} (${_readiness!.readinessPercent} %)'
+                    : '6 blocs officiels + estimation pédagogique /6 & historique Readiness',
+                onTap: () => _openAndRefresh(const FullSimulation2026Page()),
               ),
               _moduleRow(
                 icon: Icons.fact_check_rounded,
@@ -326,24 +386,18 @@ class TrainingHubPage extends StatelessWidget {
                 title: 'Test de Niveau Complet (Pré-A1 → C1)',
                 subtitle:
                     'Diagnostic adaptatif 5 piliers pour calibrer ton niveau et ton plan',
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const PlacementTestPage()),
-                ),
+                onTap: () => _openAndRefresh(const PlacementTestPage()),
               ),
               _moduleRow(
                 icon: Icons.insights_rounded,
                 color: HexColor('#1565C0'),
                 title: 'Profil 30 Compétences & Courbe',
                 subtitle: 'Maturité examen, courbe de progression & Ranker ML embarqué',
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) => const MasteryProfilePage()),
-                ),
+                onTap: () => _openAndRefresh(const MasteryProfilePage()),
               ),
             ],
           ),
+        ),
         ),
       ),
     );

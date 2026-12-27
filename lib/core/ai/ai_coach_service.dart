@@ -338,13 +338,21 @@ class AiCoachService {
     return completer.future;
   }
 
-  /// Generates raw text/JSON using the user's configured Gemini key and live
-  /// model discovery (used by AutoTestHarvesterService to build fresh TOEFL 2026 tests).
+  /// Generates raw text/JSON using MYTOEFL AI ENGINE first (server-side keys),
+  /// falling back to the local Gemini key if configured.
   Future<String?> generateStructuredText(
     String prompt, {
     int maxOutputTokens = 2048,
     double temperature = 0.4,
   }) async {
+    final remote = await AiEngineClient.instance.generateStructuredText(
+      prompt,
+      maxOutputTokens: maxOutputTokens,
+      temperature: temperature,
+    );
+    if (remote != null && remote.isNotEmpty) {
+      return remote;
+    }
     return generateMultimodalAudioText(
       prompt: prompt,
       base64AudioClips: const [],
@@ -473,11 +481,18 @@ class AiCoachService {
     final memoryNotes = await repo.getRecentCoachMemoryNotes(limit: 4);
 
     // Priority 1: Remote MYTOEFL AI ENGINE (FastAPI central orchestrator, keys stay on server)
+    final goalReason = await repo.getGoalReason();
+    final contextHint =
+        'R=${profile.readingScore}/6 L=${profile.listeningScore}/6 W=${profile.writingScore}/6 S=${profile.speakingScore}/6'
+        ' | Priorité=${mastery.weakestDomain.labelFr} (${mastery.weakestDomain.weakestSubskill.labelFr})'
+        ' | Erreurs actives=${mistakes.length}'
+        '${goalReason.isNotEmpty ? " | Objectif=$goalReason" : ""}';
     final engineReply = await AiEngineClient.instance.orchestrateTurn(
       profile: profile,
       userMessage: userMessage,
       modeTag: modeTag,
       localCitations: citations,
+      contextHint: contextHint,
     );
     if (engineReply != null) {
       return engineReply;

@@ -237,13 +237,30 @@ class _Speaking2026PageState extends State<Speaking2026Page> {
       audioClips: _savedClips,
     );
 
+    final totalAudioSec = _savedClips.fold<double>(
+      0.0,
+      (sum, c) => sum + (c?.durationSeconds.toDouble() ?? 20.0),
+    );
+    final elapsedMin = (totalAudioSec / 60.0).ceil().clamp(2, 15);
+
     await StudyRepository.instance.setSkillBand('speaking', report.overallBand);
     await StudyRepository.instance.logStudySession(
       skill: 'speaking',
       topic: 'Take an Interview ($topic)',
-      durationMinutes: 8,
+      durationMinutes: elapsedMin,
       scorePercent: ((report.overallBand / 6.0) * 100).round(),
+      measuredSeconds: totalAudioSec.clamp(20.0, 600.0),
     );
+    for (final c in report.corrections.take(2)) {
+      await StudyRepository.instance.recordMistake(
+        skill: 'speaking',
+        topic: 'Speaking Interview ($topic)',
+        question: 'Axe d\'amélioration oral : $c',
+        userAnswer: 'Réponse orale enregistrée',
+        correctAnswer: c,
+        explanation: report.summaryFr,
+      );
+    }
 
     if (!mounted) return;
     setState(() {
@@ -259,8 +276,13 @@ class _Speaking2026PageState extends State<Speaking2026Page> {
     _recorder.stopPlayback();
     if (_recorder.isRecording) _recorder.stopRecording();
     _notesController.clear();
+    final nextIdx = (_interviewIdx + 1) % _interviews.length;
+    ExamVarietyService.instance.markSeen(
+      'speaking_interview',
+      [(_interviews[nextIdx]['id'] ?? _interviews[nextIdx]['topic'] ?? '').toString()],
+    );
     setState(() {
-      _interviewIdx = (_interviewIdx + 1) % _interviews.length;
+      _interviewIdx = nextIdx;
       _qIdx = 0;
       _savedNotes.clear();
       _savedClips.clear();

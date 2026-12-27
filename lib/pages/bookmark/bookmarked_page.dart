@@ -7,7 +7,7 @@ import 'package:toefl/core/local/study_repository.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
 
-/// Persistent local SQLite Bookmarks page connected to Reading & Listening 2026.
+/// Persistent local SQLite Bookmarks page with skill filtering & interactive Quiz mode.
 class BookmarkedPage extends StatefulWidget {
   const BookmarkedPage({super.key});
 
@@ -18,6 +18,9 @@ class BookmarkedPage extends StatefulWidget {
 class _BookmarkedPageState extends State<BookmarkedPage> {
   final _repo = StudyRepository.instance;
   List<Map<String, dynamic>> _bookmarks = [];
+  String _selectedSkill = 'ALL';
+  bool _quizMode = false;
+  final Set<String> _revealedIds = {};
   bool _loading = true;
 
   @override
@@ -50,10 +53,38 @@ class _BookmarkedPageState extends State<BookmarkedPage> {
   @override
   Widget build(BuildContext context) {
     final primary = HexColor(mariner700);
+    final filtered = _selectedSkill == 'ALL'
+        ? _bookmarks
+        : _bookmarks
+            .where((b) =>
+                ((b['skill'] as String?) ?? 'reading').toLowerCase() ==
+                _selectedSkill)
+            .toList();
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text('Questions en favoris'),
+        title: Text(_bookmarks.isEmpty
+            ? 'Questions en favoris'
+            : 'Favoris (${filtered.length}/${_bookmarks.length})'),
+        actions: [
+          if (_bookmarks.isNotEmpty)
+            IconButton(
+              tooltip: _quizMode
+                  ? 'Afficher toutes les réponses'
+                  : 'Mode révision (masquer les réponses)',
+              icon: Icon(
+                _quizMode
+                    ? Icons.visibility_off_rounded
+                    : Icons.quiz_outlined,
+                color: primary,
+              ),
+              onPressed: () => setState(() {
+                _quizMode = !_quizMode;
+                _revealedIds.clear();
+              }),
+            ),
+        ],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -89,136 +120,192 @@ class _BookmarkedPageState extends State<BookmarkedPage> {
                     ),
                   ),
                 )
-              : ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
-                  itemCount: _bookmarks.length,
-                  itemBuilder: (_, i) {
-                    final row = _bookmarks[i];
-                    final id = (row['id'] as String?) ?? '';
-                    final skill = (row['skill'] as String?) ?? 'reading';
-                    final question = (row['question'] as String?) ?? '';
-                    final answer = (row['correct_answer'] as String?) ?? '';
-                    final explanation = (row['explanation'] as String?) ?? '';
-                    List<String> choices = const [];
-                    try {
-                      final decoded =
-                          json.decode((row['choices_json'] as String?) ?? '[]');
-                      if (decoded is List) {
-                        choices = decoded.map((e) => e.toString()).toList();
-                      }
-                    } catch (_) {}
-
-                    return Card(
-                      elevation: 0,
-                      margin: const EdgeInsets.only(bottom: 10),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        side: BorderSide(color: HexColor(neutral40)),
-                      ),
-                      child: ExpansionTile(
-                        tilePadding:
-                            const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                        childrenPadding:
-                            const EdgeInsets.fromLTRB(14, 0, 14, 14),
-                        title: Text(
-                          question,
-                          style: TextStyle(
-                            fontSize: 13.8,
-                            fontWeight: FontWeight.w700,
-                            color: HexColor(neutral90),
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        subtitle: Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Text(
-                            skill.toUpperCase(),
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              color: primary,
-                            ),
-                          ),
-                        ),
-                        trailing: IconButton(
-                          tooltip: 'Supprimer',
-                          icon: const Icon(Icons.delete_outline_rounded,
-                              color: Colors.red, size: 20),
-                          onPressed: () => _delete(id),
-                        ),
+              : Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
+                      child: Row(
                         children: [
-                          if (choices.isNotEmpty) ...[
-                            ...choices.map(
-                              (c) => Align(
-                                alignment: Alignment.centerLeft,
-                                child: Padding(
-                                  padding: const EdgeInsets.only(bottom: 3),
-                                  child: Text(
-                                    c == answer ? '✅ $c' : '• $c',
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: c == answer
-                                          ? FontWeight.w800
-                                          : FontWeight.w500,
-                                      color: c == answer
-                                          ? const Color(0xFF1B5E20)
-                                          : HexColor(neutral70),
-                                    ),
+                          for (final opt in const [
+                            ('ALL', 'Tous'),
+                            ('reading', 'Reading'),
+                            ('listening', 'Listening'),
+                          ])
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: ChoiceChip(
+                                label: Text(
+                                  opt.$2,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: _selectedSkill == opt.$1
+                                        ? Colors.white
+                                        : HexColor(neutral90),
+                                  ),
+                                ),
+                                selected: _selectedSkill == opt.$1,
+                                selectedColor: primary,
+                                onSelected: (_) =>
+                                    setState(() => _selectedSkill = opt.$1),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+                        itemCount: filtered.length,
+                        itemBuilder: (_, i) {
+                          final row = filtered[i];
+                          final id = (row['id'] as String?) ?? '';
+                          final skill = (row['skill'] as String?) ?? 'reading';
+                          final question = (row['question'] as String?) ?? '';
+                          final answer = (row['correct_answer'] as String?) ?? '';
+                          final explanation =
+                              (row['explanation'] as String?) ?? '';
+                          final showAnswer =
+                              !_quizMode || _revealedIds.contains(id);
+                          List<String> choices = const [];
+                          try {
+                            final decoded = json.decode(
+                                (row['choices_json'] as String?) ?? '[]');
+                            if (decoded is List) {
+                              choices =
+                                  decoded.map((e) => e.toString()).toList();
+                            }
+                          } catch (_) {}
+
+                          return Card(
+                            elevation: 0,
+                            margin: const EdgeInsets.only(bottom: 10),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                              side: BorderSide(color: HexColor(neutral40)),
+                            ),
+                            child: ExpansionTile(
+                              tilePadding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 4),
+                              childrenPadding:
+                                  const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                              title: Text(
+                                question,
+                                style: TextStyle(
+                                  fontSize: 13.8,
+                                  fontWeight: FontWeight.w700,
+                                  color: HexColor(neutral90),
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              subtitle: Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: Text(
+                                  skill.toUpperCase(),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                    color: primary,
                                   ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(height: 8),
-                          ],
-                          if (explanation.isNotEmpty)
-                            Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: HexColor(mariner50),
-                                borderRadius: BorderRadius.circular(10),
+                              trailing: IconButton(
+                                tooltip: 'Supprimer',
+                                icon: const Icon(Icons.delete_outline_rounded,
+                                    color: Colors.red, size: 20),
+                                onPressed: () => _delete(id),
                               ),
-                              child: Text(
-                                explanation,
-                                style: TextStyle(
-                                  fontSize: 12.8,
-                                  height: 1.4,
-                                  color: HexColor(mariner900),
+                              children: [
+                                if (choices.isNotEmpty) ...[
+                                  ...choices.map(
+                                    (c) => Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: Padding(
+                                        padding:
+                                            const EdgeInsets.only(bottom: 3),
+                                        child: Text(
+                                          (showAnswer && c == answer)
+                                              ? '✅ $c'
+                                              : '• $c',
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight:
+                                                (showAnswer && c == answer)
+                                                    ? FontWeight.w800
+                                                    : FontWeight.w500,
+                                            color: (showAnswer && c == answer)
+                                                ? HexColor(colorSuccess)
+                                                : HexColor(neutral70),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                ],
+                                if (!showAnswer)
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: TextButton.icon(
+                                      onPressed: () =>
+                                          setState(() => _revealedIds.add(id)),
+                                      icon: const Icon(Icons.visibility_rounded,
+                                          size: 16),
+                                      label: const Text('Révéler la réponse'),
+                                    ),
+                                  )
+                                else if (explanation.isNotEmpty) ...[
+                                  Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      color: HexColor(mariner50),
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Text(
+                                      explanation,
+                                      style: TextStyle(
+                                          fontSize: 12.5,
+                                          color: HexColor(neutral70)),
+                                    ),
+                                  ),
+                                ],
+                                const SizedBox(height: 8),
+                                Row(
+                                  children: [
+                                    TextButton.icon(
+                                      onPressed: () => NaturalTtsService
+                                          .instance
+                                          .speak(question),
+                                      icon: const Icon(Icons.volume_up_rounded,
+                                          size: 17),
+                                      label: const Text('Écouter'),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    TextButton.icon(
+                                      onPressed: () =>
+                                          showCoachExplanationSheet(
+                                        context,
+                                        topic: 'Favori $skill',
+                                        question: question,
+                                        userAnswer: 'Révision favori',
+                                        correctAnswer: answer,
+                                      ),
+                                      icon: const Icon(
+                                          Icons.auto_awesome_rounded,
+                                          size: 17),
+                                      label: const Text('Coach IA'),
+                                    ),
+                                  ],
                                 ),
-                              ),
+                              ],
                             ),
-                          const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              OutlinedButton.icon(
-                                onPressed: () => NaturalTtsService.instance
-                                    .speak(question, forceLanguage: 'en-US'),
-                                icon: const Icon(Icons.volume_up_rounded,
-                                    size: 16),
-                                label: const Text('Écouter',
-                                    style: TextStyle(fontSize: 12)),
-                              ),
-                              const SizedBox(width: 8),
-                              OutlinedButton.icon(
-                                onPressed: () => showCoachExplanationSheet(
-                                  context,
-                                  topic: 'Favori (${skill.toUpperCase()})',
-                                  question: question,
-                                  userAnswer: '',
-                                  correctAnswer: answer,
-                                ),
-                                icon: const Icon(Icons.auto_awesome_rounded,
-                                    size: 16),
-                                label: const Text('Coach IA',
-                                    style: TextStyle(fontSize: 12)),
-                              ),
-                            ],
-                          ),
-                        ],
+                          );
+                        },
                       ),
-                    );
-                  },
+                    ),
+                  ],
                 ),
     );
   }

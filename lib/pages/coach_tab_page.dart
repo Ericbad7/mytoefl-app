@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:toefl/core/ai/ai_coach_service.dart';
+import 'package:toefl/core/ai/ai_engine_client.dart';
 import 'package:toefl/core/audio/natural_tts_service.dart';
 import 'package:toefl/core/intelligence/intelligence_models.dart';
 import 'package:toefl/core/intelligence/intelligence_repository.dart';
@@ -55,6 +56,8 @@ class _CoachTabPageState extends State<CoachTabPage> {
   String _micLocale = 'fr_FR';
   int _guidedStep = 0; // 0 = inactive, 1..4 = active guided session
   String _guidedTopic = '';
+  DateTime? _guidedStartedAt;
+  bool _engineConfigured = false;
   bool _loading = true;
   bool _sending = false;
   int _activeRequestToken = 0;
@@ -75,10 +78,12 @@ class _CoachTabPageState extends State<CoachTabPage> {
     final profile = await _repo.getProfile();
     final mastery =
         await LearnerAnalystService.instance.analyzeLearner(persist: false);
+    final engineCfg = await AiEngineClient.instance.loadConfig();
     if (!mounted) return;
     setState(() {
       _profile = profile;
       _mastery = mastery;
+      _engineConfigured = engineCfg.isConfigured;
     });
   }
 
@@ -99,6 +104,8 @@ class _CoachTabPageState extends State<CoachTabPage> {
     final profile = await _repo.getProfile();
     final mastery =
         await LearnerAnalystService.instance.analyzeLearner(persist: false);
+    final engineCfg = await AiEngineClient.instance.loadConfig();
+    _engineConfigured = engineCfg.isConfigured;
     final conv = await _repo.ensureDefaultConversation();
     await _loadConversation(conv, profile: profile, mastery: mastery);
   }
@@ -239,11 +246,12 @@ class _CoachTabPageState extends State<CoachTabPage> {
     }
 
     if (!mounted) return;
-    final hasKey = _profile.geminiApiKey.trim().isNotEmpty;
+    final hasOnlineConfig =
+        _engineConfigured || _profile.geminiApiKey.trim().isNotEmpty;
     setState(() {
       _messages.add(botMsg);
       _sending = false;
-      _lastFailedPrompt = (!reply.isOnline && hasKey) ? text : null;
+      _lastFailedPrompt = (!reply.isOnline && hasOnlineConfig) ? text : null;
     });
     _scrollToBottom();
   }
@@ -255,6 +263,7 @@ class _CoachTabPageState extends State<CoachTabPage> {
     final next = _guidedStep + 1;
 
     if (next == 1) {
+      _guidedStartedAt = DateTime.now();
       setState(() {
         _guidedStep = 1;
         _guidedTopic = topic;
@@ -276,12 +285,18 @@ class _CoachTabPageState extends State<CoachTabPage> {
         'sentence',
       );
     } else {
+      final elapsedSec = _guidedStartedAt == null
+          ? 300.0
+          : DateTime.now().difference(_guidedStartedAt!).inSeconds.toDouble();
+      final elapsedMin = (elapsedSec / 60.0).ceil().clamp(2, 45);
+      _guidedStartedAt = null;
       setState(() => _guidedStep = 0);
       await _repo.logStudySession(
         skill: _mastery?.weakestDomain.domain ?? 'writing',
         topic: 'Séance guidée Coach IA : $topic',
-        durationMinutes: 15,
-        scorePercent: 85,
+        durationMinutes: elapsedMin,
+        scorePercent: 75,
+        measuredSeconds: elapsedSec.clamp(30.0, 2700.0),
       );
       await _sendMessage(
         'Séance guidée (Étape 4/4 — Bilan) : résume en 3 points ce que je dois retenir sur « $topic » et propose la prochaine priorité.',
@@ -439,6 +454,7 @@ class _CoachTabPageState extends State<CoachTabPage> {
                   CoachHeader(
                     profile: _profile,
                     hasApiKey: hasKey,
+                    isEngineConnected: _engineConfigured,
                     conversationTitle:
                         _activeConversation?.title ?? 'MYTOEFL Coach',
                     priorityHint: _mastery?.weakestDomain.labelFr,
@@ -592,6 +608,19 @@ class _CoachTabPageState extends State<CoachTabPage> {
                                     messageId: msg.id!,
                                     vote: v,
                                   );
+                                  // Send real gold feedback signal to MYTOEFL AI ENGINE ML pipeline
+                                  AiEngineClient.instance.sendLearningSignal(
+                                    profile: _profile,
+                                    subskillKey: _mastery?.weakestDomain
+                                            .weakestSubskill.subskillKey ??
+                                        'coherence_connectors',
+                                    actionType: 'coach_explanation',
+                                    scoreDelta: v > 0 ? 0.35 : -0.35,
+                                    userVote: v,
+                                    promptText:
+                                        _activeConversation?.title ?? 'Coach',
+                                    responseText: parsed.rawText,
+                                  );
                                 },
                           onSpeak: () => _speak(parsed.rawText),
                         );
@@ -624,6 +653,7 @@ class _CoachTabPageState extends State<CoachTabPage> {
                     isListening: _listening,
                     isSending: _sending,
                     hasApiKey: hasKey,
+                    isEngineConnected: _engineConfigured,
                     micLocale: _micLocale,
                     onToggleMicLocale: () => setState(() {
                       _micLocale = _micLocale == 'fr_FR' ? 'en_US' : 'fr_FR';
