@@ -7,6 +7,7 @@ import 'package:toefl/core/ai/rubric_grading_service.dart';
 import 'package:toefl/core/audio/natural_tts_service.dart';
 import 'package:toefl/core/audio/speaking_recorder_service.dart';
 import 'package:toefl/core/intelligence/exam_variety_service.dart';
+import 'package:toefl/core/local/local_models.dart';
 import 'package:toefl/core/local/study_repository.dart';
 import 'package:toefl/core/resources/resource_repository.dart';
 import 'package:toefl/utils/colors.dart';
@@ -49,6 +50,8 @@ class _Speaking2026PageState extends State<Speaking2026Page> {
   bool _recording = false;
   bool _playingSelf = false;
   bool _grading = false;
+  String _gradingStatus =
+      'Préparation de l\'analyse acoustique & pédagogique…';
   AnalyticalRubricReport? _report;
 
   Timer? _timer;
@@ -228,14 +231,82 @@ class _Speaking2026PageState extends State<Speaking2026Page> {
     await _evaluateInterview();
   }
 
-  Future<void> _evaluateInterview() async {
-    setState(() => _grading = true);
+  Future<bool> _askAudioUploadConsent() async {
+    final validClips =
+        _savedClips.where((c) => c != null && c.hasValidAudio).cast<SpeakingRecordingClip>().toList();
+    if (validClips.isEmpty) return false;
+    final totalBytes =
+        validClips.fold<int>(0, (sum, c) => sum + c.sizeBytes);
+    final kb = (totalBytes / 1024).ceil();
+    final sizeLabel = kb >= 1024
+        ? '${(kb / 1024).toStringAsFixed(2)} Mo'
+        : '$kb Ko';
+
+    final accepted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        title: const Row(
+          children: [
+            Icon(Icons.mic_external_on_rounded, color: Color(0xFF1565C0)),
+            SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Envoyer votre voix pour analyse ?',
+                style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w900),
+              ),
+            ),
+          ],
+        ),
+        content: Text(
+          'Vos ${validClips.length} enregistrement(s) audio (~$sizeLabel, AAC 24 kbps) vont être envoyés au serveur MYTOEFL AI Engine (Render) puis à Gemini uniquement pour évaluer votre prononciation, votre fluidité et vos réponses.\n\n'
+          '• Sur l\'offre gratuite Render, le réveil du serveur peut prendre jusqu\'à 50 secondes.\n'
+          '• Si vous refusez, vos fichiers restent 100 % sur votre téléphone, mais aucune analyse de prononciation ni note /6 vocale ne sera effectuée.',
+          style: const TextStyle(fontSize: 13.2, height: 1.45),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Refuser (hors-ligne)'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Accepter et envoyer'),
+          ),
+        ],
+      ),
+    );
+    return accepted == true;
+  }
+
+  Future<void> _evaluateInterview({bool forceConsentPrompt = true}) async {
+    final hasValidClips =
+        _savedClips.any((c) => c != null && c.hasValidAudio);
+    bool allowUpload = false;
+    if (hasValidClips) {
+      allowUpload = forceConsentPrompt ? await _askAudioUploadConsent() : true;
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _grading = true;
+      _gradingStatus = allowUpload
+          ? 'Connexion au serveur Render (réveil possible jusqu\'à 50 s)…'
+          : 'Génération du bilan local sans envoi vocal…';
+    });
     final topic = _interviews[_interviewIdx]['topic'] as String;
     final report = await RubricGradingService.instance.gradeSpeaking(
       topic: topic,
       questions: _questions,
       transcripts: _savedNotes,
       audioClips: _savedClips,
+      allowAudioUpload: allowUpload,
+      onStatus: (status) {
+        if (mounted) {
+          setState(() => _gradingStatus = status);
+        }
+      },
     );
 
     final totalAudioSec = _savedClips.fold<double>(
@@ -244,12 +315,16 @@ class _Speaking2026PageState extends State<Speaking2026Page> {
     );
     final elapsedMin = (totalAudioSec / 60.0).ceil().clamp(2, 15);
 
-    await StudyRepository.instance.setSkillBand('speaking', report.overallBand);
+    if (report.overallBand != null) {
+      await StudyRepository.instance.setSkillBand('speaking', report.overallBand!);
+    }
     await StudyRepository.instance.logStudySession(
       skill: 'speaking',
       topic: 'Take an Interview ($topic)',
       durationMinutes: elapsedMin,
-      scorePercent: ((report.overallBand / 6.0) * 100).round(),
+      scorePercent: report.overallBand != null
+          ? ((report.overallBand! / 6.0) * 100).round()
+          : 0,
       measuredSeconds: totalAudioSec.clamp(20.0, 600.0),
     );
     for (final c in report.corrections.take(2)) {
@@ -329,18 +404,18 @@ class _Speaking2026PageState extends State<Speaking2026Page> {
         child: _loading
             ? const MyToeflLoader(label: 'Préparation de l\'épreuve Speaking…')
             : _grading
-                ? const Center(
+                ? Center(
                     child: Padding(
-                      padding: EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(24),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          MyToeflLoader(size: 42),
-                          SizedBox(height: 14),
+                          const MyToeflLoader(size: 42),
+                          const SizedBox(height: 14),
                           Text(
-                            'Analyse acoustique & pédagogique de ta voix (/6)…',
+                            _gradingStatus,
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontWeight: FontWeight.w700),
+                            style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
                         ],
                       ),
@@ -633,7 +708,13 @@ class _Speaking2026PageState extends State<Speaking2026Page> {
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
           ),
           const SizedBox(height: 14),
-          RubricReportCard(skillLabel: 'Speaking', report: report),
+          RubricReportCard(
+            skillLabel: 'Speaking',
+            report: report,
+            onRetryAudio: _savedClips.any((c) => c != null && c.hasValidAudio)
+                ? () => _evaluateInterview(forceConsentPrompt: true)
+                : null,
+          ),
           const SizedBox(height: 20),
           SizedBox(
             width: double.infinity,
@@ -647,7 +728,10 @@ class _Speaking2026PageState extends State<Speaking2026Page> {
               ),
               onPressed: () {
                 if (widget.returnBandOnFinish) {
-                  Navigator.pop(context, report.overallBand);
+                  Navigator.pop(
+                    context,
+                    report.overallBand ?? ExamScoreEstimator.nonEstimableSentinel,
+                  );
                 } else {
                   Navigator.pop(context);
                 }

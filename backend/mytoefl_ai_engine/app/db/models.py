@@ -15,6 +15,7 @@ from sqlalchemy import (
     String,
     Text,
     create_engine,
+    text,
 )
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
@@ -165,7 +166,7 @@ class AiEvaluation(Base):
     id = Column(Integer, primary_key=True, autoincrement=True)
     learner_id = Column(String(64), nullable=False, index=True)
     skill = Column(String(32), nullable=False)
-    estimated_band = Column(Float, nullable=False)
+    estimated_band = Column(Float, nullable=True)
     acoustic_evaluated = Column(Boolean, nullable=False, default=False)
     rubric_json = Column(Text, nullable=False)
     provider_used = Column(String(64), nullable=False, default="offline")
@@ -262,6 +263,64 @@ class ModelVersion(Base):
     created_at = Column(DateTime, default=utcnow)
 
 
+def _migrate_ai_evaluations_nullable_band(engine: Any) -> None:
+    """Idempotent startup migration ensuring `ai_evaluations.estimated_band` allows NULL
+    on already-deployed PostgreSQL and SQLite databases created before this change."""
+    dialect = engine.dialect.name
+    with engine.begin() as conn:
+        if dialect == "postgresql":
+            row = conn.execute(
+                text(
+                    "SELECT is_nullable FROM information_schema.columns "
+                    "WHERE table_name = 'ai_evaluations' AND column_name = 'estimated_band'"
+                )
+            ).fetchone()
+            if row and str(row[0]).upper() == "NO":
+                conn.execute(
+                    text("ALTER TABLE ai_evaluations ALTER COLUMN estimated_band DROP NOT NULL")
+                )
+        elif dialect == "sqlite":
+            cols = conn.execute(text("PRAGMA table_info(ai_evaluations)")).fetchall()
+            band_col = next((c for c in cols if c[1] == "estimated_band"), None)
+            # PRAGMA table_info row: (cid, name, type, notnull, dflt_value, pk)
+            if band_col is not None and int(band_col[3]) == 1:
+                conn.execute(
+                    text(
+                        """
+                        CREATE TABLE ai_evaluations_new (
+                            id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                            learner_id VARCHAR(64) NOT NULL,
+                            skill VARCHAR(32) NOT NULL,
+                            estimated_band FLOAT,
+                            acoustic_evaluated BOOLEAN NOT NULL DEFAULT 0,
+                            rubric_json TEXT NOT NULL,
+                            provider_used VARCHAR(64) NOT NULL DEFAULT 'offline',
+                            created_at DATETIME
+                        )
+                        """
+                    )
+                )
+                conn.execute(
+                    text(
+                        """
+                        INSERT INTO ai_evaluations_new
+                            (id, learner_id, skill, estimated_band, acoustic_evaluated, rubric_json, provider_used, created_at)
+                        SELECT
+                            id, learner_id, skill, estimated_band, acoustic_evaluated, rubric_json, provider_used, created_at
+                        FROM ai_evaluations
+                        """
+                    )
+                )
+                conn.execute(text("DROP TABLE ai_evaluations"))
+                conn.execute(text("ALTER TABLE ai_evaluations_new RENAME TO ai_evaluations"))
+                conn.execute(
+                    text(
+                        "CREATE INDEX IF NOT EXISTS ix_ai_evaluations_learner_id "
+                        "ON ai_evaluations (learner_id)"
+                    )
+                )
+
+
 def create_session_factory(database_url: str) -> sessionmaker[Session]:
     # Normalize Render/Railway `postgres://` URLs for SQLAlchemy 2.0
     normalized_url = database_url.strip()
@@ -273,4 +332,5 @@ def create_session_factory(database_url: str) -> sessionmaker[Session]:
     connect_args = {"check_same_thread": False} if normalized_url.startswith("sqlite") else {}
     engine = create_engine(normalized_url, connect_args=connect_args, future=True)
     Base.metadata.create_all(bind=engine)
+    _migrate_ai_evaluations_nullable_band(engine)
     return sessionmaker(bind=engine, autoflush=False, autocommit=False, expire_on_commit=False)

@@ -61,11 +61,11 @@ class AiCoachService {
   );
 
   static const _fallbackModels = [
-    'gemini-flash-lite-latest',
-    'gemini-2.5-flash',
-    'gemini-flash-latest',
     'gemini-3.5-flash-lite',
+    'gemini-flash-lite-latest',
+    'gemini-flash-latest',
     'gemini-2.5-flash-lite',
+    'gemini-2.5-flash',
   ];
 
   String? _cachedKey;
@@ -176,18 +176,20 @@ class AiCoachService {
     final lower = id.toLowerCase();
     int score = 0;
 
-    // Prefer fast, high-capacity Flash-Lite / stable 2.5 Flash models first
-    // to avoid 503 high-demand spikes on newest flagship aliases.
-    if (lower == 'gemini-flash-lite-latest') {
+    // Prefer fast, active Flash-Lite models (3.5-flash-lite first, since
+    // gemini-2.5-flash returns 404 for new accounts).
+    if (lower == 'gemini-3.5-flash-lite') {
+      score += 360;
+    } else if (lower == 'gemini-flash-lite-latest') {
       score += 340;
     } else if (lower == 'gemini-2.5-flash-lite') {
-      score += 330;
-    } else if (lower == 'gemini-2.5-flash') {
       score += 320;
     } else if (lower.contains('flash-lite')) {
-      score += 290;
+      score += 300;
     } else if (lower == 'gemini-flash-latest') {
       score += 250;
+    } else if (lower == 'gemini-2.5-flash') {
+      score += 180;
     } else if (lower.contains('flash')) {
       score += 210;
     } else if (lower.contains('pro')) {
@@ -363,16 +365,34 @@ class AiCoachService {
 
   /// Phase 3: Multimodal Gemini generator supporting inline AAC/MP4 audio parts
   /// so Gemini natively hears pronunciation, stress, intonation & fluency.
+  /// Routes through MYTOEFL AI ENGINE (Render) FIRST, then falls back to the
+  /// optional local Gemini API key if configured.
   Future<String?> generateMultimodalAudioText({
     required String prompt,
     required List<String> base64AudioClips,
     String mimeType = 'audio/mp4',
     int maxOutputTokens = 2048,
     double temperature = 0.3,
+    void Function(String status)? onStatus,
   }) async {
+    if (base64AudioClips.isNotEmpty) {
+      final remote = await AiEngineClient.instance.evaluateSpeakingAudio(
+        prompt: prompt,
+        base64AudioClips: base64AudioClips,
+        mimeType: mimeType,
+        maxOutputTokens: maxOutputTokens,
+        temperature: temperature,
+        onStatus: onStatus,
+      );
+      if (remote != null && remote.text.isNotEmpty && remote.acousticEvaluated) {
+        return remote.text;
+      }
+    }
+
     final profile = await StudyRepository.instance.getProfile();
     final apiKey = sanitizeApiKey(profile.geminiApiKey);
     if (apiKey.isEmpty) return null;
+    onStatus?.call('Analyse audio via clé Gemini locale…');
 
     final (models, keyErr) = await _resolveCandidateModels(apiKey);
     if (keyErr != null) return null;
@@ -411,6 +431,43 @@ class AiCoachService {
             'generationConfig': {
               'temperature': temperature,
               'maxOutputTokens': maxOutputTokens,
+              if (prompt.toLowerCase().contains('json valide')) ...{
+                'responseMimeType': 'application/json',
+                if (prompt.contains('"overall_band"') &&
+                    prompt.contains('"label_fr"'))
+                  'responseSchema': {
+                    'type': 'OBJECT',
+                    'properties': {
+                      'overall_band': {'type': 'NUMBER'},
+                      'heard_transcript': {'type': 'STRING'},
+                      'summary_fr': {'type': 'STRING'},
+                      'criteria': {
+                        'type': 'ARRAY',
+                        'items': {
+                          'type': 'OBJECT',
+                          'properties': {
+                            'label_fr': {'type': 'STRING'},
+                            'band': {'type': 'NUMBER'},
+                            'note_fr': {'type': 'STRING'},
+                          },
+                          'required': ['label_fr', 'band', 'note_fr'],
+                        },
+                      },
+                      'corrections': {
+                        'type': 'ARRAY',
+                        'items': {'type': 'STRING'},
+                      },
+                      'next_step_fr': {'type': 'STRING'},
+                    },
+                    'required': [
+                      'overall_band',
+                      'summary_fr',
+                      'criteria',
+                      'corrections',
+                      'next_step_fr',
+                    ],
+                  },
+              },
             },
           },
         );

@@ -282,6 +282,93 @@ class AiEngineClient {
     return null;
   }
 
+  /// Calls `POST /v1/evaluate/speaking-audio` on MYTOEFL AI ENGINE (Render) with
+  /// automatic Render cold-start wake-up ping & retry, returning `null` if
+  /// unconfigured, offline, or unable to evaluate audio.
+  Future<({String text, bool acousticEvaluated})?> evaluateSpeakingAudio({
+    required String prompt,
+    required List<String> base64AudioClips,
+    String mimeType = 'audio/mp4',
+    int maxOutputTokens = 1600,
+    double temperature = 0.25,
+    void Function(String status)? onStatus,
+  }) async {
+    final cfg = await loadConfig();
+    if (!cfg.isConfigured) return null;
+
+    // Step 1: Gentle wake-up ping to absorb Render Free Tier cold start (~30-50s)
+    onStatus?.call(
+      'Connexion au serveur Render (réveil possible jusqu\'à 50 s)…',
+    );
+    try {
+      await _dio.get(
+        '${cfg.baseUrl}/v1/health',
+        options: Options(
+          headers: _authHeaders(cfg.apiToken),
+          sendTimeout: const Duration(seconds: 20),
+          receiveTimeout: const Duration(seconds: 55),
+        ),
+      );
+    } catch (e) {
+      debugPrint('[AiEngineClient] Wake-up ping failed: $e');
+      // Continue once to POST in case health timed out right before ready
+    }
+
+    // Step 2: Send audio clips with 1 retry on cold-start 502/503/504 or timeout
+    for (int attempt = 1; attempt <= 2; attempt++) {
+      onStatus?.call(
+        attempt == 1
+            ? 'Envoi et analyse acoustique de ta voix sur Render…'
+            : 'Serveur Render en démarrage — nouvelle tentative d\'envoi audio…',
+      );
+      try {
+        final res = await _dio.post(
+          '${cfg.baseUrl}/v1/evaluate/speaking-audio',
+          options: Options(
+            headers: _authHeaders(cfg.apiToken),
+            sendTimeout: const Duration(seconds: 45),
+            receiveTimeout: const Duration(seconds: 65),
+          ),
+          data: {
+            'prompt': prompt,
+            'audio_clips_b64': base64AudioClips,
+            'mime_type': mimeType,
+            'temperature': temperature,
+            'max_tokens': maxOutputTokens,
+          },
+        );
+        if (res.statusCode == 200 && res.data is Map<String, dynamic>) {
+          final map = res.data as Map<String, dynamic>;
+          final text = (map['text'] ?? '').toString().trim();
+          final acoustic = map['acoustic_evaluated'] == true;
+          if (text.isNotEmpty) {
+            return (text: text, acousticEvaluated: acoustic);
+          }
+        }
+        return null;
+      } on DioException catch (e) {
+        final code = e.response?.statusCode ?? 0;
+        final isColdStartRetryable = code == 502 ||
+            code == 503 ||
+            code == 504 ||
+            e.type == DioExceptionType.connectionTimeout ||
+            e.type == DioExceptionType.receiveTimeout;
+        debugPrint(
+          '[AiEngineClient] /v1/evaluate/speaking-audio attempt $attempt failed ($code / ${e.type.name}): $e',
+        );
+        if (attempt == 1 && isColdStartRetryable) {
+          await Future.delayed(const Duration(seconds: 3));
+          continue;
+        }
+        return null;
+      } catch (e) {
+        debugPrint('[AiEngineClient] /v1/evaluate/speaking-audio error: $e');
+        return null;
+      }
+    }
+    return null;
+  }
+
   /// Calls `POST /v1/studio/transform` to turn ANY topic, pasted text, notes or URL
   /// into a 4-step progressive TOEFL iBT 2026 learning pack.
   Future<Map<String, dynamic>?> transformTopicToToefl({

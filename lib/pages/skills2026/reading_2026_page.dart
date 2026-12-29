@@ -41,7 +41,7 @@ class _Reading2026PageState extends State<Reading2026Page> {
   bool _loading = true;
   bool _showStageTransition = false;
   bool _finished = false;
-  double _finalBand = 3.5;
+  double? _finalBand;
   Set<String> _bookmarkedIds = {};
 
   Timer? _timer;
@@ -192,20 +192,26 @@ class _Reading2026PageState extends State<Reading2026Page> {
 
   Future<void> _finishReading() async {
     _timer?.cancel();
-    final total = _stage1.length +
-        (_isAdvancedStage2 ? _stage2Advanced.length : _stage2Standard.length);
+    final stage2Len =
+        _isAdvancedStage2 ? _stage2Advanced.length : _stage2Standard.length;
+    final total = _stage1.length + stage2Len;
     final totalCorrect = _stage1Correct + _stage2Correct;
     final accuracy = total == 0 ? 0.0 : totalCorrect / total;
     final elapsedSec = (12 * 60 - _remainingSeconds).clamp(20, 12 * 60).toDouble();
     final elapsedMin = (elapsedSec / 60.0).ceil().clamp(1, 15);
 
-    // 2-stage adaptive band calculation (1.0..6.0 in 0.5 steps)
-    final double rawBand = _isAdvancedStage2
-        ? 3.5 + accuracy * 2.5 // 3.5 .. 6.0
-        : 1.5 + accuracy * 3.0; // 1.5 .. 4.5
-    final band = ToeflScoreScale.roundToHalf(rawBand);
+    // Honest guardrail: refuse to fabricate a /6 TOEFL band on < 12 items.
+    final band = ExamScoreEstimator.estimateAdaptiveBand(
+      stage1Correct: _stage1Correct,
+      stage1Total: _stage1.length,
+      stage2Correct: _stage2Correct,
+      stage2Total: stage2Len,
+      isAdvancedStage2: _isAdvancedStage2,
+    );
 
-    await StudyRepository.instance.setSkillBand('reading', band);
+    if (band != null) {
+      await StudyRepository.instance.setSkillBand('reading', band);
+    }
     await StudyRepository.instance.logStudySession(
       skill: 'reading',
       topic:
@@ -565,7 +571,7 @@ class _Reading2026PageState extends State<Reading2026Page> {
                       ? 'Question suivante'
                       : (_stage == 1
                           ? 'Passer au routage Étape 2'
-                          : 'Voir ma note Reading /6'),
+                          : 'Voir mon résultat Reading'),
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
               ),
@@ -577,6 +583,11 @@ class _Reading2026PageState extends State<Reading2026Page> {
   }
 
   Widget _buildResult(Color primary) {
+    final stage2Len =
+        _isAdvancedStage2 ? _stage2Advanced.length : _stage2Standard.length;
+    final total = _stage1.length + stage2Len;
+    final totalCorrect = _stage1Correct + _stage2Correct;
+    final band = _finalBand;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -590,22 +601,57 @@ class _Reading2026PageState extends State<Reading2026Page> {
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
             ),
             const SizedBox(height: 10),
-            Text(
-              '${ToeflScoreScale.formatBand(_finalBand)} / 6',
-              style: TextStyle(
-                fontSize: 44,
-                fontWeight: FontWeight.w900,
-                color: primary,
+            if (band != null) ...[
+              Text(
+                '${ToeflScoreScale.formatBand(band)} / 6',
+                style: TextStyle(
+                  fontSize: 44,
+                  fontWeight: FontWeight.w900,
+                  color: primary,
+                ),
               ),
-            ),
-            Text(
-              'Niveau CECRL : ${ToeflScoreScale.cefrForBand(_finalBand)} • Parcours ${_isAdvancedStage2 ? "Avancé" : "Standard"}',
-              style: TextStyle(
-                  fontWeight: FontWeight.w700, color: HexColor(neutral60)),
-            ),
+              Text(
+                'Niveau CECRL : ${ToeflScoreScale.cefrForBand(band)} • Parcours ${_isAdvancedStage2 ? "Avancé" : "Standard"}',
+                style: TextStyle(
+                    fontWeight: FontWeight.w700, color: HexColor(neutral60)),
+              ),
+            ] else ...[
+              Text(
+                '$totalCorrect / $total bonnes réponses',
+                style: TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.w900,
+                  color: primary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF8E1),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFFFB300)),
+                ),
+                child: const Text(
+                  'Score /6 non estimable',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 13.5,
+                    color: Color(0xFFE65100),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Trop peu d\'items ($total sur ${ExamScoreEstimator.minReadingListeningItems} minimum requis) pour estimer un score TOEFL /6 fiable.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12.5, color: HexColor(neutral60)),
+              ),
+            ],
             const SizedBox(height: 10),
             Text(
-              'Étape 1 : $_stage1Correct/${_stage1.length} • Étape 2 : $_stage2Correct/${_isAdvancedStage2 ? _stage2Advanced.length : _stage2Standard.length}\nTa note Reading a été enregistrée dans SQLite.',
+              'Étape 1 : $_stage1Correct/${_stage1.length} • Étape 2 : $_stage2Correct/$stage2Len${band != null ? "\nTa note Reading a été enregistrée dans SQLite." : "\nSession enregistrée (sans note /6 estimée)."}',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13.5, color: HexColor(neutral70)),
             ),
@@ -622,7 +668,10 @@ class _Reading2026PageState extends State<Reading2026Page> {
                 ),
                 onPressed: () {
                   if (widget.returnBandOnFinish) {
-                    Navigator.pop(context, _finalBand);
+                    Navigator.pop(
+                      context,
+                      band ?? ExamScoreEstimator.nonEstimableSentinel,
+                    );
                   } else {
                     Navigator.pop(context);
                   }

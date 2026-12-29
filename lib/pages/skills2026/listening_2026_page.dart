@@ -54,7 +54,7 @@ class _Listening2026PageState extends State<Listening2026Page> {
   bool _loading = true;
   bool _showStageTransition = false;
   bool _finished = false;
-  double _finalBand = 3.5;
+  double? _finalBand;
   Set<String> _bookmarkedIds = {};
   Timer? _timer;
   int _remainingSeconds = 12 * 60;
@@ -248,19 +248,25 @@ class _Listening2026PageState extends State<Listening2026Page> {
 
   Future<void> _finishListening() async {
     _timer?.cancel();
-    final total = _stage1.length +
-        (_isAdvancedStage2 ? _stage2Advanced.length : _stage2Standard.length);
+    final stage2Len =
+        _isAdvancedStage2 ? _stage2Advanced.length : _stage2Standard.length;
+    final total = _stage1.length + stage2Len;
     final totalCorrect = _stage1Correct + _stage2Correct;
     final accuracy = total == 0 ? 0.0 : totalCorrect / total;
     final elapsedSec = (12 * 60 - _remainingSeconds).clamp(20, 12 * 60).toDouble();
     final elapsedMin = (elapsedSec / 60.0).ceil().clamp(1, 15);
 
-    final double rawBand = _isAdvancedStage2
-        ? 3.5 + accuracy * 2.5
-        : 1.5 + accuracy * 3.0;
-    final band = ToeflScoreScale.roundToHalf(rawBand);
+    final band = ExamScoreEstimator.estimateAdaptiveBand(
+      stage1Correct: _stage1Correct,
+      stage1Total: _stage1.length,
+      stage2Correct: _stage2Correct,
+      stage2Total: stage2Len,
+      isAdvancedStage2: _isAdvancedStage2,
+    );
 
-    await StudyRepository.instance.setSkillBand('listening', band);
+    if (band != null) {
+      await StudyRepository.instance.setSkillBand('listening', band);
+    }
     await StudyRepository.instance.logStudySession(
       skill: 'listening',
       topic:
@@ -760,7 +766,7 @@ class _Listening2026PageState extends State<Listening2026Page> {
                       ? 'Audio suivant'
                       : (_stage == 1
                           ? 'Routage vers Étape 2'
-                          : 'Voir ma note Listening /6'),
+                          : 'Voir mon résultat Listening'),
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
               ),
@@ -772,6 +778,11 @@ class _Listening2026PageState extends State<Listening2026Page> {
   }
 
   Widget _buildResult(Color accent) {
+    final stage2Len =
+        _isAdvancedStage2 ? _stage2Advanced.length : _stage2Standard.length;
+    final total = _stage1.length + stage2Len;
+    final totalCorrect = _stage1Correct + _stage2Correct;
+    final band = _finalBand;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -785,18 +796,59 @@ class _Listening2026PageState extends State<Listening2026Page> {
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
             ),
             const SizedBox(height: 10),
-            Text(
-              '${ToeflScoreScale.formatBand(_finalBand)} / 6',
-              style: TextStyle(
-                fontSize: 44,
-                fontWeight: FontWeight.w900,
-                color: accent,
+            if (band != null) ...[
+              Text(
+                '${ToeflScoreScale.formatBand(band)} / 6',
+                style: TextStyle(
+                  fontSize: 44,
+                  fontWeight: FontWeight.w900,
+                  color: accent,
+                ),
               ),
-            ),
+              Text(
+                'Niveau CECRL : ${ToeflScoreScale.cefrForBand(band)} • Parcours ${_isAdvancedStage2 ? "Avancé" : "Standard"}',
+                style: TextStyle(
+                    fontWeight: FontWeight.w700, color: HexColor(neutral60)),
+              ),
+            ] else ...[
+              Text(
+                '$totalCorrect / $total bonnes réponses',
+                style: TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.w900,
+                  color: accent,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF8E1),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFFFB300)),
+                ),
+                child: const Text(
+                  'Score /6 non estimable',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 13.5,
+                    color: Color(0xFFE65100),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Trop peu d\'items ($total sur ${ExamScoreEstimator.minReadingListeningItems} minimum requis) pour estimer un score TOEFL /6 fiable.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12.5, color: HexColor(neutral60)),
+              ),
+            ],
+            const SizedBox(height: 10),
             Text(
-              'Niveau CECRL : ${ToeflScoreScale.cefrForBand(_finalBand)} • Parcours ${_isAdvancedStage2 ? "Avancé" : "Standard"}',
-              style: TextStyle(
-                  fontWeight: FontWeight.w700, color: HexColor(neutral60)),
+              'Étape 1 : $_stage1Correct/${_stage1.length} • Étape 2 : $_stage2Correct/$stage2Len',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13.5, color: HexColor(neutral70)),
             ),
             const SizedBox(height: 24),
             SizedBox(
@@ -811,7 +863,10 @@ class _Listening2026PageState extends State<Listening2026Page> {
                 ),
                 onPressed: () {
                   if (widget.returnBandOnFinish) {
-                    Navigator.pop(context, _finalBand);
+                    Navigator.pop(
+                      context,
+                      band ?? ExamScoreEstimator.nonEstimableSentinel,
+                    );
                   } else {
                     Navigator.pop(context);
                   }

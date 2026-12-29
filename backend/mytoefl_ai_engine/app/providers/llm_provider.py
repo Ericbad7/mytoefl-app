@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import Any
@@ -45,12 +46,112 @@ class LLMProvider(ABC):
 class GeminiProvider(LLMProvider):
     name = "gemini"
 
-    def __init__(self, api_key: str, model: str = "gemini-2.5-flash") -> None:
+    def __init__(self, api_key: str, model: str = "gemini-3.5-flash-lite") -> None:
         self.api_key = api_key.strip()
         self.model = model
+        self._resolved_model: str | None = None
 
     def is_available(self) -> bool:
         return bool(self.api_key)
+
+    def _discover_fallback_model(self, client: httpx.Client) -> str | None:
+        """Auto-discovers an active flash model via /v1beta/models if the configured model returns 404."""
+        try:
+            r = client.get(
+                "https://generativelanguage.googleapis.com/v1beta/models",
+                headers={"x-goog-api-key": self.api_key},
+                timeout=15.0,
+            )
+            if r.status_code != 200:
+                return None
+            usable = [
+                str(m.get("name", "")).removeprefix("models/")
+                for m in r.json().get("models", [])
+                if "generateContent" in m.get("supportedGenerationMethods", [])
+                and str(m.get("name", "")).startswith("models/gemini")
+            ]
+            for preferred in (
+                "gemini-3.5-flash-lite",
+                "gemini-3.5-flash",
+                "gemini-3.0-flash",
+                "gemini-2.5-flash-lite",
+            ):
+                if preferred in usable:
+                    return preferred
+            flash = [m for m in usable if "flash" in m and "tts" not in m and "image" not in m]
+            if flash:
+                return sorted(flash)[-1]
+            return usable[0] if usable else None
+        except Exception:
+            return None
+
+    _FLUTTER_RUBRIC_SCHEMA: dict[str, Any] = {
+        "type": "OBJECT",
+        "properties": {
+            "overall_band": {"type": "NUMBER"},
+            "heard_transcript": {"type": "STRING"},
+            "summary_fr": {"type": "STRING"},
+            "criteria": {
+                "type": "ARRAY",
+                "items": {
+                    "type": "OBJECT",
+                    "properties": {
+                        "label_fr": {"type": "STRING"},
+                        "band": {"type": "NUMBER"},
+                        "note_fr": {"type": "STRING"},
+                    },
+                    "required": ["label_fr", "band", "note_fr"],
+                },
+            },
+            "corrections": {"type": "ARRAY", "items": {"type": "STRING"}},
+            "next_step_fr": {"type": "STRING"},
+        },
+        "required": ["overall_band", "summary_fr", "criteria", "corrections", "next_step_fr"],
+    }
+
+    def _post_gemini(self, payload: dict[str, Any], *, timeout: float) -> LLMResponse | None:
+        active_model = self._resolved_model or self.model
+        try:
+            with httpx.Client(timeout=timeout) as client:
+                discovered_once = False
+                for attempt in range(3):
+                    url = f"https://generativelanguage.googleapis.com/v1beta/models/{active_model}:generateContent"
+                    r = client.post(
+                        url,
+                        headers={"x-goog-api-key": self.api_key, "Content-Type": "application/json"},
+                        json=payload,
+                    )
+                    if r.status_code == 404 and not discovered_once:
+                        discovered_once = True
+                        fallback = self._discover_fallback_model(client)
+                        if fallback and fallback != active_model:
+                            active_model = fallback
+                            self._resolved_model = fallback
+                            continue
+                        return None
+                    if r.status_code in (502, 503, 504) and attempt < 2:
+                        time.sleep(2.5 * (attempt + 1))
+                        continue
+                    if r.status_code != 200:
+                        return None
+                    data = r.json()
+                    parts = (
+                        data.get("candidates", [{}])[0]
+                        .get("content", {})
+                        .get("parts", [])
+                    )
+                    text = "\n".join(
+                        p.get("text", "")
+                        for p in parts
+                        if p.get("text") and not p.get("thought")
+                    ).strip()
+                    if text:
+                        self._resolved_model = active_model
+                        return LLMResponse(text=text, provider=self.name, model=active_model, is_online=True)
+                    return None
+        except Exception:
+            return None
+        return None
 
     def generate(
         self,
@@ -62,36 +163,51 @@ class GeminiProvider(LLMProvider):
     ) -> LLMResponse | None:
         if not self.is_available():
             return None
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
+        gen_cfg: dict[str, Any] = {
+            "temperature": temperature,
+            "maxOutputTokens": max(max_tokens, 2400) if max_tokens >= 1000 else max_tokens,
+        }
+        if "json valide" in user_prompt.lower() or "json" in system_prompt.lower():
+            gen_cfg["responseMimeType"] = "application/json"
+            if '"overall_band"' in user_prompt and '"label_fr"' in user_prompt:
+                gen_cfg["responseSchema"] = self._FLUTTER_RUBRIC_SCHEMA
         payload = {
             "systemInstruction": {"parts": [{"text": system_prompt}]},
             "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
-            "generationConfig": {
-                "temperature": temperature,
-                "maxOutputTokens": max_tokens,
-            },
+            "generationConfig": gen_cfg,
         }
-        try:
-            with httpx.Client(timeout=20.0) as client:
-                r = client.post(
-                    url,
-                    headers={"x-goog-api-key": self.api_key, "Content-Type": "application/json"},
-                    json=payload,
-                )
-                if r.status_code != 200:
-                    return None
-                data = r.json()
-                parts = (
-                    data.get("candidates", [{}])[0]
-                    .get("content", {})
-                    .get("parts", [])
-                )
-                text = "\n".join(p.get("text", "") for p in parts if p.get("text")).strip()
-                if text:
-                    return LLMResponse(text=text, provider=self.name, model=self.model, is_online=True)
-        except Exception:
+        return self._post_gemini(payload, timeout=25.0)
+
+    def generate_multimodal(
+        self,
+        *,
+        system_prompt: str,
+        user_prompt: str,
+        audio_clips_b64: list[str],
+        mime_type: str = "audio/mp4",
+        temperature: float = 0.25,
+        max_tokens: int = 2400,
+    ) -> LLMResponse | None:
+        if not self.is_available():
             return None
-        return None
+        parts: list[dict[str, Any]] = [{"text": user_prompt}]
+        for b64 in audio_clips_b64:
+            if b64:
+                parts.append({"inlineData": {"mimeType": mime_type, "data": b64}})
+        gen_cfg: dict[str, Any] = {
+            "temperature": temperature,
+            "maxOutputTokens": max(max_tokens, 2400) if max_tokens >= 1000 else max_tokens,
+        }
+        if "json valide" in user_prompt.lower() or "json" in system_prompt.lower():
+            gen_cfg["responseMimeType"] = "application/json"
+            if '"overall_band"' in user_prompt and '"label_fr"' in user_prompt:
+                gen_cfg["responseSchema"] = self._FLUTTER_RUBRIC_SCHEMA
+        payload = {
+            "systemInstruction": {"parts": [{"text": system_prompt}]},
+            "contents": [{"role": "user", "parts": parts}],
+            "generationConfig": gen_cfg,
+        }
+        return self._post_gemini(payload, timeout=45.0)
 
 
 class OpenAIProvider(LLMProvider):
@@ -203,7 +319,7 @@ class ProviderRegistry:
         primary = os.getenv("MYTOEFL_LLM_PROVIDER", "gemini").lower()
         gemini = GeminiProvider(
             api_key=os.getenv("GEMINI_API_KEY", ""),
-            model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+            model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
         )
         openai = OpenAIProvider(
             api_key=os.getenv("OPENAI_API_KEY", ""),
@@ -247,6 +363,33 @@ class ProviderRegistry:
                 return res
         return None
 
+    def generate_multimodal(
+        self,
+        *,
+        system_prompt: str,
+        user_prompt: str,
+        audio_clips_b64: list[str],
+        mime_type: str = "audio/mp4",
+        temperature: float = 0.25,
+        max_tokens: int = 1600,
+    ) -> LLMResponse | None:
+        for provider in self.providers:
+            if not provider.is_available():
+                continue
+            fn = getattr(provider, "generate_multimodal", None)
+            if callable(fn):
+                res = fn(
+                    system_prompt=system_prompt,
+                    user_prompt=user_prompt,
+                    audio_clips_b64=audio_clips_b64,
+                    mime_type=mime_type,
+                    temperature=temperature,
+                    max_tokens=max_tokens,
+                )
+                if res is not None:
+                    return res
+        return None
+
 
 def extract_json_object(raw: str) -> dict[str, Any] | None:
     cleaned = raw.strip()
@@ -259,7 +402,7 @@ def extract_json_object(raw: str) -> dict[str, Any] | None:
     if start == -1 or end <= start:
         return None
     try:
-        parsed = json.loads(cleaned[start : end + 1])
+        parsed = json.loads(cleaned[start : end + 1], strict=False)
         return parsed if isinstance(parsed, dict) else None
     except Exception:
         return None

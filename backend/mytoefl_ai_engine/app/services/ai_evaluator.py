@@ -195,9 +195,22 @@ class AiEvaluatorService:
 
         rubric_payload: dict[str, Any] | None = None
         provider_used = "offline_deterministic"
+        model_used = "none"
 
+        strict_rules = (
+            "RÈGLES STRICTES DE NOTATION TOEFL iBT 2026 :\n"
+            "1. Hors-sujet (même en excellent anglais) -> estimated_band = 1.0.\n"
+            "2. Recopie ou paraphrase de la consigne sans position ni apport personnel original -> "
+            "estimated_band = 1.0 (1.5 max), sans récompenser la grammaire ni le vocabulaire copiés.\n"
+            "3. Template mémorisé générique sans ancrage réel au sujet -> estimated_band <= 1.5.\n"
+            "4. Copie authentique avec position claire et arguments personnels -> évaluation normale "
+            "(5.0-6.0 C1-C2, 3.5-4.5 B1-B2, 2.0-3.0 A2-B1 faible).\n"
+            if normalized_skill == "writing"
+            else ""
+        )
         llm_prompt = (
             f"Évalue cette production {normalized_skill.upper()} ({cefr_level}) pour MYTOEFL iBT 2026.\n"
+            f"{strict_rules}"
             f"Consigne : {prompt}\n"
             f"Production ({word_count} mots) : {response_text}\n"
             f"Audio acoustique analysé : {acoustic_evaluated}\n"
@@ -214,14 +227,15 @@ class AiEvaluatorService:
                 "Ne confonds JAMAIS une transcription texte avec une évaluation acoustique de prononciation."
             ),
             user_prompt=llm_prompt,
-            temperature=0.2,
-            max_tokens=1200,
+            temperature=0.0 if normalized_skill == "writing" else 0.2,
+            max_tokens=2400,
         )
         if res:
             parsed = extract_json_object(res.text)
             if parsed and isinstance(parsed.get("criteria"), list) and len(parsed["criteria"]) >= 4:
                 rubric_payload = parsed
                 provider_used = res.provider
+                model_used = res.model
 
         if rubric_payload is None:
             rubric_payload = self._deterministic_rubric(
@@ -232,9 +246,20 @@ class AiEvaluatorService:
                 speaking_metrics=speaking_metrics,
             )
 
-        raw_band = float(rubric_payload.get("estimated_band", 3.0))
-        estimated_band = round(max(1.0, min(6.0, raw_band)) * 2.0) / 2.0
+        raw_band_val = rubric_payload.get("estimated_band")
+        if normalized_skill == "writing" and provider_used == "offline_deterministic":
+            estimated_band: float | None = None
+            score_estimable = False
+        elif raw_band_val is None:
+            estimated_band = None
+            score_estimable = False
+        else:
+            raw_band = float(raw_band_val)
+            estimated_band = round(max(1.0, min(6.0, raw_band)) * 2.0) / 2.0
+            score_estimable = True
+
         rubric_payload["estimated_band"] = estimated_band
+        rubric_payload["score_estimable"] = score_estimable
         rubric_payload["acoustic_evaluated"] = acoustic_evaluated
         rubric_payload["disclaimer"] = ETS_DISCLAIMER
         rubric_payload["word_count"] = word_count
@@ -261,7 +286,9 @@ class AiEvaluatorService:
             "learner_id": learner_id,
             "skill": normalized_skill,
             "estimated_band": estimated_band,
+            "score_estimable": score_estimable,
             "provider_used": provider_used,
+            "model_used": model_used,
             "acoustic_evaluated": acoustic_evaluated,
             "disclaimer": ETS_DISCLAIMER,
             "rubric": rubric_payload,
@@ -333,6 +360,64 @@ class AiEvaluatorService:
                 }
             )
         grammar_score = max(1.5, min(5.5, 4.2 - grammar_penalties * 0.8))
+
+        # Offline Writing NEVER fabricates a /6 score: heuristics cannot detect
+        # off-topic essays, copied prompts, or memorized generic templates.
+        if skill == "writing":
+            return {
+                "estimated_band": None,
+                "score_estimable": False,
+                "offline_notice_fr": (
+                    "Score Writing /6 non estimable sans LLM : la vérification hors-ligne "
+                    "ne peut évaluer ni la pertinence au sujet ni l'originalité. Seuls des "
+                    "indicateurs bruts sont fournis."
+                ),
+                "criteria": [
+                    {
+                        "name_fr": "Réponse à la consigne",
+                        "score_out_of_6": None,
+                        "evaluated": False,
+                        "comment_fr": (
+                            f"Indicateur brut : {word_count} mots produits "
+                            f"(cible recommandée : ~{target_words} mots). Pertinence non évaluée sans LLM."
+                        ),
+                    },
+                    {
+                        "name_fr": "Organisation & cohérence",
+                        "score_out_of_6": None,
+                        "evaluated": False,
+                        "comment_fr": (
+                            f"Indicateur brut : {conn_hits} connecteur(s) logique(s) repéré(s). "
+                            "Cohérence réelle non évaluée sans LLM."
+                        ),
+                    },
+                    {
+                        "name_fr": "Grammaire & syntaxe",
+                        "score_out_of_6": None,
+                        "evaluated": False,
+                        "comment_fr": (
+                            f"{len(errors)} piège(s) classique(s) détecté(s) localement "
+                            "(correction complète indisponible sans LLM)."
+                        ),
+                    },
+                    {
+                        "name_fr": "Vocabulaire & précision",
+                        "score_out_of_6": None,
+                        "evaluated": False,
+                        "comment_fr": (
+                            f"Indicateur brut : {int(unique_ratio * 100)} % de mots uniques "
+                            "(précision sémantique non évaluée sans LLM)."
+                        ),
+                    },
+                ],
+                "strengths_fr": [
+                    f"{word_count} mots rédigés — connecte un LLM (Render/Gemini) pour une évaluation /6 fiable.",
+                ],
+                "errors": errors,
+                "next_drill_fr": (
+                    "Relis les points de la consigne manuellement et relance l'évaluation en ligne."
+                ),
+            }
 
         fourth_label = (
             "Fluidité & intelligibilité" if skill == "speaking" else "Vocabulaire & précision"

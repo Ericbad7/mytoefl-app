@@ -10,14 +10,19 @@ class RubricReportCard extends StatelessWidget {
     super.key,
     required this.skillLabel,
     required this.report,
+    this.onRetryAudio,
   });
 
   final String skillLabel;
   final AnalyticalRubricReport report;
+  final VoidCallback? onRetryAudio;
 
   @override
   Widget build(BuildContext context) {
     final primary = HexColor(mariner700);
+    final isSpeaking = skillLabel.toLowerCase().contains('speaking');
+    final isSpeakingNoAudio = isSpeaking && !report.acousticEvaluated;
+    final isWritingNoLlm = !isSpeaking && !report.isOnline && !report.hasOverallBand;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -36,7 +41,9 @@ class RubricReportCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Estimation $skillLabel : ${ToeflScoreScale.formatBand(report.overallBand)}/6 (${ToeflScoreScale.cefrForBand(report.overallBand)})',
+                      report.hasOverallBand
+                          ? 'Estimation $skillLabel : ${ToeflScoreScale.formatBand(report.overallBand!)}/6 (${ToeflScoreScale.cefrForBand(report.overallBand!)})'
+                          : 'Score $skillLabel /6 : non estimable',
                       style: TextStyle(
                         fontSize: 16.5,
                         fontWeight: FontWeight.w900,
@@ -45,7 +52,11 @@ class RubricReportCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Estimation pédagogique MYTOEFL — non officielle ETS',
+                      report.hasOverallBand
+                          ? 'Estimation pédagogique MYTOEFL — non officielle ETS'
+                          : (isSpeaking
+                              ? 'Aucune note /6 fiable sans analyse vocale IA'
+                              : 'Aucune note /6 fiable hors-ligne (sans LLM)'),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -68,7 +79,9 @@ class RubricReportCard extends StatelessWidget {
                 child: Text(
                   report.acousticEvaluated
                       ? '🎙️ Audio IA'
-                      : (report.isOnline ? '🟢 Gemini' : '📡 Local'),
+                      : (report.isOnline
+                          ? '🟢 IA texte'
+                          : (isSpeaking ? '📡 Sans audio IA' : '📡 Hors-ligne')),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
@@ -80,6 +93,112 @@ class RubricReportCard extends StatelessWidget {
               ),
             ],
           ),
+          if (isSpeakingNoAudio) ...[
+            const SizedBox(height: 12),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF8E1),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFFFB300), width: 1.3),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Row(
+                    children: [
+                      Icon(Icons.warning_amber_rounded,
+                          color: Color(0xFFE65100), size: 20),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Aucune analyse audio effectuée',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w900,
+                            color: Color(0xFFE65100),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    report.audioConsentDeclined
+                        ? 'Vous avez choisi de ne pas envoyer votre voix. Votre prononciation, votre accent et votre intonation n\'ont pas été évalués.'
+                        : 'Le serveur Render ou la connexion IA n\'a pas pu analyser votre enregistrement. Votre prononciation, votre accent et votre intonation n\'ont pas été évalués.',
+                    style: const TextStyle(
+                      fontSize: 12.2,
+                      height: 1.4,
+                      color: Color(0xFF5D4037),
+                    ),
+                  ),
+                  if (onRetryAudio != null) ...[
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFFE65100),
+                          side: const BorderSide(color: Color(0xFFFFB300)),
+                        ),
+                        onPressed: onRetryAudio,
+                        icon: const Icon(Icons.refresh_rounded, size: 18),
+                        label: const Text(
+                          'Réessayer l\'envoi audio',
+                          style: TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+          if (isWritingNoLlm) ...[
+            const SizedBox(height: 12),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF8E1),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFFFB300), width: 1.3),
+              ),
+              child: const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.warning_amber_rounded,
+                          color: Color(0xFFE65100), size: 20),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Aucune note /6 hors-ligne',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w900,
+                            color: Color(0xFFE65100),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 5),
+                  Text(
+                    'Sans modèle IA connecté, seuls des indicateurs bruts (nombre de mots, connecteurs, pièges classiques) sont affichés. La pertinence au sujet et la qualité rédactionnelle ne sont pas notées hors-ligne.',
+                    style: TextStyle(
+                      fontSize: 12.2,
+                      height: 1.4,
+                      color: Color(0xFF5D4037),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 10),
           Text(
             report.summaryFr,
@@ -121,7 +240,8 @@ class RubricReportCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           ...report.criteria.map((c) {
-            final pct = (c.band / 6.0).clamp(0.0, 1.0);
+            final isEval = c.evaluated && c.band != null;
+            final pct = isEval ? (c.band! / 6.0).clamp(0.0, 1.0) : 0.0;
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Column(
@@ -140,11 +260,15 @@ class RubricReportCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${ToeflScoreScale.formatBand(c.band)}/6',
+                        isEval
+                            ? '${ToeflScoreScale.formatBand(c.band!)}/6'
+                            : (isSpeaking
+                                ? 'Non évalué (pas d\'audio IA)'
+                                : 'Non évalué (hors-ligne)'),
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: isEval ? 13 : 11.5,
                           fontWeight: FontWeight.w900,
-                          color: primary,
+                          color: isEval ? primary : const Color(0xFFE65100),
                         ),
                       ),
                     ],
@@ -155,8 +279,11 @@ class RubricReportCard extends StatelessWidget {
                     child: LinearProgressIndicator(
                       value: pct,
                       minHeight: 6,
-                      backgroundColor: HexColor(mariner100),
-                      valueColor: AlwaysStoppedAnimation(primary),
+                      backgroundColor:
+                          isEval ? HexColor(mariner100) : HexColor(neutral20),
+                      valueColor: AlwaysStoppedAnimation(
+                        isEval ? primary : HexColor(neutral50),
+                      ),
                     ),
                   ),
                   if (c.noteFr.isNotEmpty) ...[

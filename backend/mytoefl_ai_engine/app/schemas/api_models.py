@@ -118,3 +118,19 @@ class TopicTransformRequest(BaseModel):
     target_band: float = Field(default=4.5, ge=1.0, le=6.0)
     source_url: str = Field(default="", max_length=500)
 
+
+class SpeakingAudioEvaluateRequest(BaseModel):
+    prompt: str = Field(..., min_length=10, max_length=12000)
+    audio_clips_b64: list[str] = Field(default_factory=list, max_length=10)
+    mime_type: str = Field(default="audio/mp4", max_length=64)
+    system_prompt: str = Field(
+        default=(
+            "Tu es un examinateur pédagogique TOEFL iBT 2026 (estimation pédagogique MYTOEFL, "
+            "non officielle ETS). Écoute réellement chaque fichier audio fourni et réponds "
+            "strictement dans le format JSON demandé."
+        ),
+        max_length=2000,
+    )
+    temperature: float = Field(default=0.25, ge=0.0, le=1.0)
+    max_tokens: int = Field(default=1600, ge=128, le=4096)
+

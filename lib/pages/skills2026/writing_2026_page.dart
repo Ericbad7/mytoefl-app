@@ -168,12 +168,16 @@ class _Writing2026PageState extends State<Writing2026Page> {
     final elapsedSec = (maxSec - _remainingSeconds).clamp(20, maxSec).toDouble();
     final elapsedMin = (elapsedSec / 60.0).ceil().clamp(1, 20);
 
-    await StudyRepository.instance.setSkillBand('writing', report.overallBand);
+    if (report.overallBand != null) {
+      await StudyRepository.instance.setSkillBand('writing', report.overallBand!);
+    }
     await StudyRepository.instance.logStudySession(
       skill: 'writing',
       topic: '$taskName — ${promptData['title']}',
       durationMinutes: elapsedMin,
-      scorePercent: ((report.overallBand / 6.0) * 100).round(),
+      scorePercent: report.overallBand != null
+          ? ((report.overallBand! / 6.0) * 100).round()
+          : 0,
       measuredSeconds: elapsedSec,
     );
     // Log top rubric corrections into mistake_log for spaced-repetition review
@@ -520,11 +524,11 @@ class _Writing2026PageState extends State<Writing2026Page> {
                                 _switchTask(1);
                                 return;
                               }
-                              final finalBand = _emailBandInSequence != null
-                                  ? ((_emailBandInSequence! +
-                                          _report!.overallBand) /
-                                      2.0)
-                                  : _report!.overallBand;
+                              final curBand = _report!.overallBand;
+                              final finalBand = (_emailBandInSequence != null &&
+                                      curBand != null)
+                                  ? ((_emailBandInSequence! + curBand) / 2.0)
+                                  : (curBand ?? -1.0);
                               Navigator.pop(context, finalBand);
                             },
                             child: Text(

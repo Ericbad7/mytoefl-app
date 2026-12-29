@@ -6,6 +6,7 @@ and REST endpoints for all 7 specialized pedagogical services + central orchestr
 
 from __future__ import annotations
 
+import base64
 import time
 from collections import defaultdict, deque
 from typing import Any, Generator
@@ -27,6 +28,7 @@ from app.schemas.api_models import (
     LlmGenerateRequest,
     OrchestrateTurnRequest,
     RecordSignalRequest,
+    SpeakingAudioEvaluateRequest,
     SubmitExercisesRequest,
     TopicTransformRequest,
     TrainModelRequest,
@@ -370,6 +372,77 @@ def create_app(
             target_band=body.target_band,
             source_url=body.source_url,
         )
+
+    @app.post("/v1/evaluate/speaking-audio", dependencies=[Depends(verify_auth_and_rate)])
+    def evaluate_speaking_audio(body: SpeakingAudioEvaluateRequest) -> dict[str, Any]:
+        max_clips = 4
+        max_clip_bytes = 2 * 1024 * 1024  # 2 Mo par clip
+        clips = [c.strip() for c in body.audio_clips_b64 if c and c.strip()]
+        if len(clips) > max_clips:
+            raise HTTPException(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                detail=f"Maximum {max_clips} clips audio autorisés par entretien.",
+            )
+        for idx, b64 in enumerate(clips):
+            try:
+                raw = base64.b64decode(b64, validate=True)
+            except Exception as exc:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"Clip audio #{idx + 1} invalide (base64 corrompu).",
+                ) from exc
+            if len(raw) > max_clip_bytes:
+                raise HTTPException(
+                    status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                    detail=f"Le clip audio #{idx + 1} dépasse la limite de 2 Mo.",
+                )
+
+        if not clips:
+            res = orchestrator.llm.generate(
+                system_prompt=body.system_prompt,
+                user_prompt=body.prompt,
+                temperature=body.temperature,
+                max_tokens=body.max_tokens,
+            )
+            if res is None:
+                return {
+                    "text": "",
+                    "provider": "offline",
+                    "model": "none",
+                    "is_online": False,
+                    "acoustic_evaluated": False,
+                }
+            return {
+                "text": res.text,
+                "provider": res.provider,
+                "model": res.model,
+                "is_online": res.is_online,
+                "acoustic_evaluated": False,
+            }
+
+        res = orchestrator.llm.generate_multimodal(
+            system_prompt=body.system_prompt,
+            user_prompt=body.prompt,
+            audio_clips_b64=clips,
+            mime_type=body.mime_type,
+            temperature=body.temperature,
+            max_tokens=body.max_tokens,
+        )
+        if res is None:
+            return {
+                "text": "",
+                "provider": "offline",
+                "model": "none",
+                "is_online": False,
+                "acoustic_evaluated": False,
+            }
+        return {
+            "text": res.text,
+            "provider": res.provider,
+            "model": res.model,
+            "is_online": res.is_online,
+            "acoustic_evaluated": True,
+        }
 
     return app
 

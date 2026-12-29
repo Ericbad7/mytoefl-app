@@ -415,11 +415,14 @@ class _BuildSentenceTabState extends State<_BuildSentenceTab> {
                 ),
                 onPressed: () {
                   if (widget.returnBandOnFinish && _index + 1 >= _items.length) {
-                    final ratio =
-                        _items.isEmpty ? 0.0 : _correctCount / _items.length;
-                    final band =
-                        ToeflScoreScale.roundToHalf(1.5 + ratio * 4.5);
-                    Navigator.pop(context, band);
+                    final band = ExamScoreEstimator.estimateBuildSentenceBand(
+                      correct: _correctCount,
+                      total: _items.length,
+                    );
+                    Navigator.pop(
+                      context,
+                      band ?? ExamScoreEstimator.nonEstimableSentinel,
+                    );
                   } else {
                     _loadItem((_index + 1) % _items.length);
                   }
@@ -1014,6 +1017,28 @@ class _ListenRepeatTabState extends State<_ListenRepeatTab> {
             ),
           const SizedBox(height: 18),
 
+          if (_spoken.isEmpty && _simScores.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF8E1),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFFFB300)),
+                ),
+                child: const Text(
+                  'Aucun enregistrement vocal effectué : aucune note ne sera attribuée tant que tu ne parles pas au micro.',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFFE65100),
+                  ),
+                ),
+              ),
+            ),
+
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
@@ -1024,11 +1049,20 @@ class _ListenRepeatTabState extends State<_ListenRepeatTab> {
               ),
               onPressed: () {
                 if (widget.returnBandOnFinish && _idx + 1 >= _sentences.length) {
-                  final avgSim = _simScores.isEmpty
-                      ? 0.5
-                      : _simScores.reduce((a, b) => a + b) / _simScores.length;
-                  final band = ToeflScoreScale.roundToHalf(1.5 + avgSim * 4.5);
-                  Navigator.pop(context, band);
+                  if (_simScores.isEmpty) {
+                    Navigator.pop(
+                      context,
+                      ExamScoreEstimator.noRecordingSentinel,
+                    );
+                    return;
+                  }
+                  final band = ExamScoreEstimator.estimateListenRepeatBand(
+                    recordedSimilarities: _simScores,
+                  );
+                  Navigator.pop(
+                    context,
+                    band ?? ExamScoreEstimator.nonEstimableSentinel,
+                  );
                   return;
                 }
                 setState(() {

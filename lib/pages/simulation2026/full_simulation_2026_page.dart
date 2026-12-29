@@ -83,24 +83,28 @@ class _FullSimulation2026PageState extends State<FullSimulation2026Page> {
     );
   }
 
+  bool _isValidBand(double? v) => v != null && v > 0;
+
   double? get _combinedWritingBand {
-    if (_buildSentenceBand == null && _writingTasksBand == null) return null;
-    if (_buildSentenceBand != null && _writingTasksBand != null) {
+    final bsValid = _isValidBand(_buildSentenceBand);
+    final wtValid = _isValidBand(_writingTasksBand);
+    if (!bsValid && !wtValid) return null;
+    if (bsValid && wtValid) {
       return ToeflScoreScale.roundToHalf(
         _buildSentenceBand! * 0.30 + _writingTasksBand! * 0.70,
       );
     }
-    return _writingTasksBand ?? _buildSentenceBand;
+    // If Build a Sentence has too few items to score, do not fabricate a blend.
+    return null;
   }
 
   double? get _combinedSpeakingBand {
-    if (_listenRepeatBand == null && _interviewBand == null) return null;
-    if (_listenRepeatBand != null && _interviewBand != null) {
-      return ToeflScoreScale.roundToHalf(
-        _listenRepeatBand! * 0.35 + _interviewBand! * 0.65,
-      );
-    }
-    return _interviewBand ?? _listenRepeatBand;
+    final lrValid = _isValidBand(_listenRepeatBand);
+    final ivValid = _isValidBand(_interviewBand);
+    if (!lrValid || !ivValid) return null;
+    return ToeflScoreScale.roundToHalf(
+      _listenRepeatBand! * 0.35 + _interviewBand! * 0.65,
+    );
   }
 
   bool get _allDone =>
@@ -111,13 +115,22 @@ class _FullSimulation2026PageState extends State<FullSimulation2026Page> {
       _listenRepeatBand != null &&
       _interviewBand != null;
 
-  double get _overallBand => ToeflScoreScale.roundToHalf(
-        ((_readingBand ?? 3.0) +
-                (_listeningBand ?? 3.0) +
-                (_combinedWritingBand ?? 3.0) +
-                (_combinedSpeakingBand ?? 3.0)) /
-            4.0,
-      );
+  bool get _isOverallEstimable =>
+      _isValidBand(_readingBand) &&
+      _isValidBand(_listeningBand) &&
+      _isValidBand(_combinedWritingBand) &&
+      _isValidBand(_combinedSpeakingBand);
+
+  double? get _overallBand {
+    if (!_isOverallEstimable) return null;
+    return ToeflScoreScale.roundToHalf(
+      (_readingBand! +
+              _listeningBand! +
+              _combinedWritingBand! +
+              _combinedSpeakingBand!) /
+          4.0,
+    );
+  }
 
   Future<void> _runStep(int step) async {
     Widget page;
@@ -174,11 +187,11 @@ class _FullSimulation2026PageState extends State<FullSimulation2026Page> {
       if (step == 5) _interviewBand = result;
     });
 
-    if (_allDone && !_savedCurrentRun) {
+    if (_allDone && !_savedCurrentRun && _isOverallEstimable) {
       _savedCurrentRun = true;
       final w = _combinedWritingBand!;
       final s = _combinedSpeakingBand!;
-      final overall = _overallBand;
+      final overall = _overallBand!;
       final elapsedMin = _runStartedAt == null
           ? 35
           : DateTime.now().difference(_runStartedAt!).inMinutes.clamp(5, 140);
@@ -319,42 +332,71 @@ class _FullSimulation2026PageState extends State<FullSimulation2026Page> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Text(
-                        '${ToeflScoreScale.formatBand(_overallBand)} / 6',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 46,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      Text(
-                        'CECRL : ${ToeflScoreScale.cefrForBand(_overallBand)}  •  ≈ ${ToeflScoreScale.comparable120(_overallBand)} / 120',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          _overallBand >= _targetBand
-                              ? '🎉 Objectif (${ToeflScoreScale.formatBand(_targetBand)}/6) atteint sur cette simulation ! Enregistrée dans ton historique Readiness.'
-                              : 'Objectif : ${ToeflScoreScale.formatBand(_targetBand)}/6 — simulation enregistrée dans ton suivi de maturité examen.',
-                          textAlign: TextAlign.center,
+                      if (_overallBand != null) ...[
+                        Text(
+                          '${ToeflScoreScale.formatBand(_overallBand!)} / 6',
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 12.5,
+                            fontSize: 46,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        Text(
+                          'CECRL : ${ToeflScoreScale.cefrForBand(_overallBand!)}  •  ≈ ${ToeflScoreScale.comparable120(_overallBand!)} / 120',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                      ),
+                        const SizedBox(height: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            _overallBand! >= _targetBand
+                                ? '🎉 Objectif (${ToeflScoreScale.formatBand(_targetBand)}/6) atteint sur cette simulation ! Enregistrée dans ton historique Readiness.'
+                                : 'Objectif : ${ToeflScoreScale.formatBand(_targetBand)}/6 — simulation enregistrée dans ton suivi de maturité examen.',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ] else ...[
+                        const Text(
+                          'Score /6 non estimable',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 28,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Text(
+                            'Au moins un bloc comporte trop peu d\'items ou aucune analyse audio. Aucun score global /6 n\'est fabriqué.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 )
@@ -423,17 +465,28 @@ class _FullSimulation2026PageState extends State<FullSimulation2026Page> {
                       const SizedBox(width: 8),
                       if (done)
                         Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             Text(
-                              '${ToeflScoreScale.formatBand(band)}/6',
+                              band > 0
+                                  ? '${ToeflScoreScale.formatBand(band)}/6'
+                                  : (band == ExamScoreEstimator.noRecordingSentinel
+                                      ? 'Aucune note'
+                                      : 'Non estimable'),
                               style: TextStyle(
                                 fontWeight: FontWeight.w900,
-                                fontSize: 15.5,
-                                color: HexColor(colorSuccess),
+                                fontSize: band > 0 ? 15.5 : 12,
+                                color: band > 0
+                                    ? HexColor(colorSuccess)
+                                    : const Color(0xFFE65100),
                               ),
                             ),
                             Text(
-                              ToeflScoreScale.cefrForBand(band),
+                              band > 0
+                                  ? ToeflScoreScale.cefrForBand(band)
+                                  : (band == ExamScoreEstimator.noRecordingSentinel
+                                      ? '0 enregistrement'
+                                      : 'Trop peu d\'items'),
                               style: TextStyle(
                                 fontSize: 10.5,
                                 color: HexColor(neutral60),

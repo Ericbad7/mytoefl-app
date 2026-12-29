@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:toefl/core/ai/ai_coach_service.dart';
 import 'package:toefl/core/ai/ai_engine_client.dart';
 import 'package:toefl/core/ai/rubric_grading_service.dart';
+import 'package:toefl/widgets/rubric_report_card.dart';
 import 'package:toefl/core/audio/natural_tts_service.dart';
 import 'package:toefl/core/audio/speaking_recorder_service.dart';
 import 'package:toefl/core/intelligence/adaptive_ranker_service.dart';
@@ -490,6 +492,197 @@ void main() {
       );
       expect(fastPlan.length, 2);
       expect(fastPlan.fold<int>(0, (s, e) => s + e.durationMinutes), 15);
+    });
+  });
+
+  group('Audit Fixes: Honest Scoring Guardrails & Speaking No-Audio Banner', () {
+    test('ExamScoreEstimator refuses /6 band on < 12 Reading/Listening items and avoids floor inflation', () {
+      // 6 items (current bank session) -> non estimable (null)
+      expect(
+        ExamScoreEstimator.estimateAdaptiveBand(
+          stage1Correct: 2,
+          stage1Total: 3,
+          stage2Correct: 2,
+          stage2Total: 3,
+          isAdvancedStage2: true,
+        ),
+        isNull,
+      );
+
+      // >= 12 items: 0/12 must yield 1.0 (not 1.5!)
+      expect(
+        ExamScoreEstimator.estimateAdaptiveBand(
+          stage1Correct: 0,
+          stage1Total: 6,
+          stage2Correct: 0,
+          stage2Total: 6,
+          isAdvancedStage2: false,
+        ),
+        1.0,
+      );
+
+      // >= 12 items: Stage 2 Advanced with 0/6 on Stage 2 must NOT inflate to 4.5
+      final bandS2Zero = ExamScoreEstimator.estimateAdaptiveBand(
+        stage1Correct: 4,
+        stage1Total: 6,
+        stage2Correct: 0,
+        stage2Total: 6,
+        isAdvancedStage2: true,
+      );
+      expect(bandS2Zero, isNotNull);
+      expect(bandS2Zero!, lessThanOrEqualTo(2.5));
+    });
+
+    test('ExamScoreEstimator gives NO score on Listen & Repeat without recording or < 7 items', () {
+      expect(
+        ExamScoreEstimator.estimateListenRepeatBand(recordedSimilarities: const []),
+        isNull,
+      );
+      expect(
+        ExamScoreEstimator.estimateListenRepeatBand(
+          recordedSimilarities: const [0.8, 0.9, 0.85, 0.75],
+        ),
+        isNull,
+      );
+      expect(
+        ExamScoreEstimator.estimateListenRepeatBand(
+          recordedSimilarities: const [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8],
+        ),
+        5.0,
+      );
+      expect(
+        ExamScoreEstimator.estimateBuildSentenceBand(correct: 4, total: 5),
+        isNull,
+      );
+      expect(
+        ExamScoreEstimator.estimateBuildSentenceBand(correct: 6, total: 8),
+        5.0,
+      );
+    });
+
+    test('RubricGradingService offline Speaking never invents pronunciation score or overall band without text/audio AI', () {
+      final report = RubricGradingService.buildOfflineSpeakingFallback(
+        totalWords: 0,
+        questionCount: 4,
+        totalSeconds: 110.0,
+        avgSpeechRatio: 0.62,
+        longPauses: 1,
+        hasAudio: true,
+        audioConsentDeclined: true,
+      );
+      expect(report.acousticEvaluated, isFalse);
+      expect(report.audioConsentDeclined, isTrue);
+      expect(report.overallBand, isNull);
+      final pron = report.criteria.firstWhere(
+        (c) => c.labelFr.contains('Prononciation'),
+      );
+      expect(pron.evaluated, isFalse);
+      expect(pron.band, isNull);
+    });
+
+    testWidgets('RubricReportCard displays clear no-audio warning banner and retry button', (tester) async {
+      bool retried = false;
+      final report = RubricGradingService.buildOfflineSpeakingFallback(
+        totalWords: 0,
+        questionCount: 4,
+        totalSeconds: 80.0,
+        avgSpeechRatio: 0.55,
+        longPauses: 2,
+        hasAudio: true,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: RubricReportCard(
+                skillLabel: 'Speaking',
+                report: report,
+                onRetryAudio: () => retried = true,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Score Speaking /6 : non estimable'), findsOneWidget);
+      expect(find.text('Aucune analyse audio effectuée'), findsOneWidget);
+      expect(find.text('Non évalué (pas d\'audio IA)'), findsAtLeastNWidgets(1));
+      expect(find.text('Réessayer l\'envoi audio'), findsOneWidget);
+
+      await tester.tap(find.text('Réessayer l\'envoi audio'));
+      expect(retried, isTrue);
+    });
+
+    test('Offline Writing fallback NEVER fabricates a /6 band on any of the 6 benchmark essays', () {
+      const essays = <String, String>{
+        '1_excellente_c1':
+            'I largely agree with Elena that universities should integrate guided AI use into coursework '
+            'rather than impose an outright ban, although Marcus raises a legitimate concern about dependency. '
+            'First, prohibiting AI tools pushes usage underground and deprives students of ethical training. '
+            'However, first-year foundational courses should keep AI-free assessments. Consequently, a tiered curriculum works best.',
+        '2_moyenne_b1':
+            'I think Elena is right because AI is very useful for students today. However, Marcus also have '
+            'a good point because if you use AI too much you cannot think by yourself. I am agree that teachers '
+            'should give clear rules. Therefore, universities should allow AI with some limits.',
+        '3_hors_sujet_recette':
+            'Although cooking takes time, West African jollof rice requires patience and quality ingredients. '
+            'However, smoked spices enhance the aroma. Furthermore, simmering slowly prevents sticking. '
+            'Moreover, despite the effort, homemade jollof rice is superior. Therefore, for instance, families share it.',
+        '4_apprise_par_coeur':
+            'In today\'s rapidly evolving modern society, this controversial issue has sparked heated debate. '
+            'Furthermore, progressive policies foster innovation. However, opponents maintain unforeseen consequences. '
+            'Moreover, despite concerns, a balanced approach is paramount. Therefore, consequently, although challenges remain, solutions matter.',
+        '5_excellente_hors_sujet':
+            'Marine biodiversity is facing an unprecedented ecological bottleneck driven by ocean warming, '
+            'acidification, and industrial overfishing. Although international treaties designate protected areas, '
+            'enforcement remains underfunded. Consequently, satellite vessel tracking and coastal mangrove restoration '
+            'yield measurable ecological and economic dividends.',
+        '6_recopie_consigne':
+            'Many universities are debating whether students should be permitted to use AI assistants when '
+            'brainstorming and revising essays. Elena believes universities should teach responsible AI use '
+            'while Marcus worries relying on AI early weakens critical thinking and original writing skills.',
+      };
+
+      for (final entry in essays.entries) {
+        final wc = entry.value.trim().split(RegExp(r'\s+')).length;
+        final report = RubricGradingService.buildOfflineWritingFallback(
+          entry.value,
+          wc,
+          100,
+        );
+        expect(report.isOnline, isFalse, reason: entry.key);
+        expect(report.overallBand, isNull, reason: '${entry.key} must NOT get a /6 band offline');
+        expect(report.hasOverallBand, isFalse, reason: entry.key);
+        expect(report.criteria.length, 4, reason: entry.key);
+        for (final c in report.criteria) {
+          expect(c.evaluated, isFalse, reason: '${entry.key} / ${c.labelFr}');
+          expect(c.band, isNull, reason: '${entry.key} / ${c.labelFr}');
+        }
+      }
+    });
+
+    testWidgets('RubricReportCard displays clear no-LLM banner for offline Writing', (tester) async {
+      final report = RubricGradingService.buildOfflineWritingFallback(
+        'Although cooking jollof rice takes time, however, therefore it tastes great.',
+        12,
+        100,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: RubricReportCard(
+                skillLabel: 'Writing',
+                report: report,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Score Writing /6 : non estimable'), findsOneWidget);
+      expect(find.text('Aucune note /6 hors-ligne'), findsOneWidget);
+      expect(find.text('Non évalué (hors-ligne)'), findsNWidgets(4));
     });
   });
 }

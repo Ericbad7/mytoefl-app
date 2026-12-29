@@ -6,20 +6,23 @@ import 'package:toefl/core/local/local_models.dart';
 
 class AnalyticalCriterion {
   final String labelFr;
-  final double band; // 1.0..6.0
+  final double? band; // 1.0..6.0, or null when not evaluated
+  final bool evaluated;
   final String noteFr;
 
   const AnalyticalCriterion({
     required this.labelFr,
     required this.band,
+    this.evaluated = true,
     required this.noteFr,
   });
 }
 
 class AnalyticalRubricReport {
-  final double overallBand;
+  final double? overallBand; // null when score /6 cannot be honestly estimated
   final bool isOnline;
   final bool acousticEvaluated;
+  final bool audioConsentDeclined;
   final List<AnalyticalCriterion> criteria;
   final List<String> corrections;
   final String nextStepFr;
@@ -30,12 +33,15 @@ class AnalyticalRubricReport {
     required this.overallBand,
     required this.isOnline,
     required this.acousticEvaluated,
+    this.audioConsentDeclined = false,
     required this.criteria,
     required this.corrections,
     required this.nextStepFr,
     required this.summaryFr,
     this.heardTranscript,
   });
+
+  bool get hasOverallBand => overallBand != null;
 }
 
 /// Phase 3: Calibrated 4-Criteria Analytical Grading for Speaking (Multimodal Audio)
@@ -44,14 +50,16 @@ class RubricGradingService {
   RubricGradingService._();
   static final RubricGradingService instance = RubricGradingService._();
 
-  /// Evaluates Speaking using genuine `.m4a` recordings sent to Gemini Multimodal Audio
-  /// whenever online + audio clips exist; falls back transparently to acoustic/text
-  /// local rubric when offline.
+  /// Evaluates Speaking using genuine `.m4a` recordings sent to MYTOEFL AI ENGINE
+  /// (Render) or local Gemini Multimodal Audio whenever online + consented + audio clips exist;
+  /// falls back transparently without fabricating a pronunciation score when offline or refused.
   Future<AnalyticalRubricReport> gradeSpeaking({
     required String topic,
     required List<String> questions,
     required List<String> transcripts,
     required List<SpeakingRecordingClip?> audioClips,
+    bool allowAudioUpload = true,
+    void Function(String status)? onStatus,
   }) async {
     final encodedAudio = <String>[];
     double totalSeconds = 0.0;
@@ -84,6 +92,18 @@ class RubricGradingService {
     }
 
     final hasAudio = encodedAudio.isNotEmpty;
+    if (hasAudio && !allowAudioUpload) {
+      return buildOfflineSpeakingFallback(
+        totalWords: totalWords,
+        questionCount: questions.length,
+        totalSeconds: totalSeconds,
+        avgSpeechRatio: avgSpeechRatio,
+        longPauses: totalLongPauses,
+        hasAudio: true,
+        audioConsentDeclined: true,
+      );
+    }
+
     final prompt = '''
 Tu es un examinateur pédagogique TOEFL iBT 2026 (estimation pédagogique MYTOEFL, non officielle ETS).
 Évalue cet entretien "Take an Interview" (sujet : $topic) sur l'échelle 1.0 à 6.0 (incréments de 0.5).
@@ -94,7 +114,7 @@ Métriques acoustiques mesurées : durée totale ${totalSeconds.toStringAsFixed(
 Questions & transcriptions :
 ${qaBuf.toString()}
 
-Retourne UNIQUEMENT un objet JSON valide (sans markdown) de ce format exact :
+Retourne UNIQUEMENT un objet JSON valide (sans markdown, sans guillemets doubles " à l'intérieur des valeurs texte : utilise « » ou ') de ce format exact :
 {
   "overall_band": 4.0,
   "heard_transcript": "Courte synthèse de ce qui a été entendu",
@@ -117,8 +137,9 @@ Retourne UNIQUEMENT un objet JSON valide (sans markdown) de ce format exact :
       prompt: prompt,
       base64AudioClips: encodedAudio,
       mimeType: 'audio/mp4',
-      maxOutputTokens: 1600,
+      maxOutputTokens: 2400,
       temperature: 0.25,
+      onStatus: onStatus,
     );
 
     if (raw != null) {
@@ -130,7 +151,7 @@ Retourne UNIQUEMENT un objet JSON valide (sans markdown) de ce format exact :
       if (parsed != null) return parsed;
     }
 
-    return _offlineSpeakingFallback(
+    return buildOfflineSpeakingFallback(
       totalWords: totalWords,
       questionCount: questions.length,
       totalSeconds: totalSeconds,
@@ -159,13 +180,22 @@ Retourne UNIQUEMENT un objet JSON valide (sans markdown) de ce format exact :
 Tu es un correcteur pédagogique TOEFL iBT 2026 (estimation pédagogique MYTOEFL, non officielle ETS).
 Évalue cette production Writing ($taskName — "$title") sur 4 critères de 1.0 à 6.0 (incréments de 0.5).
 
+RÈGLES STRICTES DE NOTATION TOEFL iBT 2026 (À APPLIQUER IMPÉRATIVEMENT) :
+1. Hors-sujet : si la réponse ne traite pas réellement le sujet de la consigne (même si l'anglais est excellent ou contient de beaux connecteurs), attribue overall_band = 1.0 et Complétude de la tâche = 1.0.
+2. Recopie ou paraphrase de la consigne sans apport personnel : si l'élève recopie des phrases de la consigne ou se contente de résumer/reformuler les propos du professeur ou des autres intervenants SANS prendre position ni apporter d'argument/exemple personnel original, attribue overall_band = 1.0 (ou 1.5 maximum s'il y a un début de reformulation très limité). Ne récompense PAS la grammaire ni le vocabulaire copiés depuis la consigne : plafonne aussi les critères concernés à 1.5 maximum.
+3. Réponse mémorisée / template générique passe-partout : si le texte enchaîne des formules générales applicables à n'importe quel débat sans référence précise au sujet ni argument concret, attribue overall_band <= 1.5 (1.0 si aucun ancrage réel).
+4. Copie authentique répondant au sujet : si l'élève prend une position claire et ajoute ses propres arguments ou exemples (même en citant brièvement un intervenant de la consigne), évalue normalement sans sévérité excessive selon l'échelle :
+   - 5.0–6.0 (C1–C2) : position claire, développement nuancé, exemple concret original, syntaxe variée et quasi sans faute (attribue 5.5–6.0 pour une copie C1 solide).
+   - 3.5–4.5 (B1–B2) : répond au sujet avec apport personnel, organisation lisible, erreurs grammaticales simples n'empêchant pas la compréhension.
+   - 2.0–3.0 (A2–B1 faible) : développement insuffisant ou erreurs fréquentes gênant la lecture.
+
 CONSIGNE :
 $promptContext
 
 RÉPONSE DE L'ÉLÈVE (${words.length} mots, objectif $minWords+) :
 $userText
 
-Retourne UNIQUEMENT un objet JSON valide (sans markdown) de ce format exact :
+Retourne UNIQUEMENT un objet JSON valide (sans markdown, sans guillemets doubles " à l'intérieur des valeurs texte : utilise « » ou ') de ce format exact :
 {
   "overall_band": 4.0,
   "summary_fr": "Bilan clair en français (2 phrases) précisant les points forts et le principal levier.",
@@ -185,8 +215,8 @@ Retourne UNIQUEMENT un objet JSON valide (sans markdown) de ce format exact :
 
     final raw = await AiCoachService.instance.generateStructuredText(
       prompt,
-      maxOutputTokens: 1600,
-      temperature: 0.25,
+      maxOutputTokens: 2400,
+      temperature: 0.0,
     );
 
     if (raw != null) {
@@ -198,7 +228,7 @@ Retourne UNIQUEMENT un objet JSON valide (sans markdown) de ce format exact :
       if (parsed != null) return parsed;
     }
 
-    return _offlineWritingFallback(userText, words.length, minWords);
+    return buildOfflineWritingFallback(userText, words.length, minWords);
   }
 
   /// Pure JSON parser (unit-testable) turning LLM JSON into an AnalyticalRubricReport.
@@ -239,8 +269,11 @@ Retourne UNIQUEMENT un objet JSON valide (sans markdown) de ce format exact :
       }
       if (criteria.isEmpty) return null;
 
-      final avgBand = criteria.map((c) => c.band).reduce((a, b) => a + b) /
-          criteria.length;
+      final evaluatedBands =
+          criteria.where((c) => c.evaluated && c.band != null).map((c) => c.band!).toList();
+      final avgBand = evaluatedBands.isEmpty
+          ? 3.5
+          : evaluatedBands.reduce((a, b) => a + b) / evaluatedBands.length;
       final rawOverall =
           (decoded['overall_band'] as num?)?.toDouble() ?? avgBand;
       final overall = ToeflScoreScale.roundToHalf(rawOverall.clamp(1.0, 6.0));
@@ -267,136 +300,170 @@ Retourne UNIQUEMENT un objet JSON valide (sans markdown) de ce format exact :
     }
   }
 
-  AnalyticalRubricReport _offlineSpeakingFallback({
+  /// Pure helper (unit-testable): honest offline Speaking report.
+  /// NEVER invents a Pronunciation /6 score when no acoustic AI analysis occurred,
+  /// and returns `overallBand = null` ("score non estimable") when audio was not
+  /// analyzed and no text transcript exists.
+  static AnalyticalRubricReport buildOfflineSpeakingFallback({
     required int totalWords,
     required int questionCount,
     required double totalSeconds,
     required double avgSpeechRatio,
     required int longPauses,
     required bool hasAudio,
+    bool audioConsentDeclined = false,
   }) {
     final avgWords = questionCount == 0 ? 0.0 : totalWords / questionCount;
-    double fluency = 2.5;
-    if (avgSpeechRatio >= 0.45 && longPauses <= 2) fluency += 1.0;
-    if (avgWords >= 28 || totalSeconds >= questionCount * 18) fluency += 0.5;
-    fluency = ToeflScoreScale.roundToHalf(fluency.clamp(1.5, 5.0));
+    final bool hasText = totalWords > 0;
 
-    double dev = 2.5;
-    if (avgWords >= 20) dev += 0.5;
-    if (avgWords >= 40) dev += 1.0;
-    dev = ToeflScoreScale.roundToHalf(dev.clamp(1.5, 5.0));
+    double? fluencyBand;
+    if (hasText) {
+      double fluency = 2.5;
+      if (avgSpeechRatio >= 0.45 && longPauses <= 2) fluency += 1.0;
+      if (avgWords >= 28 || totalSeconds >= questionCount * 18) fluency += 0.5;
+      fluencyBand = ToeflScoreScale.roundToHalf(fluency.clamp(1.5, 5.0));
+    }
 
-    final delivery = ToeflScoreScale.roundToHalf((fluency - 0.5).clamp(1.5, 4.5));
-    final overall = ToeflScoreScale.roundToHalf((delivery + fluency + dev + dev) / 4.0);
+    double? devBand;
+    if (hasText) {
+      double dev = 2.5;
+      if (avgWords >= 20) dev += 0.5;
+      if (avgWords >= 40) dev += 1.0;
+      devBand = ToeflScoreScale.roundToHalf(dev.clamp(1.5, 5.0));
+    }
+
+    // Without acoustic AI analysis and without text transcript, a /6 band cannot
+    // be honestly estimated (only raw acoustic timing/pause telemetry is known).
+    final double? overall = hasText && fluencyBand != null && devBand != null
+        ? ToeflScoreScale.roundToHalf((fluencyBand + devBand + devBand) / 3.0)
+        : null;
+
+    final String summary = audioConsentDeclined
+        ? 'Envoi audio refusé : tes enregistrements restent 100 % sur ton téléphone. Aucune analyse vocale n\'a été effectuée (prononciation et score /6 non évalués).'
+        : (hasAudio
+            ? 'Aucune analyse audio n\'a pu être effectuée (serveur Render ou clé Gemini indisponible). Tes enregistrements restent réécoutables en local, mais aucun score /6 fiable n\'est calculé sans écoute IA.'
+            : 'Estimation partielle hors-ligne sur texte uniquement. Enregistre ta voix et autorise l\'envoi pour évaluer ta prononciation et ton intonation.');
 
     return AnalyticalRubricReport(
       overallBand: overall,
       isOnline: false,
       acousticEvaluated: false,
-      summaryFr: hasAudio
-          ? 'Estimation locale hors-ligne (audio enregistré et réécoutable). Configure ta clé Gemini dans Coach IA pour activer l\'analyse acoustique complète de ta prononciation.'
-          : 'Estimation locale hors-ligne sur texte uniquement. Enregistre ta voix avec une clé Gemini active pour évaluer prononciation et intonation.',
+      audioConsentDeclined: audioConsentDeclined,
+      summaryFr: summary,
       criteria: [
-        AnalyticalCriterion(
+        const AnalyticalCriterion(
           labelFr: 'Prononciation & Prosodie',
-          band: delivery,
+          band: null,
+          evaluated: false,
           noteFr:
-              'Non mesurable acoustiquement hors-ligne (réécoute ton audio pour vérifier TH, H et rythme).',
+              'Aucune analyse audio effectuée — prononciation, accent et intonation non évalués.',
         ),
         AnalyticalCriterion(
           labelFr: 'Fluidité & Débit',
-          band: fluency,
+          band: fluencyBand,
+          evaluated: fluencyBand != null,
           noteFr: hasAudio
-              ? 'Parole active ${(avgSpeechRatio * 100).round()} % · $longPauses pause(s) longue(s) (>= 1,2s).'
-              : 'Moyenne de ${avgWords.round()} mots par question.',
+              ? 'Mesure locale uniquement : ${totalSeconds.toStringAsFixed(0)} s enregistrées · parole active ${(avgSpeechRatio * 100).round()} % · $longPauses pause(s) longue(s) (>= 1,2s).'
+              : 'Moyenne de ${avgWords.round()} mots saisis par question.',
         ),
         AnalyticalCriterion(
           labelFr: 'Grammaire & Vocabulaire',
-          band: dev,
-          noteFr: 'Vérifie l\'accord des temps et varie tes connecteurs oraux.',
+          band: devBand,
+          evaluated: devBand != null,
+          noteFr: hasText
+              ? 'Estimation locale basique sur le texte saisi (non vérifiée par IA).'
+              : 'Non évalué sans analyse audio ou transcription.',
         ),
         AnalyticalCriterion(
           labelFr: 'Développement des idées',
-          band: dev,
-          noteFr: 'Applique la structure P-R-E : Point direct → Raison → Exemple concret.',
+          band: devBand,
+          evaluated: devBand != null,
+          noteFr: hasText
+              ? 'Applique la structure P-R-E : Point direct → Raison → Exemple concret.'
+              : 'Non évalué sans analyse audio ou transcription.',
         ),
       ],
       corrections: const [
         'Utilise des transitions naturelles : "Personally,...", "For instance,...", "On top of that,..."',
       ],
-      nextStepFr:
-          'Réécoute ton enregistrement et répète une réponse en visant moins de pauses longues.',
+      nextStepFr: audioConsentDeclined
+          ? 'Réécoute tes clips localement, ou accepte l\'envoi audio pour obtenir un diagnostic de prononciation.'
+          : 'Réessaie l\'envoi audio une fois la connexion rétablie (Render peut mettre jusqu\'à 50 s à se réveiller).',
     );
   }
 
-  AnalyticalRubricReport _offlineWritingFallback(
+  /// Pure helper (unit-testable): honest offline Writing fallback.
+  /// NEVER fabricates a /6 band without an LLM because local heuristics cannot
+  /// detect off-topic answers, copied prompts, or memorized generic templates.
+  static AnalyticalRubricReport buildOfflineWritingFallback(
     String text,
     int wordCount,
     int minWords,
   ) {
     final lower = text.toLowerCase();
-    double task = wordCount >= minWords ? 4.0 : (wordCount >= minWords * 0.6 ? 3.0 : 2.0);
     const connectors = [
       'however', 'furthermore', 'moreover', 'therefore',
       'consequently', 'although', 'despite', 'for instance', 'for example',
     ];
     final connHits = connectors.where((c) => lower.contains(c)).length;
-    double org = (2.5 + connHits * 0.5).clamp(2.0, 5.0);
 
     final trapHits = RegExp(
       r'\b(informations|advices|i am agree|depend of|despite of|since \d+ (years|months|weeks))\b',
     ).allMatches(lower).length;
-    double gram = (4.0 - trapHits * 0.5).clamp(2.0, 4.5);
 
     final uniqueWords = lower
         .split(RegExp(r'[^a-z]+'))
         .where((w) => w.length >= 4)
         .toSet()
         .length;
-    double vocab = uniqueWords >= 35 ? 4.0 : (uniqueWords >= 20 ? 3.5 : 2.5);
 
-    final overall = ToeflScoreScale.roundToHalf((task + org + gram + vocab) / 4.0);
     return AnalyticalRubricReport(
-      overallBand: overall,
+      overallBand: null,
       isOnline: false,
       acousticEvaluated: false,
       summaryFr:
-          'Estimation locale hors-ligne ($wordCount mots). Ajoute ta clé Gemini pour une correction grammaticale détaillée phrase par phrase.',
+          'Mode hors-ligne sans IA ($wordCount mots) : aucune note /6 n\'est attribuée car la vérification locale ne peut évaluer ni la pertinence au sujet ni l\'originalité. Connecte le serveur Render ou une clé Gemini pour obtenir une estimation /6.',
       criteria: [
         AnalyticalCriterion(
           labelFr: 'Complétude de la tâche',
-          band: ToeflScoreScale.roundToHalf(task),
+          band: null,
+          evaluated: false,
           noteFr: wordCount >= minWords
-              ? 'Longueur attendue atteinte ($wordCount / $minWords+ mots).'
-              : 'Texte un peu court ($wordCount / $minWords+ mots recommandés).',
+              ? 'Indicateur brut uniquement : $wordCount / $minWords+ mots atteints (pertinence au sujet non vérifiable hors-ligne).'
+              : 'Indicateur brut uniquement : $wordCount / $minWords+ mots recommandés (pertinence au sujet non vérifiable hors-ligne).',
         ),
         AnalyticalCriterion(
           labelFr: 'Organisation & Cohérence',
-          band: ToeflScoreScale.roundToHalf(org),
-          noteFr: '$connHits connecteur(s) académique(s) détecté(s).',
+          band: null,
+          evaluated: false,
+          noteFr:
+              'Indicateur brut uniquement : $connHits connecteur(s) repéré(s) (logique réelle non évaluée hors-ligne).',
         ),
         AnalyticalCriterion(
           labelFr: 'Précision grammaticale',
-          band: ToeflScoreScale.roundToHalf(gram),
+          band: null,
+          evaluated: false,
           noteFr: trapHits == 0
-              ? 'Aucun piège francophone classique détecté.'
-              : '$trapHits piège(s) francophone(s) classique(s) repéré(s).',
+              ? 'Indicateur brut uniquement : 0 piège regex classique détecté (grammaire complète non vérifiée hors-ligne).'
+              : '$trapHits piège(s) francophone(s) classique(s) repéré(s) localement.',
         ),
         AnalyticalCriterion(
           labelFr: 'Richesse lexicale',
-          band: ToeflScoreScale.roundToHalf(vocab),
-          noteFr: '$uniqueWords mots distincts de 4+ lettres utilisés.',
+          band: null,
+          evaluated: false,
+          noteFr:
+              'Indicateur brut uniquement : $uniqueWords mots distincts de 4+ lettres utilisés.',
         ),
       ],
       corrections: trapHits > 0
           ? const [
-              'Relis les pièges classiques : pas de -s à information/advice, "I agree" (sans am), "depend on", "despite" (sans of).',
+              'Relis les pièges classiques détectés : pas de -s à information/advice, "I agree" (sans am), "depend on", "despite" (sans of).',
             ]
           : const [
-              'Ajoute une structure C1 (ex. "Although...", "Not only did..., but...") pour viser 5/6.',
+              'Vérifie manuellement chaque point de la consigne puis relance l\'évaluation en ligne dès que possible.',
             ],
       nextStepFr:
-          'Vérifie chaque point de la checklist ci-dessus puis relis tes temps verbaux.',
+          'Utilise la checklist de la consigne pour t\'auto-relire, ou connecte le moteur IA pour une correction détaillée.',
     );
   }
 }

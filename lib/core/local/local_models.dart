@@ -62,6 +62,63 @@ class ToeflScoreScale {
   }
 }
 
+/// Honest score guardrails: never fabricate a /6 TOEFL band when the sample of
+/// items or recordings is too small to be meaningful.
+class ExamScoreEstimator {
+  const ExamScoreEstimator._();
+
+  static const int minReadingListeningItems = 12;
+  static const int minBuildSentenceItems = 8;
+  static const int minListenRepeatRecordings = 7;
+
+  /// Sentinel values used when returning results from sub-pages to FullSimulation2026Page.
+  static const double nonEstimableSentinel = -1.0;
+  static const double noRecordingSentinel = -2.0;
+
+  /// Returns `null` ("score non estimable") whenever total items < 12.
+  /// When >= 12 items exist, avoids the floor-inflation bug (0% -> 1.0/6, and
+  /// Stage 2 Advanced depends directly on Stage 2 accuracy).
+  static double? estimateAdaptiveBand({
+    required int stage1Correct,
+    required int stage1Total,
+    required int stage2Correct,
+    required int stage2Total,
+    required bool isAdvancedStage2,
+  }) {
+    final total = stage1Total + stage2Total;
+    if (total < minReadingListeningItems || total <= 0) return null;
+    final overallAcc = ((stage1Correct + stage2Correct) / total).clamp(0.0, 1.0);
+    final stage2Acc =
+        stage2Total > 0 ? (stage2Correct / stage2Total).clamp(0.0, 1.0) : 0.0;
+    final double raw = isAdvancedStage2
+        ? 1.0 + overallAcc * 3.5 + stage2Acc * 1.5
+        : 1.0 + overallAcc * 3.5;
+    return ToeflScoreScale.roundToHalf(raw);
+  }
+
+  /// Returns `null` when fewer than 8 Build a Sentence items were completed.
+  static double? estimateBuildSentenceBand({
+    required int correct,
+    required int total,
+  }) {
+    if (total < minBuildSentenceItems || total <= 0) return null;
+    final ratio = (correct / total).clamp(0.0, 1.0);
+    return ToeflScoreScale.roundToHalf(1.0 + ratio * 5.0);
+  }
+
+  /// Returns `null` if zero recordings exist (aucune note) OR if fewer than 7
+  /// sentences were actually recorded (score /6 non estimable).
+  static double? estimateListenRepeatBand({
+    required List<double> recordedSimilarities,
+  }) {
+    if (recordedSimilarities.isEmpty) return null;
+    if (recordedSimilarities.length < minListenRepeatRecordings) return null;
+    final avg = recordedSimilarities.reduce((a, b) => a + b) /
+        recordedSimilarities.length;
+    return ToeflScoreScale.roundToHalf(1.0 + avg.clamp(0.0, 1.0) * 5.0);
+  }
+}
+
 class LocalUserProfile {
   final String name;
   final String level; // 'Pré-A1', 'A1', 'A2', 'B1', 'B2', 'C1'
