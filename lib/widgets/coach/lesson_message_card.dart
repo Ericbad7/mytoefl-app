@@ -10,12 +10,14 @@ class LessonMessageCard extends StatefulWidget {
     required this.onPracticeLesson,
     required this.onSpeakText,
     this.onSaveLesson,
+    this.isOffline = false,
   });
 
   final Map<String, dynamic> data;
   final VoidCallback onPracticeLesson;
   final void Function(String text) onSpeakText;
   final VoidCallback? onSaveLesson;
+  final bool isOffline;
 
   @override
   State<LessonMessageCard> createState() => _LessonMessageCardState();
@@ -95,6 +97,25 @@ class _LessonMessageCardState extends State<LessonMessageCard> {
                     color: HexColor(mariner900),
                   ),
                 ),
+                if (widget.isOffline || data['is_offline'] == true) ...[
+                  const SizedBox(width: 6),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF3E0),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Text(
+                      '📡 Hors-ligne',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFFE65100),
+                      ),
+                    ),
+                  ),
+                ],
                 const Spacer(),
                 if (widget.onSaveLesson != null)
                   InkWell(

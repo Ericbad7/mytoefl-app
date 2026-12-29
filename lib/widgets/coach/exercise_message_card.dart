@@ -11,12 +11,14 @@ class ExerciseMessageCard extends StatefulWidget {
     required this.onSpeakAudio,
     required this.onStopAudio,
     required this.onNextExercise,
+    this.isOffline = false,
   });
 
   final Map<String, dynamic> data;
   final Future<void> Function(String script) onSpeakAudio;
   final Future<void> Function() onStopAudio;
   final VoidCallback onNextExercise;
+  final bool isOffline;
 
   @override
   State<ExerciseMessageCard> createState() => _ExerciseMessageCardState();
@@ -39,32 +41,50 @@ class _ExerciseMessageCardState extends State<ExerciseMessageCard> {
     if (mounted) setState(() => _isPlaying = false);
   }
 
+  String _resolvedAnswer() {
+    final direct = (widget.data['answer'] as String?)?.trim() ?? '';
+    if (direct.isNotEmpty) return direct;
+    final choices = (widget.data['choices'] as List?)
+            ?.map((e) => e.toString())
+            .toList() ??
+        const <String>[];
+    final idx = (widget.data['answer_index'] as num?)?.toInt();
+    if (idx != null && idx >= 0 && idx < choices.length) {
+      return choices[idx].trim();
+    }
+    return '';
+  }
+
   Future<void> _validate() async {
     if (_selected == null || _submitted) return;
-    final answer = (widget.data['answer'] as String?)?.trim() ?? '';
-    final isCorrect =
+    final answer = _resolvedAnswer();
+    final isCorrect = answer.isNotEmpty &&
         _selected!.trim().toLowerCase() == answer.toLowerCase();
 
     setState(() => _submitted = true);
 
     final skill = (widget.data['skill'] as String?) ?? 'writing';
     final topic = (widget.data['topic'] as String?) ?? 'Coach Exercise';
-    await StudyRepository.instance.logStudySession(
-      skill: skill,
-      topic: 'Coach Exercice : $topic',
-      durationMinutes: 2,
-      scorePercent: isCorrect ? 100 : 0,
-    );
-
-    if (!isCorrect && answer.isNotEmpty) {
-      await StudyRepository.instance.recordMistake(
+    try {
+      await StudyRepository.instance.logStudySession(
         skill: skill,
-        topic: topic,
-        question: (widget.data['question'] as String?) ?? '',
-        userAnswer: _selected!,
-        correctAnswer: answer,
-        explanation: (widget.data['explanation_fr'] as String?) ?? '',
+        topic: 'Coach Exercice : $topic',
+        durationMinutes: 2,
+        scorePercent: isCorrect ? 100 : 0,
       );
+
+      if (!isCorrect && answer.isNotEmpty) {
+        await StudyRepository.instance.recordMistake(
+          skill: skill,
+          topic: topic,
+          question: (widget.data['question'] as String?) ?? '',
+          userAnswer: _selected!,
+          correctAnswer: answer,
+          explanation: (widget.data['explanation_fr'] as String?) ?? '',
+        );
+      }
+    } catch (_) {
+      // Ignore storage failures (e.g. headless widget tests without sqflite)
     }
   }
 
@@ -80,10 +100,12 @@ class _ExerciseMessageCardState extends State<ExerciseMessageCard> {
             ?.map((e) => e.toString())
             .toList() ??
         const <String>[];
-    final answer = (widget.data['answer'] as String?)?.trim() ?? '';
+    final answer = _resolvedAnswer();
     final explanationFr = (widget.data['explanation_fr'] as String?) ?? '';
+    final offline = widget.isOffline || widget.data['is_offline'] == true;
     final isCorrect = _submitted &&
         _selected != null &&
+        answer.isNotEmpty &&
         _selected!.trim().toLowerCase() == answer.toLowerCase();
 
     const letters = ['A', 'B', 'C', 'D'];
@@ -136,6 +158,25 @@ class _ExerciseMessageCardState extends State<ExerciseMessageCard> {
                     color: HexColor(neutral60),
                   ),
                 ),
+                if (offline) ...[
+                  const Spacer(),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF3E0),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Text(
+                      '📡 Hors-ligne',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFFE65100),
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
             if (instruction.isNotEmpty) ...[

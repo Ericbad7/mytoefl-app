@@ -10,6 +10,7 @@ class CoachHeader extends StatelessWidget {
     required this.profile,
     required this.hasApiKey,
     this.isEngineConnected = false,
+    this.lastReplyWasOffline = false,
     required this.conversationTitle,
     this.priorityHint,
     required this.onOpenHistory,
@@ -20,6 +21,7 @@ class CoachHeader extends StatelessWidget {
   final LocalUserProfile profile;
   final bool hasApiKey;
   final bool isEngineConnected;
+  final bool lastReplyWasOffline;
   final String conversationTitle;
   final String? priorityHint;
   final VoidCallback onOpenHistory;
@@ -29,11 +31,13 @@ class CoachHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final primary = HexColor(mariner700);
-    final isOnlineCapable = isEngineConnected || hasApiKey;
+    final isOnlineCapable = (isEngineConnected || hasApiKey) && !lastReplyWasOffline;
     final statusColor = isOnlineCapable ? const Color(0xFF2E7D32) : const Color(0xFFEF6C00);
-    final statusLabel = isEngineConnected
-        ? 'AI Engine'
-        : (hasApiKey ? 'Gemini' : 'Hors ligne');
+    final statusLabel = lastReplyWasOffline
+        ? 'Hors-ligne (repli)'
+        : (isEngineConnected
+            ? 'AI Engine'
+            : (hasApiKey ? 'Gemini' : 'Hors ligne'));
 
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),

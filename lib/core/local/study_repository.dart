@@ -1126,8 +1126,53 @@ class StudyRepository {
 
   Future<void> deleteCoachConversation(String id) async {
     final db = await _db;
-    await db.delete('coach_messages', where: 'conversation_id = ?', whereArgs: [id]);
-    await db.delete('coach_conversations', where: 'id = ?', whereArgs: [id]);
+    await migrateV9ToV10Phase4(db);
+    // Cascade delete votes attached to messages in this conversation
+    final msgRows = await db.query(
+      'coach_messages',
+      columns: ['id'],
+      where: 'conversation_id = ?',
+      whereArgs: [id],
+    );
+    for (final row in msgRows) {
+      final msgId = (row['id'] as num?)?.toInt();
+      if (msgId != null) {
+        await db.delete(
+          'coach_feedback_votes',
+          where: 'message_id = ?',
+          whereArgs: [msgId],
+        );
+      }
+    }
+    await db.delete(
+      'coach_memory_notes',
+      where: 'conversation_id = ?',
+      whereArgs: [id],
+    );
+    await db.delete(
+      'coach_messages',
+      where: 'conversation_id = ?',
+      whereArgs: [id],
+    );
+    await db.delete(
+      'coach_conversations',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  /// Complete local erasure of all Coach conversations, messages, memory notes,
+  /// feedback votes, and saved input draft.
+  Future<void> clearAllCoachData() async {
+    final db = await _db;
+    await migrateV7ToV8CoachConversations(db);
+    await migrateV9ToV10Phase4(db);
+    await db.delete('coach_feedback_votes');
+    await db.delete('coach_memory_notes');
+    await db.delete('coach_messages');
+    await db.delete('coach_conversations');
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('mytoefl_coach_draft');
   }
 
   Future<List<CoachMessage>> getCoachMessages({

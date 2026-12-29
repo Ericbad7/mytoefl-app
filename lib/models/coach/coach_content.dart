@@ -9,17 +9,23 @@ class CoachRichContent {
   final String rawText;
   final Map<String, dynamic> data;
   final List<ResourceCitation> citations;
+  final String providerMode;
 
   const CoachRichContent({
     required this.type,
     required this.rawText,
     this.data = const {},
     this.citations = const [],
+    this.providerMode = '',
   });
 
   bool get isLesson => type == 'lesson';
   bool get isExercise => type == 'exercise' || type == 'audio' || type == 'quiz';
   bool get isCorrection => type == 'correction' || type == 'evaluation';
+  bool get isOffline =>
+      providerMode == 'offline' ||
+      data['is_offline'] == true ||
+      data['is_online'] == false;
 }
 
 class CoachMessageParser {
@@ -50,11 +56,15 @@ class CoachMessageParser {
   }) {
     List<ResourceCitation> citations = const [];
     Map<String, dynamic>? card;
+    String providerMode = '';
 
     if (contextTag.startsWith('v2:')) {
       try {
         final decoded = json.decode(contextTag.substring(3));
         if (decoded is Map<String, dynamic>) {
+          if (decoded['mode'] is String) {
+            providerMode = (decoded['mode'] as String).trim();
+          }
           if (decoded['card'] is Map) {
             card = (decoded['card'] as Map)
                 .map((k, v) => MapEntry(k.toString(), v));
@@ -79,6 +89,10 @@ class CoachMessageParser {
               .toList();
         }
       } catch (_) {}
+    } else if (contextTag == 'offline' ||
+        contextTag == 'gemini' ||
+        contextTag == 'engine') {
+      providerMode = contextTag;
     }
 
     if (card != null && card['type'] is String) {
@@ -87,6 +101,7 @@ class CoachMessageParser {
         rawText: content,
         data: card,
         citations: citations,
+        providerMode: providerMode,
       );
     }
 
@@ -94,6 +109,7 @@ class CoachMessageParser {
       type: 'text',
       rawText: content,
       citations: citations,
+      providerMode: providerMode,
     );
   }
 

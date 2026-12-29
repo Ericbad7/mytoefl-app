@@ -16,6 +16,7 @@ class CoachMessageBubble extends StatefulWidget {
     required this.content,
     required this.createdAt,
     this.citations = const [],
+    this.providerMode = '',
     this.initialVote = 0,
     this.onVoteChanged,
     required this.onSpeak,
@@ -26,6 +27,7 @@ class CoachMessageBubble extends StatefulWidget {
   final String content;
   final String createdAt;
   final List<ResourceCitation> citations;
+  final String providerMode;
   final int initialVote;
   final ValueChanged<int>? onVoteChanged;
   final VoidCallback onSpeak;
@@ -217,6 +219,31 @@ class _CoachMessageBubbleState extends State<CoachMessageBubble> {
                   color: HexColor(mariner800),
                 ),
               ),
+              if (widget.providerMode.isNotEmpty) ...[
+                const SizedBox(width: 6),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                  decoration: BoxDecoration(
+                    color: widget.providerMode == 'offline'
+                        ? const Color(0xFFFFF3E0)
+                        : const Color(0xFFE8F5E9),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    widget.providerMode == 'offline'
+                        ? '📡 Hors-ligne'
+                        : '⚡ IA',
+                    style: TextStyle(
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w800,
+                      color: widget.providerMode == 'offline'
+                          ? const Color(0xFFE65100)
+                          : const Color(0xFF2E7D32),
+                    ),
+                  ),
+                ),
+              ],
               if (timeStr.isNotEmpty) ...[
                 const SizedBox(width: 6),
                 Text(

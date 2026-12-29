@@ -59,6 +59,7 @@ class _CoachTabPageState extends State<CoachTabPage> {
   String _guidedTopic = '';
   DateTime? _guidedStartedAt;
   bool _engineConfigured = false;
+  bool _lastReplyWasOffline = false;
   bool _loading = true;
   bool _sending = false;
   int _activeRequestToken = 0;
@@ -108,6 +109,10 @@ class _CoachTabPageState extends State<CoachTabPage> {
           await LearnerAnalystService.instance.analyzeLearner(persist: false);
       final engineCfg = await AiEngineClient.instance.loadConfig();
       _engineConfigured = engineCfg.isConfigured;
+      if (_engineConfigured) {
+        // Non-blocking warm-up so Render free-tier wakes before turn 1
+        AiEngineClient.instance.warmUpEngine();
+      }
       final conv = await _repo.ensureDefaultConversation();
       await _loadConversation(conv, profile: profile, mastery: mastery);
     } catch (e) {
@@ -141,6 +146,17 @@ class _CoachTabPageState extends State<CoachTabPage> {
     }
 
     final votes = await _repo.getCoachMessageVotes();
+    bool lastWasOffline = false;
+    for (final m in messages.reversed) {
+      if (!m.isUser) {
+        final parsedLast = CoachMessageParser.parse(
+          content: m.content,
+          contextTag: m.contextTag,
+        );
+        lastWasOffline = parsedLast.isOffline;
+        break;
+      }
+    }
     if (!mounted) return;
     setState(() {
       _profile = p;
@@ -149,6 +165,7 @@ class _CoachTabPageState extends State<CoachTabPage> {
       _messages = messages;
       _votes = votes;
       _activeMode = '';
+      _lastReplyWasOffline = lastWasOffline;
       _lastFailedPrompt = null;
       _loading = false;
     });
@@ -227,8 +244,11 @@ class _CoachTabPageState extends State<CoachTabPage> {
     // Ignore response if user hit "Arrêter"
     if (!mounted || reqToken != _activeRequestToken) return;
 
+    final replyMode = reply.isOnline
+        ? (_engineConfigured ? 'engine' : 'gemini')
+        : 'offline';
     final encodedMeta = CoachMessageParser.encodeMeta(
-      mode: reply.isOnline ? 'gemini' : 'offline',
+      mode: replyMode,
       structuredCard: reply.structuredCard,
       citations: reply.citations,
     );
@@ -244,8 +264,8 @@ class _CoachTabPageState extends State<CoachTabPage> {
     if (text.length >= 16) {
       final compactTopic =
           text.replaceAll(RegExp(r'\s+'), ' ').trim();
-      final topicShort = compactTopic.length > 75
-          ? '${compactTopic.substring(0, 75)}…'
+      final topicShort = compactTopic.length > 160
+          ? '${compactTopic.substring(0, 160)}…'
           : compactTopic;
       await _repo.addCoachMemoryNote(
         conversationId: convId,
@@ -259,6 +279,7 @@ class _CoachTabPageState extends State<CoachTabPage> {
     setState(() {
       _messages.add(botMsg);
       _sending = false;
+      _lastReplyWasOffline = !reply.isOnline;
       _lastFailedPrompt = (!reply.isOnline && hasOnlineConfig) ? text : null;
     });
     _scrollToBottom();
@@ -385,18 +406,17 @@ class _CoachTabPageState extends State<CoachTabPage> {
         cefrLevel: level,
         title: title,
         payloadJson: json.encode(payload),
-        evaluatorScore: 0.9,
-        blindCheckPassed: true,
-        evaluatorNotes: 'Fiche enregistrée depuis MYTOEFL Coach.',
+        evaluatorScore: 0.0,
+        blindCheckPassed: false,
+        evaluatorNotes: 'Fiche enregistrée depuis MYTOEFL Coach (en attente de validation Studio).',
         status: 'pending_review',
         createdAt: now,
       ),
     );
-    await IntelligenceRepository.instance.approveReviewItem(id);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('📚 « $title » ajoutée à tes Cours hors-ligne !'),
+        content: Text('📚 « $title » ajoutée à la file de révision (Studio).'),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -463,6 +483,7 @@ class _CoachTabPageState extends State<CoachTabPage> {
                     profile: _profile,
                     hasApiKey: hasKey,
                     isEngineConnected: _engineConfigured,
+                    lastReplyWasOffline: _lastReplyWasOffline,
                     conversationTitle:
                         _activeConversation?.title ?? 'MYTOEFL Coach',
                     priorityHint: _mastery?.weakestDomain.labelFr,
@@ -563,6 +584,7 @@ class _CoachTabPageState extends State<CoachTabPage> {
                         if (parsed.isLesson) {
                           return LessonMessageCard(
                             data: parsed.data,
+                            isOffline: parsed.isOffline,
                             onSpeakText: _speak,
                             onSaveLesson: () =>
                                 _saveLessonToLibrary(parsed.data),
@@ -577,6 +599,7 @@ class _CoachTabPageState extends State<CoachTabPage> {
                           final isAudio = parsed.type == 'audio';
                           return ExerciseMessageCard(
                             data: parsed.data,
+                            isOffline: parsed.isOffline,
                             onSpeakAudio: (s) =>
                                 _speak(s, forceLanguage: 'en-US'),
                             onStopAudio: _stopAudio,
@@ -592,6 +615,7 @@ class _CoachTabPageState extends State<CoachTabPage> {
                         if (parsed.type == 'correction') {
                           return CorrectionMessageCard(
                             data: parsed.data,
+                            isOffline: parsed.isOffline,
                             onSpeakText: _speak,
                           );
                         }
@@ -599,6 +623,7 @@ class _CoachTabPageState extends State<CoachTabPage> {
                         if (parsed.type == 'evaluation') {
                           return EvaluationMessageCard(
                             data: parsed.data,
+                            isOffline: parsed.isOffline,
                           );
                         }
 
@@ -607,6 +632,7 @@ class _CoachTabPageState extends State<CoachTabPage> {
                           content: parsed.rawText,
                           createdAt: msg.createdAt,
                           citations: parsed.citations,
+                          providerMode: parsed.providerMode,
                           initialVote: msg.id != null ? (_votes[msg.id!] ?? 0) : 0,
                           onVoteChanged: msg.id == null
                               ? null

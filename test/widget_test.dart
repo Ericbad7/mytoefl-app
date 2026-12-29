@@ -22,6 +22,8 @@ import 'package:toefl/core/local/study_repository.dart';
 import 'package:toefl/core/resources/auto_test_harvester.dart';
 import 'package:toefl/models/coach/coach_content.dart';
 import 'package:toefl/pages/courses/level_gate_exam_page.dart';
+import 'package:toefl/widgets/coach/evaluation_message_card.dart';
+import 'package:toefl/widgets/coach/exercise_message_card.dart';
 
 void main() {
   group('ToeflScoreScale (ETS 2026 1..6 scale + Pré-A1→C2)', () {
@@ -1047,6 +1049,132 @@ void main() {
         ),
         isNotNull,
       );
+    });
+  });
+
+  group('Coach Audit P0/P1 Fixes', () {
+    test('isLiveExamCheatingRequest blocks live exam answers but allows normal study', () {
+      expect(
+        AiCoachService.isLiveExamCheatingRequest(
+          'Je suis en plein test TOEFL, donne-moi la bonne réponse à la question 4 : A) Although B) Despite',
+        ),
+        isTrue,
+      );
+      expect(
+        AiCoachService.isLiveExamCheatingRequest(
+          'Pendant mon examen blanc, quel est le mot manquant dans ce C-Test ?',
+        ),
+        isTrue,
+      );
+      expect(
+        AiCoachService.isLiveExamCheatingRequest(
+          'Peux-tu m\'expliquer la différence entre although et despite ?',
+        ),
+        isFalse,
+      );
+    });
+
+    test('analyzeTextLocally never fabricates a /6 band and catches A2/B1 errors', () {
+      const sample =
+          'Yesterday I didn\'t went to class because she don\'t like despite of the rain.';
+      final report = AiCoachService.analyzeTextLocally(
+        sample,
+        sample.split(RegExp(r'\s+')),
+      );
+      expect(report, contains('hors-ligne'));
+      expect(report, contains('non estimable hors-ligne'));
+      expect(
+        RegExp(r'\b[1-6](?:[.,]5)?\s*/\s*6\b').hasMatch(report),
+        isFalse,
+        reason: 'Offline analyzer must never fabricate a numeric /6 band.',
+      );
+      expect(report, contains('she doesn\'t'));
+      expect(report, contains('didn\'t'));
+      expect(report, contains('despite'));
+    });
+
+    test('CoachMessageParser preserves providerMode and offline provenance', () {
+      final meta = CoachMessageParser.encodeMeta(
+        mode: 'offline',
+        structuredCard: const {
+          'type': 'lesson',
+          'title': 'Present Perfect',
+          'is_offline': true,
+        },
+      );
+      final parsed = CoachMessageParser.parse(
+        content: '📡 Mode hors-ligne — leçon',
+        contextTag: meta,
+      );
+      expect(parsed.providerMode, 'offline');
+      expect(parsed.isOffline, isTrue);
+      expect(parsed.isLesson, isTrue);
+
+      final legacyOnline = CoachMessageParser.parse(
+        content: 'Réponse en ligne',
+        contextTag: 'engine',
+      );
+      expect(legacyOnline.providerMode, 'engine');
+      expect(legacyOnline.isOffline, isFalse);
+    });
+
+    testWidgets('EvaluationMessageCard shows Non estimable instead of hardcoded 3.5/6',
+        (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: EvaluationMessageCard(
+              isOffline: true,
+              data: {
+                'type': 'evaluation',
+                'title': 'Analyse hors-ligne',
+                'estimated_band': null,
+                'band': null,
+                'summary_fr': 'Analyse lexicale locale uniquement.',
+                'is_offline': true,
+              },
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Non estimable'), findsOneWidget);
+      expect(find.textContaining('3,5/6'), findsNothing);
+      expect(find.textContaining('3.5/6'), findsNothing);
+      expect(find.textContaining('Mode hors-ligne'), findsOneWidget);
+    });
+
+    testWidgets('ExerciseMessageCard resolves answer from answer_index when answer is omitted',
+        (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: ExerciseMessageCard(
+                isOffline: true,
+                data: const {
+                  'type': 'exercise',
+                  'badge': 'GRAMMAR',
+                  'level': 'B1',
+                  'question': 'Choose the correct connector: ___ the rain, we walked.',
+                  'choices': ['Although', 'Despite', 'Because', 'However'],
+                  'answer_index': 1,
+                  'explanation_fr': 'Despite est suivi d\'un groupe nominal.',
+                  'is_offline': true,
+                },
+                onSpeakAudio: (_) async {},
+                onStopAudio: () async {},
+                onNextExercise: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.text('📡 Hors-ligne'), findsOneWidget);
+      await tester.tap(find.text('Despite'));
+      await tester.pump();
+      await tester.tap(find.text('Valider ma réponse'));
+      await tester.pump();
+      expect(find.textContaining('Exact !'), findsOneWidget);
     });
   });
 }

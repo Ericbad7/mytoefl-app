@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -43,6 +45,62 @@ class AiEngineClient {
 
   static const _prefBaseUrl = 'mytoefl_ai_engine_base_url';
   static const _prefToken = 'mytoefl_ai_engine_api_token';
+  static const _prefAnonLearnerId = 'mytoefl_anonymous_learner_id';
+
+  /// Returns a stable per-device anonymous learner ID (never derived from the
+  /// user's real first name, avoiding cross-user collisions on a shared server).
+  Future<String> getOrCreateAnonymousLearnerId() async {
+    final prefs = await SharedPreferences.getInstance();
+    final existing = prefs.getString(_prefAnonLearnerId);
+    if (existing != null && existing.trim().isNotEmpty) {
+      return existing;
+    }
+    final rng = Random.secure();
+    final hex = List.generate(
+      16,
+      (_) => rng.nextInt(256).toRadixString(16).padLeft(2, '0'),
+    ).join();
+    final id = 'anon-$hex';
+    await prefs.setString(_prefAnonLearnerId, id);
+    return id;
+  }
+
+  /// Fire-and-forget warm-up ping called when opening the Coach tab so Render
+  /// Free Tier cold starts (~30-50s) are absorbed before the first message.
+  Future<void> warmUpEngine() async {
+    final cfg = await loadConfig();
+    if (!cfg.isConfigured) return;
+    try {
+      await _dio.get(
+        '${cfg.baseUrl}/v1/health',
+        options: Options(
+          headers: _authHeaders(cfg.apiToken),
+          sendTimeout: const Duration(seconds: 15),
+          receiveTimeout: const Duration(seconds: 55),
+        ),
+      );
+    } catch (_) {}
+  }
+
+  /// Right-to-erasure call: purges remote learner history & telemetry on Render.
+  Future<bool> deleteRemoteLearnerData() async {
+    final cfg = await loadConfig();
+    if (!cfg.isConfigured) return false;
+    try {
+      final learnerId = await getOrCreateAnonymousLearnerId();
+      final res = await _dio.delete(
+        '${cfg.baseUrl}/v1/learner/$learnerId',
+        options: Options(
+          headers: _authHeaders(cfg.apiToken),
+          receiveTimeout: const Duration(seconds: 20),
+        ),
+      );
+      return res.statusCode == 200;
+    } catch (e) {
+      debugPrint('[AiEngineClient] DELETE /v1/learner failed: $e');
+      return false;
+    }
+  }
 
   final Dio _dio = Dio(
     BaseOptions(
@@ -194,11 +252,13 @@ class AiEngineClient {
     }
   }
 
-  /// Sends a learner turn to `POST /v1/orchestrate/turn` when the backend URL is configured.
-  /// Returns `null` if unconfigured or unreachable so callers fall back seamlessly.
+  /// Sends a learner turn + multi-turn history to `POST /v1/orchestrate/turn`
+  /// with 1 cold-start retry on Render 502/503/504 or timeout.
   Future<CoachReply?> orchestrateTurn({
     required LocalUserProfile profile,
     required String userMessage,
+    List<CoachMessage> history = const [],
+    List<String> memoryNotes = const [],
     String modeTag = '',
     List<ResourceCitation> localCitations = const [],
     String? contextHint,
@@ -206,6 +266,7 @@ class AiEngineClient {
     final cfg = await loadConfig();
     if (!cfg.isConfigured) return null;
 
+    final learnerId = await getOrCreateAnonymousLearnerId();
     final mappedIntent = switch (modeTag) {
       'lesson' || 'rule' || 'guided_session' => 'lesson',
       'exercise' || 'audio' || 'listening_quiz' => 'exercise_set',
@@ -215,35 +276,69 @@ class AiEngineClient {
       _ => null,
     };
 
+    final recentHistory = history.length > 20
+        ? history.sublist(history.length - 20)
+        : history;
+    final serializedHistory = recentHistory
+        .where((m) => m.content.trim().isNotEmpty)
+        .map((m) => {
+              'role': m.isUser ? 'user' : 'assistant',
+              'content': m.content.length > 2000
+                  ? m.content.substring(0, 2000)
+                  : m.content,
+            })
+        .toList();
+
     final enrichedMessage = (contextHint != null && contextHint.trim().isNotEmpty)
         ? '$userMessage\n\n[Contexte élève : $contextHint]'
         : userMessage;
 
-    try {
-      final res = await _dio.post(
-        '${cfg.baseUrl}/v1/orchestrate/turn',
-        options: Options(
-          headers: _authHeaders(cfg.apiToken),
-          receiveTimeout: const Duration(seconds: 35),
-        ),
-        data: {
-          'learner_id':
-              'solo-${profile.name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '_')}',
-          'name': profile.name,
-          'cefr_level': profile.level,
-          'target_band': profile.targetScore,
-          'message': enrichedMessage,
-          if (mappedIntent != null) 'requested_intent': mappedIntent,
-        },
-      );
-      if (res.statusCode == 200 && res.data is Map<String, dynamic>) {
-        return parseOrchestrateResponse(
-          res.data as Map<String, dynamic>,
-          localCitations: localCitations,
+    for (int attempt = 1; attempt <= 2; attempt++) {
+      try {
+        final res = await _dio.post(
+          '${cfg.baseUrl}/v1/orchestrate/turn',
+          options: Options(
+            headers: _authHeaders(cfg.apiToken),
+            sendTimeout: const Duration(seconds: 20),
+            receiveTimeout: const Duration(seconds: 50),
+          ),
+          data: {
+            'learner_id': learnerId,
+            'name': profile.name,
+            'cefr_level': profile.level,
+            'target_band': profile.targetScore,
+            'message': enrichedMessage,
+            'history': serializedHistory,
+            'memory_notes': memoryNotes.take(8).toList(),
+            if (mappedIntent != null) 'requested_intent': mappedIntent,
+          },
         );
+        if (res.statusCode == 200 && res.data is Map<String, dynamic>) {
+          return parseOrchestrateResponse(
+            res.data as Map<String, dynamic>,
+            localCitations: localCitations,
+          );
+        }
+        return null;
+      } on DioException catch (e) {
+        final code = e.response?.statusCode ?? 0;
+        final isRetryable = code == 502 ||
+            code == 503 ||
+            code == 504 ||
+            e.type == DioExceptionType.connectionTimeout ||
+            e.type == DioExceptionType.receiveTimeout;
+        debugPrint(
+          '[AiEngineClient] /v1/orchestrate/turn attempt $attempt failed ($code): $e',
+        );
+        if (attempt == 1 && isRetryable) {
+          await Future.delayed(const Duration(seconds: 2));
+          continue;
+        }
+        return null;
+      } catch (e) {
+        debugPrint('[AiEngineClient] Fallback local (${cfg.baseUrl}): $e');
+        return null;
       }
-    } catch (e) {
-      debugPrint('[AiEngineClient] Fallback local (${cfg.baseUrl}): $e');
     }
     return null;
   }
@@ -419,6 +514,7 @@ class AiEngineClient {
     final cfg = await loadConfig();
     if (!cfg.isConfigured) return;
     try {
+      final learnerId = await getOrCreateAnonymousLearnerId();
       await _dio.post(
         '${cfg.baseUrl}/v1/ml/signals',
         options: Options(
@@ -426,8 +522,7 @@ class AiEngineClient {
           receiveTimeout: const Duration(seconds: 10),
         ),
         data: {
-          'learner_id':
-              'solo-${profile.name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '_')}',
+          'learner_id': learnerId,
           'subskill_key': subskillKey,
           'action_type': actionType,
           'cefr_level': profile.level,

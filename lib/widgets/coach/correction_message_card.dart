@@ -9,10 +9,12 @@ class CorrectionMessageCard extends StatelessWidget {
     super.key,
     required this.data,
     required this.onSpeakText,
+    this.isOffline = false,
   });
 
   final Map<String, dynamic> data;
   final void Function(String text, {String? forceLanguage}) onSpeakText;
+  final bool isOffline;
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +49,25 @@ class CorrectionMessageCard extends StatelessWidget {
                   ),
                 ),
               ),
+              if (isOffline || data['is_offline'] == true) ...[
+                Container(
+                  margin: const EdgeInsets.only(right: 6),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF3E0),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Text(
+                    '📡 Hors-ligne',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFFE65100),
+                    ),
+                  ),
+                ),
+              ],
               if (corrected.isNotEmpty)
                 IconButton(
                   tooltip: 'Écouter la version naturelle',

@@ -39,6 +39,7 @@ class LLMProvider(ABC):
         user_prompt: str,
         temperature: float = 0.3,
         max_tokens: int = 1600,
+        history: list[dict[str, str]] | None = None,
     ) -> LLMResponse | None:
         ...
 
@@ -129,8 +130,8 @@ class GeminiProvider(LLMProvider):
                             self._resolved_model = fallback
                             continue
                         return None
-                    if r.status_code in (502, 503, 504) and attempt < 2:
-                        time.sleep(2.5 * (attempt + 1))
+                    if r.status_code in (429, 502, 503, 504) and attempt < 2:
+                        time.sleep(2.0 * (attempt + 1))
                         continue
                     if r.status_code != 200:
                         return None
@@ -160,6 +161,7 @@ class GeminiProvider(LLMProvider):
         user_prompt: str,
         temperature: float = 0.3,
         max_tokens: int = 1600,
+        history: list[dict[str, str]] | None = None,
     ) -> LLMResponse | None:
         if not self.is_available():
             return None
@@ -171,9 +173,25 @@ class GeminiProvider(LLMProvider):
             gen_cfg["responseMimeType"] = "application/json"
             if '"overall_band"' in user_prompt and '"label_fr"' in user_prompt:
                 gen_cfg["responseSchema"] = self._FLUTTER_RUBRIC_SCHEMA
+        contents: list[dict[str, Any]] = []
+        for turn in (history or [])[-20:]:
+            txt = str(turn.get("content", "")).strip()
+            if not txt:
+                continue
+            g_role = "model" if turn.get("role") == "assistant" else "user"
+            if not contents and g_role != "user":
+                continue
+            if contents and contents[-1]["role"] == g_role:
+                contents[-1]["parts"].append({"text": txt})
+            else:
+                contents.append({"role": g_role, "parts": [{"text": txt}]})
+        if contents and contents[-1]["role"] == "user":
+            contents[-1]["parts"].append({"text": user_prompt})
+        else:
+            contents.append({"role": "user", "parts": [{"text": user_prompt}]})
         payload = {
             "systemInstruction": {"parts": [{"text": system_prompt}]},
-            "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+            "contents": contents,
             "generationConfig": gen_cfg,
         }
         return self._post_gemini(payload, timeout=25.0)
@@ -227,9 +245,21 @@ class OpenAIProvider(LLMProvider):
         user_prompt: str,
         temperature: float = 0.3,
         max_tokens: int = 1600,
+        history: list[dict[str, str]] | None = None,
     ) -> LLMResponse | None:
         if not self.is_available():
             return None
+        messages: list[dict[str, str]] = [{"role": "system", "content": system_prompt}]
+        for turn in (history or [])[-20:]:
+            txt = str(turn.get("content", "")).strip()
+            if txt:
+                messages.append(
+                    {
+                        "role": "assistant" if turn.get("role") == "assistant" else "user",
+                        "content": txt,
+                    }
+                )
+        messages.append({"role": "user", "content": user_prompt})
         try:
             with httpx.Client(timeout=20.0) as client:
                 r = client.post(
@@ -242,10 +272,7 @@ class OpenAIProvider(LLMProvider):
                         "model": self.model,
                         "temperature": temperature,
                         "max_tokens": max_tokens,
-                        "messages": [
-                            {"role": "system", "content": system_prompt},
-                            {"role": "user", "content": user_prompt},
-                        ],
+                        "messages": messages,
                     },
                 )
                 if r.status_code != 200:
@@ -281,9 +308,21 @@ class OllamaProvider(LLMProvider):
         user_prompt: str,
         temperature: float = 0.3,
         max_tokens: int = 1600,
+        history: list[dict[str, str]] | None = None,
     ) -> LLMResponse | None:
         if not self.is_available():
             return None
+        messages: list[dict[str, str]] = [{"role": "system", "content": system_prompt}]
+        for turn in (history or [])[-20:]:
+            txt = str(turn.get("content", "")).strip()
+            if txt:
+                messages.append(
+                    {
+                        "role": "assistant" if turn.get("role") == "assistant" else "user",
+                        "content": txt,
+                    }
+                )
+        messages.append({"role": "user", "content": user_prompt})
         try:
             with httpx.Client(timeout=25.0) as client:
                 r = client.post(
@@ -292,10 +331,7 @@ class OllamaProvider(LLMProvider):
                         "model": self.model,
                         "stream": False,
                         "options": {"temperature": temperature, "num_predict": max_tokens},
-                        "messages": [
-                            {"role": "system", "content": system_prompt},
-                            {"role": "user", "content": user_prompt},
-                        ],
+                        "messages": messages,
                     },
                 )
                 if r.status_code != 200:
@@ -347,6 +383,7 @@ class ProviderRegistry:
         temperature: float = 0.3,
         max_tokens: int = 1600,
         exclude_provider: str | None = None,
+        history: list[dict[str, str]] | None = None,
     ) -> LLMResponse | None:
         for provider in self.providers:
             if exclude_provider and provider.name == exclude_provider:
@@ -358,6 +395,7 @@ class ProviderRegistry:
                 user_prompt=user_prompt,
                 temperature=temperature,
                 max_tokens=max_tokens,
+                history=history,
             )
             if res is not None:
                 return res

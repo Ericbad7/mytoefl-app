@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:toefl/core/ai/ai_engine_client.dart';
 import 'package:toefl/core/local/study_repository.dart';
 import 'package:toefl/models/coach/coach_conversation.dart';
 import 'package:toefl/utils/colors.dart';
@@ -65,6 +66,41 @@ class _CoachHistorySheetState extends State<_CoachHistorySheet> {
     final conv = await _repo.createCoachConversation();
     if (!mounted) return;
     Navigator.pop(context, conv);
+  }
+
+  Future<void> _clearAllHistory() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Tout effacer ?'),
+        content: const Text(
+          'Toutes vos conversations Coach, notes de mémoire, votes et brouillons seront supprimés définitivement (et purgés du serveur IA si configuré).',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Annuler'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red.shade700,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Tout effacer'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    await _repo.clearAllCoachData();
+    // Best-effort remote erasure on Render AI Engine
+    try {
+      await AiEngineClient.instance.deleteRemoteLearnerData();
+    } catch (_) {}
+    final fresh = await _repo.ensureDefaultConversation();
+    if (!mounted) return;
+    Navigator.pop(context, fresh);
   }
 
   Future<void> _rename(CoachConversation conv) async {
@@ -162,6 +198,16 @@ class _CoachHistorySheetState extends State<_CoachHistorySheet> {
                         fontWeight: FontWeight.w800,
                         color: HexColor(neutral90),
                       ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Tout effacer (historique & mémoire)',
+                    onPressed: _conversations.isEmpty ? null : _clearAllHistory,
+                    icon: Icon(
+                      Icons.delete_sweep_outlined,
+                      color: _conversations.isEmpty
+                          ? HexColor(neutral50)
+                          : Colors.red.shade700,
                     ),
                   ),
                   ElevatedButton.icon(

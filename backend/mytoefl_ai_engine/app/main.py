@@ -16,7 +16,19 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 
 from app.config import EngineSettings, get_settings
-from app.db.models import ContentQualityReview, create_session_factory
+from app.db.models import (
+    AiEvaluation,
+    ContentQualityReview,
+    ExerciseAttempt,
+    LearnerProfile,
+    LearningObjective,
+    LearningSession,
+    LearningSignal,
+    MistakeLog,
+    SkillMastery,
+    StudyPlan,
+    create_session_factory,
+)
 from app.providers.llm_provider import ProviderRegistry
 from app.schemas.api_models import (
     AdaptPlanRequest,
@@ -59,7 +71,7 @@ def create_app(
         CORSMiddleware,
         allow_origins=["*"],
         allow_credentials=False,
-        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type"],
     )
 
@@ -149,7 +161,35 @@ def create_app(
             target_band=body.target_band,
             name=body.name,
             requested_intent=body.requested_intent,
+            history=[t.model_dump() for t in body.history],
+            memory_notes=body.memory_notes,
         )
+
+    @app.delete("/v1/learner/{learner_id}", dependencies=[Depends(verify_auth_and_rate)])
+    def delete_learner_data(
+        learner_id: str,
+        db: Session = Depends(get_db),
+    ) -> dict[str, Any]:
+        """Right-to-erasure endpoint: purges all stored data & telemetry for a learner."""
+        deleted = 0
+        for model in (
+            LearningSignal,
+            AiEvaluation,
+            StudyPlan,
+            LearningSession,
+            MistakeLog,
+            ExerciseAttempt,
+            LearningObjective,
+            SkillMastery,
+            LearnerProfile,
+        ):
+            deleted += (
+                db.query(model)
+                .filter(model.learner_id == learner_id)
+                .delete(synchronize_session=False)
+            )
+        db.commit()
+        return {"learner_id": learner_id, "deleted_rows": deleted, "status": "deleted"}
 
     @app.post("/v1/content/generate-unit", dependencies=[Depends(verify_auth_and_rate)])
     def generate_unit(

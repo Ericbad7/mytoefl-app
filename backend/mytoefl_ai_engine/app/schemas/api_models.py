@@ -15,6 +15,11 @@ class LearnerAnalyzeRequest(BaseModel):
     exam_date_iso: str = Field(default="", max_length=32)
 
 
+class ChatTurnItem(BaseModel):
+    role: str = Field(..., pattern="^(user|assistant)$")
+    content: str = Field(..., min_length=1, max_length=2500)
+
+
 class OrchestrateTurnRequest(BaseModel):
     learner_id: str = Field(..., min_length=1, max_length=64)
     message: str = Field(..., min_length=1, max_length=4000)
@@ -22,6 +27,8 @@ class OrchestrateTurnRequest(BaseModel):
     cefr_level: str | None = None
     target_band: float | None = Field(default=None, ge=1.0, le=6.0)
     requested_intent: str | None = None
+    history: list[ChatTurnItem] = Field(default_factory=list, max_length=24)
+    memory_notes: list[str] = Field(default_factory=list, max_length=10)
 
 
 class GenerateUnitRequest(BaseModel):
