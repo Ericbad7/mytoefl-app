@@ -1,204 +1,773 @@
 {
   "reading": {
+    "complete_the_words": [
+      {
+        "id": "ct-s1-1",
+        "task_type": "Complete the Words",
+        "level": "B1",
+        "stage": "stage1",
+        "title": "Campus Bike Repair Station",
+        "passage_masked": "The university recently installed a free bicycle repair station beside the student union. Cyclists (1) c__ borrow (2) stu___ wrenches, (3) a__ pumps, (4) a__ spare (5) pat____ whenever (6) th__ encounter (7) mi___ mechanical (8) prob____. Every Tuesday (9) afte_____, trained (10) stu____ mechanics volunteer outside the workshop to guide beginners through simple brake adjustments.",
+        "passage_full": "The university recently installed a free bicycle repair station beside the student union. Cyclists can borrow sturdy wrenches, air pumps, and spare patches whenever they encounter minor mechanical problems. Every Tuesday afternoon, trained student mechanics volunteer outside the workshop to guide beginners through simple brake adjustments.",
+        "blanks": [
+          {
+            "index": 1,
+            "prefix": "c",
+            "missing": "an",
+            "full": "can",
+            "length": 3
+          },
+          {
+            "index": 2,
+            "prefix": "stu",
+            "missing": "rdy",
+            "full": "sturdy",
+            "length": 6
+          },
+          {
+            "index": 3,
+            "prefix": "a",
+            "missing": "ir",
+            "full": "air",
+            "length": 3
+          },
+          {
+            "index": 4,
+            "prefix": "a",
+            "missing": "nd",
+            "full": "and",
+            "length": 3
+          },
+          {
+            "index": 5,
+            "prefix": "pat",
+            "missing": "ches",
+            "full": "patches",
+            "length": 7
+          },
+          {
+            "index": 6,
+            "prefix": "th",
+            "missing": "ey",
+            "full": "they",
+            "length": 4
+          },
+          {
+            "index": 7,
+            "prefix": "mi",
+            "missing": "nor",
+            "full": "minor",
+            "length": 5
+          },
+          {
+            "index": 8,
+            "prefix": "prob",
+            "missing": "lems",
+            "full": "problems",
+            "length": 8
+          },
+          {
+            "index": 9,
+            "prefix": "afte",
+            "missing": "rnoon",
+            "full": "afternoon",
+            "length": 9
+          },
+          {
+            "index": 10,
+            "prefix": "stu",
+            "missing": "dent",
+            "full": "student",
+            "length": 7
+          }
+        ],
+        "explanation": "Format officiel ETS 2026 : 1re phrase intacte, 10 blancs (1 mot sur 2, moitié supprimée)."
+      },
+      {
+        "id": "ct-s1-2",
+        "task_type": "Complete the Words",
+        "level": "B1",
+        "stage": "stage1",
+        "title": "Urban Pollinator Corridors",
+        "passage_masked": "Many cities are planting narrow strips of native flowers along busy commuter roads. These (1) gr___ corridors (2) con____ isolated (3) pa___ so (4) butte______ and (5) soli____ bees (6) c__ travel (7) saf___ between (8) nes____ sites. (9) Bec____ native (10) pla___ require very little irrigation during dry summers, municipal crews also save money on routine maintenance.",
+        "passage_full": "Many cities are planting narrow strips of native flowers along busy commuter roads. These green corridors connect isolated parks so butterflies and solitary bees can travel safely between nesting sites. Because native plants require very little irrigation during dry summers, municipal crews also save money on routine maintenance.",
+        "blanks": [
+          {
+            "index": 1,
+            "prefix": "gr",
+            "missing": "een",
+            "full": "green",
+            "length": 5
+          },
+          {
+            "index": 2,
+            "prefix": "con",
+            "missing": "nect",
+            "full": "connect",
+            "length": 7
+          },
+          {
+            "index": 3,
+            "prefix": "pa",
+            "missing": "rks",
+            "full": "parks",
+            "length": 5
+          },
+          {
+            "index": 4,
+            "prefix": "butte",
+            "missing": "rflies",
+            "full": "butterflies",
+            "length": 11
+          },
+          {
+            "index": 5,
+            "prefix": "soli",
+            "missing": "tary",
+            "full": "solitary",
+            "length": 8
+          },
+          {
+            "index": 6,
+            "prefix": "c",
+            "missing": "an",
+            "full": "can",
+            "length": 3
+          },
+          {
+            "index": 7,
+            "prefix": "saf",
+            "missing": "ely",
+            "full": "safely",
+            "length": 6
+          },
+          {
+            "index": 8,
+            "prefix": "nes",
+            "missing": "ting",
+            "full": "nesting",
+            "length": 7
+          },
+          {
+            "index": 9,
+            "prefix": "Bec",
+            "missing": "ause",
+            "full": "Because",
+            "length": 7
+          },
+          {
+            "index": 10,
+            "prefix": "pla",
+            "missing": "nts",
+            "full": "plants",
+            "length": 6
+          }
+        ],
+        "explanation": "Format officiel ETS 2026 : repère la classe grammaticale (nom, verbe, adjectif, mot-outil) et les accords."
+      },
+      {
+        "id": "ct-s2s-1",
+        "task_type": "Complete the Words",
+        "level": "B2",
+        "stage": "stage2_standard",
+        "title": "Digital Archive Preservation",
+        "passage_masked": "Historical libraries face unexpected challenges when transferring fragile paper records into digital collections. Although (1) opt____ scanners (2) cap____ fragile (3) handw______ accurately, (4) elect_____ files (5) deg____ rapidly (6) when____ storage (7) for____ become (8) obso____. Archivists (9) ther_____ schedule (10) reg____ migrations onto newer servers to guarantee reliable access for future researchers.",
+        "passage_full": "Historical libraries face unexpected challenges when transferring fragile paper records into digital collections. Although optical scanners capture fragile handwriting accurately, electronic files degrade rapidly whenever storage formats become obsolete. Archivists therefore schedule regular migrations onto newer servers to guarantee reliable access for future researchers.",
+        "blanks": [
+          {
+            "index": 1,
+            "prefix": "opt",
+            "missing": "ical",
+            "full": "optical",
+            "length": 7
+          },
+          {
+            "index": 2,
+            "prefix": "cap",
+            "missing": "ture",
+            "full": "capture",
+            "length": 7
+          },
+          {
+            "index": 3,
+            "prefix": "handw",
+            "missing": "riting",
+            "full": "handwriting",
+            "length": 11
+          },
+          {
+            "index": 4,
+            "prefix": "elect",
+            "missing": "ronic",
+            "full": "electronic",
+            "length": 10
+          },
+          {
+            "index": 5,
+            "prefix": "deg",
+            "missing": "rade",
+            "full": "degrade",
+            "length": 7
+          },
+          {
+            "index": 6,
+            "prefix": "when",
+            "missing": "ever",
+            "full": "whenever",
+            "length": 8
+          },
+          {
+            "index": 7,
+            "prefix": "for",
+            "missing": "mats",
+            "full": "formats",
+            "length": 7
+          },
+          {
+            "index": 8,
+            "prefix": "obso",
+            "missing": "lete",
+            "full": "obsolete",
+            "length": 8
+          },
+          {
+            "index": 9,
+            "prefix": "ther",
+            "missing": "efore",
+            "full": "therefore",
+            "length": 9
+          },
+          {
+            "index": 10,
+            "prefix": "reg",
+            "missing": "ular",
+            "full": "regular",
+            "length": 7
+          }
+        ],
+        "explanation": "C-Test B2 : formes verbales au présent simple, adverbes (-ly) et mots-outils."
+      },
+      {
+        "id": "ct-s2s-2",
+        "task_type": "Complete the Words",
+        "level": "B2",
+        "stage": "stage2_standard",
+        "title": "Acoustic Design in Lecture Halls",
+        "passage_masked": "Modern architects pay close attention to sound reflection when designing large university auditoriums. Smooth (1) conc____ walls (2) bou___ voices (3) unev____ across (4) dis____ rows, (5) for____ listeners (6) t_ concentrate (7) har___ during (8) len____ seminars. (9) Insta_____ perforated (10) woo___ panels along upper balconies absorbs excess echoes without dimming the clarity of the speaker.",
+        "passage_full": "Modern architects pay close attention to sound reflection when designing large university auditoriums. Smooth concrete walls bounce voices unevenly across distant rows, forcing listeners to concentrate harder during lengthy seminars. Installing perforated wooden panels along upper balconies absorbs excess echoes without dimming the clarity of the speaker.",
+        "blanks": [
+          {
+            "index": 1,
+            "prefix": "conc",
+            "missing": "rete",
+            "full": "concrete",
+            "length": 8
+          },
+          {
+            "index": 2,
+            "prefix": "bou",
+            "missing": "nce",
+            "full": "bounce",
+            "length": 6
+          },
+          {
+            "index": 3,
+            "prefix": "unev",
+            "missing": "enly",
+            "full": "unevenly",
+            "length": 8
+          },
+          {
+            "index": 4,
+            "prefix": "dis",
+            "missing": "tant",
+            "full": "distant",
+            "length": 7
+          },
+          {
+            "index": 5,
+            "prefix": "for",
+            "missing": "cing",
+            "full": "forcing",
+            "length": 7
+          },
+          {
+            "index": 6,
+            "prefix": "t",
+            "missing": "o",
+            "full": "to",
+            "length": 2
+          },
+          {
+            "index": 7,
+            "prefix": "har",
+            "missing": "der",
+            "full": "harder",
+            "length": 6
+          },
+          {
+            "index": 8,
+            "prefix": "len",
+            "missing": "gthy",
+            "full": "lengthy",
+            "length": 7
+          },
+          {
+            "index": 9,
+            "prefix": "Insta",
+            "missing": "lling",
+            "full": "Installing",
+            "length": 10
+          },
+          {
+            "index": 10,
+            "prefix": "woo",
+            "missing": "den",
+            "full": "wooden",
+            "length": 6
+          }
+        ],
+        "explanation": "C-Test B2 : accord sujet-verbe au pluriel et syntaxe des propositions participiales."
+      },
+      {
+        "id": "ct-s2a-1",
+        "task_type": "Complete the Words",
+        "level": "C1",
+        "stage": "stage2_advanced",
+        "title": "Thermal Regulation in Termite Mounds",
+        "passage_masked": "Certain African termite species construct towering earthen mounds that maintain remarkably stable interior temperatures. Rather (1) th__ relying (2) o_ deep (3) under______ cooling (4) cham____, these (5) struc_____ harness (6) sub___ daytime (7) wi___ through (8) por___ outer (9) wa___. Air (10) circu_____ continuously along internal chimneys, expelling stale carbon dioxide while drawing fresh oxygen toward the subterranean fungus gardens.",
+        "passage_full": "Certain African termite species construct towering earthen mounds that maintain remarkably stable interior temperatures. Rather than relying on deep underground cooling chambers, these structures harness subtle daytime winds through porous outer walls. Air circulates continuously along internal chimneys, expelling stale carbon dioxide while drawing fresh oxygen toward the subterranean fungus gardens.",
+        "blanks": [
+          {
+            "index": 1,
+            "prefix": "th",
+            "missing": "an",
+            "full": "than",
+            "length": 4
+          },
+          {
+            "index": 2,
+            "prefix": "o",
+            "missing": "n",
+            "full": "on",
+            "length": 2
+          },
+          {
+            "index": 3,
+            "prefix": "under",
+            "missing": "ground",
+            "full": "underground",
+            "length": 11
+          },
+          {
+            "index": 4,
+            "prefix": "cham",
+            "missing": "bers",
+            "full": "chambers",
+            "length": 8
+          },
+          {
+            "index": 5,
+            "prefix": "struc",
+            "missing": "tures",
+            "full": "structures",
+            "length": 10
+          },
+          {
+            "index": 6,
+            "prefix": "sub",
+            "missing": "tle",
+            "full": "subtle",
+            "length": 6
+          },
+          {
+            "index": 7,
+            "prefix": "wi",
+            "missing": "nds",
+            "full": "winds",
+            "length": 5
+          },
+          {
+            "index": 8,
+            "prefix": "por",
+            "missing": "ous",
+            "full": "porous",
+            "length": 6
+          },
+          {
+            "index": 9,
+            "prefix": "wa",
+            "missing": "lls",
+            "full": "walls",
+            "length": 5
+          },
+          {
+            "index": 10,
+            "prefix": "circu",
+            "missing": "lates",
+            "full": "circulates",
+            "length": 10
+          }
+        ],
+        "explanation": "C-Test C1 : lexique scientifique précis et connecteurs logiques (Rather than, through, while)."
+      },
+      {
+        "id": "ct-s2a-2",
+        "task_type": "Complete the Words",
+        "level": "C1",
+        "stage": "stage2_advanced",
+        "title": "Early Marine Chronometers",
+        "passage_masked": "Before the eighteenth century, ocean navigators struggled to determine their exact longitude during extended voyages. Traditional (1) pend____ clocks (2) fai___ aboard (3) rol____ vessels (4) bec____ fluctuating (5) humi____ and (6) sh__ motion (7) const_____ altered (8) th___ pace. (9) B_ inventing (10) bala____ brass springs that resisted temperature swings, skilled clockmakers enabled sailors to chart distant coastlines accurately.",
+        "passage_full": "Before the eighteenth century, ocean navigators struggled to determine their exact longitude during extended voyages. Traditional pendulum clocks failed aboard rolling vessels because fluctuating humidity and ship motion constantly altered their pace. By inventing balanced brass springs that resisted temperature swings, skilled clockmakers enabled sailors to chart distant coastlines accurately.",
+        "blanks": [
+          {
+            "index": 1,
+            "prefix": "pend",
+            "missing": "ulum",
+            "full": "pendulum",
+            "length": 8
+          },
+          {
+            "index": 2,
+            "prefix": "fai",
+            "missing": "led",
+            "full": "failed",
+            "length": 6
+          },
+          {
+            "index": 3,
+            "prefix": "rol",
+            "missing": "ling",
+            "full": "rolling",
+            "length": 7
+          },
+          {
+            "index": 4,
+            "prefix": "bec",
+            "missing": "ause",
+            "full": "because",
+            "length": 7
+          },
+          {
+            "index": 5,
+            "prefix": "humi",
+            "missing": "dity",
+            "full": "humidity",
+            "length": 8
+          },
+          {
+            "index": 6,
+            "prefix": "sh",
+            "missing": "ip",
+            "full": "ship",
+            "length": 4
+          },
+          {
+            "index": 7,
+            "prefix": "const",
+            "missing": "antly",
+            "full": "constantly",
+            "length": 10
+          },
+          {
+            "index": 8,
+            "prefix": "th",
+            "missing": "eir",
+            "full": "their",
+            "length": 5
+          },
+          {
+            "index": 9,
+            "prefix": "B",
+            "missing": "y",
+            "full": "By",
+            "length": 2
+          },
+          {
+            "index": 10,
+            "prefix": "bala",
+            "missing": "nced",
+            "full": "balanced",
+            "length": 8
+          }
+        ],
+        "explanation": "C-Test C1 : temps du passé (failed, altered, enabled), prépositions et lexique technique."
+      }
+    ],
     "stage1": [
       {
         "id": "r-s1-1",
         "task_type": "Read in Daily Life",
-        "title": "Campus Shuttle Schedule Update",
-        "passage": "From: Campus Transportation Office\nSubject: Winter Break Shuttle Hours\n\nStarting Monday, December 21, the Blue Line campus shuttle will operate every 30 minutes instead of every 15 minutes. Evening service will end at 8:00 p.m. rather than 11:00 p.m. Students living in North Hall who have late laboratory shifts may request a free rideshare voucher through the Student Portal at least 2 hours in advance.",
-        "question": "Who is eligible for a free rideshare voucher during winter break?",
+        "title": "West Wing Study Locker Renewal",
+        "passage": "From: Library Facilities Desk\nSubject: Summer Locker Renewal\n\nCurrent West Wing study lockers expire on Friday, May 16 at 5:00 p.m. Students enrolled in summer courses may retain their assigned locker without clearing it, provided they register their locker number at the second-floor desk before Wednesday noon. Portal renewal requests and housing forms are no longer accepted under the new keycard system. Unclaimed lockers will be emptied on Monday morning, and their contents will be stored at Campus Security for ten days.",
+        "question": "What must a student do to retain a West Wing locker for the summer term?",
         "choices": [
-          "All students riding the Blue Line after 5:00 p.m.",
-          "North Hall residents with late lab shifts who request it 2 hours ahead",
-          "Any student whose shuttle is delayed by 15 minutes",
-          "Graduate students living off campus"
+          "Submit a signed summer housing form to Facilities before Friday noon",
+          "Register the locker number at the second-floor desk before Wednesday noon",
+          "Request a renewed keycard sticker through the portal before Tuesday noon",
+          "Verify summer enrollment at the circulation counter before Thursday noon"
         ],
-        "answer": "North Hall residents with late lab shifts who request it 2 hours ahead",
-        "explanation": "L'annonce précise deux conditions : résider à North Hall avec un labo tardif et faire la demande au moins 2 heures avant."
+        "answer": "Register the locker number at the second-floor desk before Wednesday noon",
+        "explanation": "L'avis précise qu'il faut enregistrer son numéro de casier au bureau du 2e étage avant mercredi midi."
       },
       {
         "id": "r-s1-2",
-        "task_type": "Complete the Words",
-        "title": "Urban Microclimates",
-        "passage": "Asphalt roads absorb solar heat throughout the afternoon and release it slowly after sunset. Consequently, dense metropolitan districts often remain several degrees warmer than surrounding rural areas—a phenomenon known as the urban heat island effect. Planting street trees can signifi_____ reduce peak summer temperatures.",
-        "question": "Which word correctly completes 'signifi_____' in context?",
+        "task_type": "Read in Daily Life",
+        "title": "Campus Bike-Share Dock Upgrade",
+        "passage": "Notice to Campus Riders:\n\nFrom Monday, April 7 through Thursday evening, technicians will upgrade power cables at the Science Hall bike rack. Standard pedal bikes remain available there, but electric bikes cannot be checked out or returned until Friday morning. Riders who accidentally leave an electric bike at an offline stall will incur a $15 retrieval charge unless they transfer it to the Library Plaza dock within twenty minutes.",
+        "question": "How can a rider avoid the $15 charge after leaving an e-bike at Science Hall?",
         "choices": [
-          "significant",
-          "significantly",
-          "significance",
-          "signify"
+          "Submit a timestamped photo of the dock through the campus rider app",
+          "Report the offline stall by phone to Facilities within thirty minutes",
+          "Leave the bike keycard receipt at the South Gate desk before closing",
+          "Move the electric bike to the Library Plaza rack within twenty minutes"
         ],
-        "answer": "significantly",
-        "explanation": "Devant le verbe 'reduce', il faut un adverbe en -ly → 'significantly'."
+        "answer": "Move the electric bike to the Library Plaza rack within twenty minutes",
+        "explanation": "L'avis indique que les frais de 15 $ sont évités en déplaçant le vélo vers la station Library Plaza dans les vingt minutes."
       },
       {
         "id": "r-s1-3",
-        "task_type": "Read an Academic Passage",
-        "title": "Bioluminescence in Deep-Sea Organisms",
-        "passage": "Below 200 meters in the ocean, sunlight becomes too faint to support photosynthesis. In this twilight zone, more than 75 percent of marine animals produce their own light through bioluminescence—a chemical reaction involving a light-emitting molecule called luciferin. While some species use glowing lures to attract prey, others emit brief flashes to startle predators or blend into the dim light filtering from above.",
-        "question": "According to the passage, why do some deep-sea animals produce brief flashes of light?",
+        "task_type": "Read in Daily Life",
+        "title": "Student Theater Ticket Exchange",
+        "passage": "Dear Ticket Holder,\n\nBecause the campus theater added a Sunday afternoon matinee of The Glass Harbor, patrons holding Saturday night seats may switch performances at no charge. All exchanges are processed solely through the Box Office phone line before 4:00 p.m. on Friday; in-person window swaps and email requests cannot be handled during stage rehearsals. Student-discount seats may only be reassigned to another guest carrying a university ID.",
+        "question": "How must a patron arrange a free exchange from Saturday night to Sunday?",
         "choices": [
-          "To support underwater photosynthesis",
-          "To startle predators",
-          "To raise the temperature of the water",
-          "To measure ocean depth"
+          "Call the Box Office phone line before 4:00 p.m. on Friday",
+          "Visit the Box Office window before 4:00 p.m. on Saturday",
+          "Email the theater reservation desk before noon on Friday",
+          "Submit the seat exchange form on the student arts portal"
         ],
-        "answer": "To startle predators",
-        "explanation": "Le texte indique explicitement : 'others emit brief flashes to startle predators'."
+        "answer": "Call the Box Office phone line before 4:00 p.m. on Friday",
+        "explanation": "Tous les échanges passent uniquement par la ligne téléphonique du Box Office avant vendredi 16h (ni guichet ni email)."
       },
       {
         "id": "r-s1-4",
-        "task_type": "Read in Daily Life",
-        "title": "Campus Dining Hall Menu Survey",
-        "passage": "Dear Students, Dining Services is redesigning next semester's evening menu. Students who complete the 5-minute online survey before October 15 will automatically receive a $10 café credit. Dietary requests for vegetarian or gluten-free stations should be noted in Section 3.",
-        "question": "How can a student receive a $10 café credit?",
+        "task_type": "Read an Academic Passage",
+        "title": "Re-dating the Lake Varna Boats",
+        "passage": "In 2018, archaeologists uncovered three intact wooden fishing boats buried in the silty bed of Lake Varna. Initial field reports assigned the vessels to the fourth century BCE based on bronze hooks recovered inside one hull. Later, however, researchers examined the chemical composition of the pine-tar pitch sealing the seams and matched it to trade kilns operating only after 200 BCE. Because tree-ring charts for that coastal region remain incomplete, the pitch residue became the decisive evidence that the fishermen had simply kept older heirloom hooks aboard newer boats.",
+        "question": "What evidence led researchers to assign a later date to the Lake Varna boats?",
         "choices": [
-          "By eating at the dining hall five times",
-          "By completing the online survey before October 15",
-          "By requesting a gluten-free meal in person",
-          "By volunteering at Dining Services next semester"
+          "Radiocarbon tests run on freshwater shells embedded in the silt",
+          "Regional tree-ring records matched against the cedar hull planks",
+          "Chemical analysis of pine-tar pitch used to seal the hull seams",
+          "Written harbor customs logs listing local fishing-fleet repairs"
         ],
-        "answer": "By completing the online survey before October 15",
-        "explanation": "L'email précise : 'Students who complete the 5-minute online survey before October 15 will automatically receive a $10 café credit'."
+        "answer": "Chemical analysis of pine-tar pitch used to seal the hull seams",
+        "explanation": "Les séries dendrochronologiques locales étant incomplètes, c'est l'analyse chimique du brai de pin scellant les jointures qui a fourni la preuve décisive."
       },
       {
         "id": "r-s1-5",
-        "task_type": "Complete the Words",
-        "title": "Public Transit Efficiency",
-        "passage": "Dedicated bus lanes allow commuters to bypass peak traffic jams, making public transport a far more attrac____ option for daily travel.",
-        "question": "Which word accurately completes 'attrac____' in context?",
-        "choices": ["attract", "attractive", "attraction", "attractively"],
-        "answer": "attractive",
-        "explanation": "Devant le nom 'option', il faut l'adjectif 'attractive'."
+        "task_type": "Read an Academic Passage",
+        "title": "Comparing Two Coastal Rice Trials",
+        "passage": "Brackish water creeping inland across parts of the Mekong Delta has reduced yields of standard rice strains. During a three-year cooperative trial, agronomists tested two experimental lines: Delta-4 and Coastal-9. Delta-4 withstood higher peak salt levels during dry-season tides, whereas Coastal-9 ripened three weeks sooner. Although farmers in southern plots favored Coastal-9 for its speed, farmers in the northern plots chose Delta-4 for the next planting season because its stiffer stalks resisted autumn windstorms better, preventing grain loss before harvest.",
+        "question": "Why did farmers in the northern plots select Delta-4 for the following season?",
+        "choices": [
+          "Its kernels brought higher export prices at regional markets",
+          "Its shorter growing cycle avoided early monsoon river floods",
+          "Its roots required less freshwater irrigation in dry winters",
+          "Its stiffer stalks withstood autumn windstorms before harvest"
+        ],
+        "answer": "Its stiffer stalks withstood autumn windstorms before harvest",
+        "explanation": "Les agriculteurs des parcelles du nord ont choisi Delta-4 en raison de ses tiges plus rigides résistant mieux aux tempêtes d'automne."
       },
       {
         "id": "r-s1-6",
         "task_type": "Read an Academic Passage",
-        "title": "Pollinator Diversity in Agriculture",
-        "passage": "Although managed honeybee hives receive most public attention, wild solitary bees actually pollinate crops such as blueberries and apples with greater efficiency per visit. Because wild bees forage in cooler, windier conditions than honeybees, planting narrow strips of native wildflowers along farm borders stabilizes harvest yields during unpredictable springs.",
-        "question": "Why are wild solitary bees particularly valuable during unpredictable springs?",
+        "title": "High-Altitude Meadow Pollination Study",
+        "passage": "Botanists working in high-altitude European meadows wanted to measure how daytime insects and nighttime visitors share pollination duties across cool alpine summers. In a field study in Tyrol, researchers placed fine mesh cages over clover plots either during daylight hours or overnight. Although noctuid moths visited blossoms regularly after sunset, seed counts showed that plots open only at night produced barely twelve percent as many seeds as daytime plots; the moths fed on nectar without contacting the deeper pollen anthers.",
+        "question": "What did the Tyrol mesh-cage study conclude about nighttime moths?",
         "choices": [
-          "They produce twice as much honey as managed hives",
-          "They continue foraging in cooler and windier weather than honeybees",
-          "They prevent wildflowers from growing along farm borders",
-          "They only pollinate crops in summer heat"
+          "They drank nectar while transferring very little pollen to flowers",
+          "They generated nearly half of the meadow's annual clover seeds",
+          "They avoided clover plots whenever overnight air fell near zero",
+          "They drove daytime bumblebees away from uncovered flower beds"
         ],
-        "answer": "They continue foraging in cooler and windier weather than honeybees",
-        "explanation": "Le texte précise : 'wild bees forage in cooler, windier conditions than honeybees'."
+        "answer": "They drank nectar while transferring very little pollen to flowers",
+        "explanation": "Les parcelles ouvertes uniquement la nuit n'ont produit que 12 % des graines car les papillons de nuit buvaient le nectar sans toucher les anthères."
       }
     ],
     "stage2_standard": [
       {
         "id": "r-s2s-1",
         "task_type": "Read in Daily Life",
-        "title": "Library Book Return Policy",
-        "passage": "Standard loans last 21 days and renew automatically twice unless another patron places a hold on the item. Overdue fines are waived for the first three days; after that, a fee of $0.50 per day applies.",
-        "question": "When will a standard book NOT renew automatically?",
+        "title": "Campus Print Balance Policy",
+        "passage": "Student IT Update:\n\nEach full-time student receives a $25 free print allowance in September. Unused free credit rolls over into the spring term but expires on June 30. Funds added personally with a debit card remain valid through the following summer session, after which any balance above $10 automatically converts into campus bookstore credit rather than a cash refund. Students graduating in May may request a direct card refund at the Bursar's Office before Commencement.",
+        "question": "What happens after the summer session to a $15 balance added with a debit card?",
         "choices": [
-          "After 14 days",
-          "If another user has placed a hold on it",
-          "During the first three overdue days",
-          "If the book was borrowed online"
+          "It remains on the print account until the student graduates",
+          "It transfers automatically into campus bookstore credit",
+          "It expires on June 30 alongside unused free print funds",
+          "It is refunded to the debit card by the IT help desk"
         ],
-        "answer": "If another user has placed a hold on it",
-        "explanation": "'unless another patron places a hold on the item' indique la condition qui bloque le renouvellement."
+        "answer": "It transfers automatically into campus bookstore credit",
+        "explanation": "Après la session d'été, tout solde personnel supérieur à 10 $ est converti automatiquement en crédit à la librairie du campus."
       },
       {
         "id": "r-s2s-2",
-        "task_type": "Complete the Words",
-        "title": "Study Habits",
-        "passage": "Cognitive psychologists have shown that spacing review sessions across several days leads to stronger long-term reten____ than cramming the night before an exam.",
-        "question": "Which word completes 'reten____'?",
-        "choices": ["retain", "retention", "retaining", "retained"],
-        "answer": "retention",
-        "explanation": "Après l'adjectif composé 'long-term', il faut le nom 'retention'."
+        "task_type": "Read in Daily Life",
+        "title": "Linguistics Study Parking Instructions",
+        "passage": "Thank you for participating in Thursday's perception study at the Linguistics Annex. Volunteers should park on Level 3 or 4 of East Garage; Levels 1 and 2 belong to clinic visitors. Ordinarily, participants bring their entry ticket to Room 214 for validation. This Thursday only, however, the garage barcode reader is offline for software updates, so attendants at the ground-floor exit booth will wave out any driver who shows a study confirmation email.",
+        "question": "How will study volunteers exit East Garage without paying this Thursday?",
+        "choices": [
+          "By waiting until the exit gates open automatically at 6:00 p.m.",
+          "By having the coordinator in Room 214 stamp their paper ticket",
+          "By showing their confirmation email to the exit-booth attendant",
+          "By scanning their university ID card at the Level 3 kiosk"
+        ],
+        "answer": "By showing their confirmation email to the exit-booth attendant",
+        "explanation": "Exceptionnellement ce jeudi, le lecteur de codes-barres étant hors ligne, il suffit de montrer l'email de confirmation au guichet de sortie."
       },
       {
         "id": "r-s2s-3",
-        "task_type": "Read an Academic Passage",
-        "title": "The Invention of Concrete in Ancient Rome",
-        "passage": "Roman builders mixed volcanic ash known as pozzolana with lime and seawater to create marine concrete. Unlike modern Portland cement, which often deteriorates in saltwater within decades, Roman harbor structures actually grow stronger over centuries as seawater triggers the growth of interlocking mineral crystals inside microscopic cracks.",
-        "question": "What makes Roman marine concrete more durable in seawater than modern Portland cement?",
+        "task_type": "Read in Daily Life",
+        "title": "Oak Hall Kitchen Inspection",
+        "passage": "Attention Oak Hall Residents:\n\nFacilities staff will clean and inspect shared floor kitchens on Tuesday from 9:00 a.m. to 1:00 p.m. Small appliances may remain on counters if unplugged. To avoid wasting groceries, custodial workers will NOT discard unlabeled containers left in the communal fridge; instead, floor monitors will tag each unlabeled item with Tuesday's date and leave it on its current shelf until Friday.",
+        "question": "What will staff do with unlabeled food containers during Tuesday's visit?",
         "choices": [
-          "It contains steel reinforcement bars",
-          "Seawater stimulates mineral crystals that reinforce tiny cracks",
-          "It was never exposed to ocean waves",
-          "It uses twice as much sand"
+          "Tag them with Tuesday's date and leave them on the shelf",
+          "Move them into a holding bin on the bottom fridge shelf",
+          "Discard them before the sanitation inspection begins",
+          "Store them in the resident advisor's office until Friday"
         ],
-        "answer": "Seawater stimulates mineral crystals that reinforce tiny cracks",
-        "explanation": "L'eau de mer provoque la croissance de cristaux minéraux qui consolident les microfissures."
+        "answer": "Tag them with Tuesday's date and leave them on the shelf",
+        "explanation": "Les responsables d'étage étiquettent chaque contenant avec la date du mardi et le laissent sur son étagère jusqu'à vendredi."
+      },
+      {
+        "id": "r-s2s-4",
+        "task_type": "Read an Academic Passage",
+        "title": "Relocation of Bohemian Glassworks",
+        "passage": "Between 1810 and 1845, several major glassworks in northern Bohemia closed their wooded valley furnaces and rebuilt near low-lying river towns. Many nineteenth-century commentators assumed the owners moved primarily to sit closer to newly opened coal mines. Yet archival shipping manifests and factory records tell a different story: most relocated workshops continued burning barged firewood for another twenty years, while ledger loss columns show their real incentive was avoiding the steep breakage rates—often exceeding thirty percent—suffered when horse-drawn wagons hauled delicate crystalware down rocky mountain tracks.",
+        "question": "According to archival factory records, why did the Bohemian glassworks relocate?",
+        "choices": [
+          "Nearby forest timber supplies had been completely exhausted",
+          "New riverfront coal mines offered much cheaper furnace fuel",
+          "Municipal guilds lowered export taxes for river-town workshops",
+          "Mountain wagon roads caused severe breakage of finished crystal"
+        ],
+        "answer": "Mountain wagon roads caused severe breakage of finished crystal",
+        "explanation": "Les registres d'expédition montrent qu'ils brûlaient encore du bois pendant vingt ans : la vraie raison était le taux de casse élevé sur les pistes de montagne."
+      },
+      {
+        "id": "r-s2s-5",
+        "task_type": "Read an Academic Passage",
+        "title": "Sonar Surveys of Coastal Kelp Beds",
+        "passage": "Marine engineers in Oregon tested boat-mounted sonar to map giant kelp canopies faster than scuba teams could swim transects. At first, the team feared that air bubbles from crashing waves would scramble their readings near the shore. Surprisingly, wave filtering software handled surface bubbles cleanly; the real setback in shallow reefs was dense schools of juvenile rockfish sheltering inside the kelp, whose swim bladders echoed at the exact same acoustic frequency as the plants. Consequently, the engineers restricted automated sonar mapping to deeper outer beds.",
+        "question": "What forced the Oregon engineers to restrict sonar mapping to outer kelp beds?",
+        "choices": [
+          "Wave-trapped air bubbles obscured the sonar echoes from kelp",
+          "Schools of rockfish produced echoes matching the kelp signal",
+          "Floating kelp stems bent beneath the boat-mounted transducers",
+          "Seasonal river silt scattered acoustic beams near the shore"
+        ],
+        "answer": "Schools of rockfish produced echoes matching the kelp signal",
+        "explanation": "Le logiciel filtrait bien les bulles de vagues ; le vrai obstacle venait des bancs de poissons dont la vessie natatoire produisait le même écho acoustique que le varech."
+      },
+      {
+        "id": "r-s2s-6",
+        "task_type": "Read an Academic Passage",
+        "title": "Drawing vs. Outlining in Classroom Recall",
+        "passage": "Educational psychologists at a midwestern college compared note-taking methods across 140 introductory biology students studying plant cell structures. Half the students drew simple diagrams during the lecture, while the other half wrote numbered outlines. On an immediate quiz ten minutes later, both groups performed almost identically on terminology recall, but the outlining group answered significantly more sequence-of-steps questions accurately because sequential numbering preserved the order of cellular stages.",
+        "question": "In the college biology study, on which part of the immediate quiz did outliners score higher?",
+        "choices": [
+          "Labeling the physical parts of a plant cell diagram",
+          "Recalling unfamiliar Latin terminology from the slides",
+          "Ordering the sequential stages of cellular processes",
+          "Comparing plant cells with animal membrane structures"
+        ],
+        "answer": "Ordering the sequential stages of cellular processes",
+        "explanation": "Sur le quiz immédiat, les deux groupes ont eu les mêmes résultats sur le vocabulaire, mais les plans numérotés ont donné un net avantage sur l'ordre des étapes cellulaires."
       }
     ],
     "stage2_advanced": [
       {
         "id": "r-s2a-1",
         "task_type": "Read an Academic Passage (C1)",
-        "title": "The Paradox of Choice in Consumer Economics",
-        "passage": "Classical economic models assume that expanding the number of options inevitably raises consumer welfare. Yet field experiments challenge this premise: when shoppers at a gourmet market were presented with 24 jam varieties rather than 6, more people stopped to sample, but far fewer ultimately made a purchase. Psychologists attribute this 'choice overload' to elevated cognitive effort and heightened fear of post-decision regret.",
-        "question": "What can be inferred about classical economic models from the passage?",
+        "title": "Standardization of Levantine Stone Weights",
+        "passage": "Excavations across eastern Mediterranean ports have yielded hundreds of polished hematite weights dating to 1500 BCE. Although earlier scholars assumed that Crete, Syria, and Egypt maintained incompatible commercial standards, statistical clustering shows their primary units align along simple ratios like 5 to 6. Still, historian Nadia Benali cautions against attributing this neat alignment purely to informal merchant bargaining. Because nearly identical calibration marks appear exclusively on palace-quarried weights found inside royal storerooms, she argues that diplomatic treaty agreements between ruling courts likely codified the ratios first.",
+        "question": "What evidence supports Nadia Benali's argument about the origin of the weight ratios?",
         "choices": [
-          "They accurately predict shopper behavior in gourmet markets.",
-          "They overlook psychological costs such as decision fatigue and regret.",
-          "They recommend limiting stores to six products.",
-          "They were developed by cognitive psychologists."
+          "Shared calibration marks appear only on palace-quarried weights",
+          "Surviving merchant ledgers record treaty-based conversion tables",
+          "Harbor shipwrecks carried identical balance pans from three ports",
+          "Private workshops produced weights matching a single gram value"
         ],
-        "answer": "They overlook psychological costs such as decision fatigue and regret.",
-        "explanation": "Inférence C1 : les modèles classiques supposent que plus de choix = mieux, mais les expériences montrent que l'effort cognitif et le regret freinent l'achat."
+        "answer": "Shared calibration marks appear only on palace-quarried weights",
+        "explanation": "Benali s'appuie sur le fait que des marques d'étalonnage quasi identiques n'apparaissent que sur des poids extraits pour les palais dans des entrepôts royaux."
       },
       {
         "id": "r-s2a-2",
-        "task_type": "Complete the Words (C1)",
-        "title": "Climate Paleorecords",
-        "passage": "Air bubbles trapped inside Antarctic ice cores provide an unprece______ archive of atmospheric composition, enabling climatologists to reconstruct greenhouse gas fluctuations spanning 800,000 years.",
-        "question": "Which word completes 'unprece______'?",
+        "task_type": "Read an Academic Passage (C1)",
+        "title": "Evaluating Municipal LED Conversions",
+        "passage": "When forty European municipalities replaced sodium streetlamps with LED fixtures, analysts expected power usage to drop by half, yet some economists predicted a rebound if cities added extra lamps. Five-year billing audits revealed a split outcome: mid-sized towns actually achieved forty-four percent electricity savings because regional wildlife ordinances capped total nighttime brightness along park borders. Rapidly expanding metropolitan districts saw smaller net reductions, driven mainly by newly built suburban streets rather than brighter lamps downtown.",
+        "question": "According to the five-year audit, what helped mid-sized towns retain most of their projected savings?",
         "choices": [
-          "unprecedented",
-          "unprecedent",
-          "unprecedentedly",
-          "preceding"
+          "Fixed maintenance budgets prevented adding extra lamp poles",
+          "Regional wildlife ordinances capped nighttime light levels",
+          "Older sodium fixtures stayed active on residential alleys",
+          "Smart motion sensors dimmed lamps during late-night hours"
         ],
-        "answer": "unprecedented",
-        "explanation": "Adjectif qualificatif devant le nom 'archive' → 'unprecedented' (sans précédent)."
+        "answer": "Regional wildlife ordinances capped nighttime light levels",
+        "explanation": "Dans les villes moyennes, ce sont les arrêtés régionaux de protection de la faune plafonnant la luminosité nocturne qui ont préservé les économies."
       },
       {
         "id": "r-s2a-3",
         "task_type": "Read an Academic Passage (C1)",
-        "title": "Mycorrhizal Networks in Forests",
-        "passage": "Beneath forest floors, symbiotic fungi form vast underground filaments connecting tree roots. Through these mycorrhizal networks, trees exchange carbon, phosphorus, and chemical distress signals. However, ecologists caution against anthropomorphizing these systems as purely altruistic: fungi themselves act as biological brokers, hoarding nutrients where they are scarce and trading them where returns are highest.",
-        "question": "Why does the author mention 'biological brokers' in the final sentence?",
+        "title": "Synonymous Codons in Yeast Stress Trials",
+        "passage": "Molecular biologists know that swapping one DNA codon for a synonymous codon can alter how quickly a ribosome translates a protein. To measure how often such swaps affect living cells, a team in Basel engineered 400 synonymous mutations across twenty yeast enzymes and tracked growth rates across four environments. Rather than slowing growth only under heat stress, nearly one-third of the mutations actually accelerated yeast division in low-sugar broth because the swapped codons lowered the energy cost of messenger RNA recycling.",
+        "question": "What unexpected result did the Basel team observe in nearly one-third of the engineered yeast strains?",
         "choices": [
-          "To prove that trees consciously help weaker neighbors",
-          "To illustrate that fungal nutrient transfer follows self-interested dynamics rather than pure altruism",
-          "To argue that fungi harm forest biodiversity",
-          "To compare forest soil with financial stock exchanges in history"
+          "Enzyme folding failed whenever incubation temperatures rose",
+          "Cell division slowed across all four nutrient environments",
+          "Yeast divided faster in low-sugar broth due to lower mRNA cost",
+          "Cells stopped producing rare transfer RNA molecules altogether"
         ],
-        "answer": "To illustrate that fungal nutrient transfer follows self-interested dynamics rather than pure altruism",
-        "explanation": "Question de fonction rhétorique C1 : l'auteur nuance la vision 'altruiste' en montrant que les champignons optimisent leurs propres échanges."
+        "answer": "Yeast divided faster in low-sugar broth due to lower mRNA cost",
+        "explanation": "Près d'un tiers des mutations synonymes ont accéléré la division en milieu pauvre en sucre en réduisant le coût énergétique du recyclage de l'ARNm."
       },
       {
         "id": "r-s2a-4",
         "task_type": "Read an Academic Passage (C1)",
-        "title": "Passive Cooling in Ancient Persian Architecture",
-        "passage": "Long before mechanical air conditioning, architects in arid central Iran engineered windcatchers—tall masonry towers topped with directional vents—that captured prevailing breezes and funneled them down across subterranean water canals. As dry air evaporated moisture from the shaded channels, indoor temperatures dropped by up to 12 degrees Celsius without consuming a watt of external energy.",
-        "question": "Which mechanism was essential for lowering indoor temperatures inside windcatcher buildings?",
+        "title": "Mapping Terraces in the Cordillera Blanca",
+        "passage": "Flat sediment benches perched high above Andean rivers are often attributed either to slow tectonic uplift or to catastrophic glacial lake outbursts. In a 2023 survey of the upper Santa Valley, geologists sampled twelve prominent terraces and expected radiocarbon dates from embedded wood to cluster around two historic flood years. Instead, optical luminescence dating of quartz grains revealed staggered ages spanning nine thousand years, pointing to repeated seasonal mudslides triggered by wet El Niño decades rather than single lake bursts.",
+        "question": "What conclusion did the 2023 Santa Valley geologists draw from their twelve terrace samples?",
         "choices": [
-          "Electric fans mounted at the top of masonry towers",
-          "Evaporative cooling as breeze passed over underground water canals",
-          "Thick glass windows trapping winter sunlight",
-          "Reflective aluminum panels installed on rooftops"
+          "Two sudden glacial lake bursts formed all twelve benches",
+          "Gradual tectonic uplift carved the benches over millennia",
+          "Pre-Columbian farmers leveled the slopes for crop canals",
+          "Repeated wet-decade mudslides built the benches over time"
         ],
-        "answer": "Evaporative cooling as breeze passed over underground water canals",
-        "explanation": "Le refroidissement reposait sur l'évaporation de l'eau des canaux souterrains au passage de la brise captée."
+        "answer": "Repeated wet-decade mudslides built the benches over time",
+        "explanation": "La datation par luminescence optique du quartz a montré des âges échelonnés sur 9 000 ans, incompatibles avec deux crues isolées."
       },
       {
         "id": "r-s2a-5",
-        "task_type": "Complete the Words (C1)",
-        "title": "Cognitive Bilingualism",
-        "passage": "Neuroimaging studies indicate that managing two linguistic systems simultaneously strengthens executive control, enabling bilingual speakers to switch tasks with measur_____ lower cognitive interference.",
-        "question": "Which word accurately completes 'measur_____'?",
-        "choices": ["measure", "measurable", "measurably", "measurement"],
-        "answer": "measurably",
-        "explanation": "Devant l'adjectif comparatif 'lower', il faut l'adverbe 'measurably' (= de façon mesurable)."
+        "task_type": "Read an Academic Passage (C1)",
+        "title": "Double-Blind Peer Review in Conference Audits",
+        "passage": "Advocates of double-blind peer review argue that hiding author names prevents institutional prestige from skewing conference acceptance decisions. When twelve engineering conferences switched to double-blind policies, an independent audit tracked both acceptance equity and reviewer behavior. Although acceptance gaps between top-ranked and smaller schools narrowed slightly, editors noticed an unexpected side effect: authors from smaller labs submitted thirty percent fewer short workshop papers because masking code repositories required extra days of engineering cleanup.",
+        "question": "What unintended side effect did the audit observe after conferences adopted double-blind review?",
+        "choices": [
+          "Smaller labs submitted fewer short workshop papers overall",
+          "Reviewers declined assignments more often over conflict rules",
+          "Review turnaround times doubled during the first two cycles",
+          "Top-ranked universities withdrew from conference committees"
+        ],
+        "answer": "Smaller labs submitted fewer short workshop papers overall",
+        "explanation": "Anonymiser les dépôts de code demandant plusieurs jours de travail supplémentaire, les petits laboratoires ont soumis 30 % d'articles courts en moins."
+      },
+      {
+        "id": "r-s2a-6",
+        "task_type": "Read an Academic Passage (C1)",
+        "title": "Honeybees and Native Shrubs in Fragmented Woods",
+        "passage": "Biologists studying introduced honeybees in Western Australia tracked native grevillea shrubs across four flowering seasons in habitats of different sizes. While earlier work focused on pollen competition inside fragmented roadside strips, this four-year census found that honeybee visits actually raised total seed output most sharply inside burned recovery clearings, where native birds had not yet returned to nest but bees quickly recolonized from neighboring orchards.",
+        "question": "In the Western Australian census, where did honeybee visits raise shrub seed output most sharply?",
+        "choices": [
+          "Inside large intact reserves populated by honeyeater birds",
+          "Along narrow roadside strips bordering paved rural highways",
+          "Inside recently burned clearings lacking returning birds",
+          "Along coastal dunes sheltered from dry inland windstorms"
+        ],
+        "answer": "Inside recently burned clearings lacking returning birds",
+        "explanation": "C'est dans les clairières récemment brûlées, où les oiseaux n'étaient pas encore revenus nicher, que les abeilles venues des vergers voisins ont le plus augmenté la production de graines."
       }
     ]
   },
@@ -208,49 +777,97 @@
         "id": "l-s1-1",
         "accent": "US",
         "task_type": "Listen and Choose a Response",
-        "title": "Campus Coffee Shop",
-        "script": "Excuse me, do you mind if I grab this empty chair for our study table?",
-        "question": "Choose the most natural response to what you just heard:",
+        "title": "Seminar Slides Inquiry",
+        "script": "Excuse me, could I borrow your lab manual for an hour to copy the formula table?",
+        "question": "Choose the most appropriate response to what you just heard:",
         "choices": [
-          "Not at all, go right ahead.",
-          "Yes, please take it immediately.",
-          "I sat there yesterday afternoon.",
-          "The coffee is two dollars."
+          "Sure, you can keep it until my afternoon lecture.",
+          "Not yet, she plans to post them right after lunch.",
+          "Actually, the seminar moved down to Room 204 today.",
+          "Yes, I already signed the sheet near the entrance."
         ],
-        "answer": "Not at all, go right ahead.",
-        "explanation": "'Do you mind if...?' attend 'Not at all' (= pas du tout) pour dire oui poliment."
+        "answer": "Sure, you can keep it until my afternoon lecture.",
+        "explanation": "L'interlocuteur demande d'emprunter le manuel de laboratoire pendant une heure : seule la réponse A accepte ce prêt."
       },
       {
         "id": "l-s1-2",
         "accent": "UK",
-        "task_type": "Listen to an Announcement",
-        "title": "Student Career Fair Announcement",
-        "script": "Attention all students: today's Engineering and Tech Career Fair has been moved from the outdoor quad to the Main Gymnasium due to expected afternoon rain. Employer booths will open at 1:00 p.m., and resume reviews will be offered near the east entrance until 4:30 p.m.",
-        "question": "Why was the Career Fair relocated to the Main Gymnasium?",
+        "task_type": "Listen and Choose a Response",
+        "title": "Study Session Timing",
+        "script": "Should we review the statistics worksheet tonight, or wait until tomorrow before lab?",
+        "question": "Choose the most appropriate response to what you just heard:",
         "choices": [
-          "The outdoor quad is under renovation",
-          "Rain is forecasted for the afternoon",
-          "More employers registered than expected",
-          "Resume reviews require computers"
+          "No problem, I can forward you the reading list tonight.",
+          "Let's wait until tomorrow when my notes are organized.",
+          "Yes, the statistics tutor has office hours on Fridays.",
+          "Sorry, I left my textbook inside the science library."
         ],
-        "answer": "Rain is forecasted for the afternoon",
-        "explanation": "L'annonce indique 'due to expected afternoon rain'."
+        "answer": "Let's wait until tomorrow when my notes are organized.",
+        "explanation": "La question propose un choix entre ce soir et demain : la réponse B choisit demain avant le labo."
       },
       {
         "id": "l-s1-3",
         "accent": "AU",
-        "task_type": "Listen to a Conversation",
-        "title": "Lab Report Extension",
-        "script": "Student: Hi Professor Adams, I wanted to ask about Friday's chemistry lab report. Our spectrometer broke halfway through the experiment, so our group couldn't finish the measurements.\nProfessor: Oh, I heard about that from the lab technician. Since the equipment issue wasn't your fault, I've booked extra time for your group on Monday morning, and you can turn the report in by Wednesday at noon.",
-        "question": "What does the professor agree to do for the student's group?",
+        "task_type": "Listen to an Announcement",
+        "title": "Harbor Shuttle Dock Change",
+        "script": "Good morning, commuters. Because crews are repairing fenders at West Dock today, the campus ferry will skip West Dock between 10:00 a.m. and 2:00 p.m. Marine Sciences passengers should disembark one stop earlier at South Marina, where a covered footbridge leads directly to the laboratory wing in six minutes. The regular West Dock landing reopens for the 2:15 p.m. departure.",
+        "question": "How should Marine Sciences passengers reach the labs between 10:00 a.m. and 2:00 p.m.?",
         "choices": [
-          "Cancel the lab report completely",
-          "Give them extra lab time on Monday and extend the deadline to Wednesday",
-          "Replace their grade with last week's quiz",
-          "Ask them to borrow data from another group"
+          "Wait at West Dock until the 2:15 p.m. ferry resumes stops",
+          "Ride to North Pier and board the free campus minibus",
+          "Get off at South Marina and walk across the footbridge",
+          "Take the express bus departing from the main campus gate"
         ],
-        "answer": "Give them extra lab time on Monday and extend the deadline to Wednesday",
-        "explanation": "Le professeur réserve le labo lundi matin et repousse le rendu à mercredi midi."
+        "answer": "Get off at South Marina and walk across the footbridge",
+        "explanation": "L'annonce demande de descendre un arrêt plus tôt à South Marina et d'emprunter la passerelle couverte menant aux laboratoires."
+      },
+      {
+        "id": "l-s1-4",
+        "accent": "US",
+        "task_type": "Listen to an Announcement",
+        "title": "Research Showcase Poster Printing",
+        "script": "Attention presenters for Friday's Undergraduate Research Showcase: the Design Center plotter is booked solid through Wednesday. You may still get a free poster printed at the Library Media Desk, provided you deliver a formatted PDF on a USB flash drive before Thursday noon. Because the campus network upload server is under maintenance, emailed files and online voucher requests cannot be processed this week.",
+        "question": "What is required to receive free poster printing at the Library Media Desk?",
+        "choices": [
+          "Selecting matte paper rather than glossy stock on Wednesday",
+          "Booking a plotter slot at the Design Center before Tuesday",
+          "Having a faculty advisor sign a voucher before Thursday noon",
+          "Bringing a formatted PDF on a flash drive before Thursday noon"
+        ],
+        "answer": "Bringing a formatted PDF on a flash drive before Thursday noon",
+        "explanation": "Le serveur d'envoi étant en maintenance, il faut apporter un PDF formaté sur clé USB avant jeudi midi."
+      },
+      {
+        "id": "l-s1-5",
+        "accent": "UK",
+        "task_type": "Listen to a Conversation",
+        "title": "Reserving Fieldwork Audio Recorders",
+        "script": "Student: Hi, I reserved two handheld recorders for my fieldwork this weekend, but my confirmation only shows one.\nStaff: Let me look up your booking under Chen... Ah, I see what happened. One of the units you picked was flagged for microphone repair this morning, so the system dropped it from your ticket.\nStudent: Oh no—do you have another spare I could take instead?\nStaff: We do have a compact model returned an hour ago; once it finishes charging around three, I'll add it to your reservation.",
+        "question": "Why did the student's confirmation show only one audio recorder?",
+        "choices": [
+          "One of the requested recorders was pulled for microphone repair",
+          "Undergraduate accounts are limited to one recorder per weekend",
+          "The student entered an incorrect return date on the booking form",
+          "Another fieldwork team had already reserved the remaining units"
+        ],
+        "answer": "One of the requested recorders was pulled for microphone repair",
+        "explanation": "L'employé explique qu'un des deux appareils demandés a été retiré ce matin pour réparation du micro."
+      },
+      {
+        "id": "l-s1-6",
+        "accent": "AU",
+        "task_type": "Listen to a Conversation",
+        "title": "Reassigning a Chemistry Lab Partner",
+        "script": "Student: Professor Patel, my lab partner dropped chemistry yesterday, and I'm worried about finishing next week's titration series alone.\nProfessor: Thanks for letting me know early, Jonah. Normally I'd add you to a Tuesday trio, but our fume hoods only fit two glassware setups safely.\nStudent: That makes sense. Is there an open spot in another section?\nProfessor: Yes, Group 4 on Thursday afternoon just lost a student—if you can attend Thursday once, I'll excuse you from Tuesday's session.",
+        "question": "How does the professor suggest resolving Jonah's lab-partner issue?",
+        "choices": [
+          "Adding Jonah to Bench 6 as part of a Tuesday trio",
+          "Allowing Jonah to complete a shortened titration alone",
+          "Moving Jonah into an open Thursday slot in Group 4",
+          "Pairing Jonah with the teaching assistant next Tuesday"
+        ],
+        "answer": "Moving Jonah into an open Thursday slot in Group 4",
+        "explanation": "Les hottes ne permettant pas de travailler à trois le mardi, le professeur propose à Jonah le créneau libre du groupe 4 jeudi après-midi."
       }
     ],
     "stage2_standard": [
@@ -258,49 +875,97 @@
         "id": "l-s2s-1",
         "accent": "US",
         "task_type": "Listen and Choose a Response",
-        "title": "Library Printing",
-        "script": "Have you figured out how to connect your laptop to the third-floor printer?",
-        "question": "Choose the best response:",
+        "title": "Bookstore Course Pack",
+        "script": "Did the campus bookstore text you when the course pack finally came back in stock?",
+        "question": "Choose the most appropriate response to what you just heard:",
         "choices": [
-          "Yes, you just need to install the campus driver from the IT page.",
-          "The third floor has very large windows.",
-          "I printed three essays last semester.",
-          "No, my laptop is silver."
+          "Yes, I'm picking up my copy right after lunch.",
+          "No, the checkout line moves pretty fast on Mondays.",
+          "Sure, I can lend you my charger until four o'clock.",
+          "Actually, the reserve desk closes at nine on Thursdays."
         ],
-        "answer": "Yes, you just need to install the campus driver from the IT page.",
-        "explanation": "Réponse directe et pertinente expliquant comment connecter l'ordinateur."
+        "answer": "Yes, I'm picking up my copy right after lunch.",
+        "explanation": "La question demande si la librairie a prévenu du retour en stock : seule la réponse A y répond."
       },
       {
         "id": "l-s2s-2",
         "accent": "UK",
-        "task_type": "Listen to an Academic Talk",
-        "title": "Introduction to Circadian Rhythms",
-        "script": "Today we're looking at circadian rhythms—the roughly 24-hour internal clocks that regulate sleep, hormone release, and body temperature in humans. These rhythms are primarily synchronized by natural daylight entering the eyes. That is why exposure to bright blue light from screens late at night can delay melatonin production and make it harder to fall asleep.",
-        "question": "According to the speaker, how does late-night screen light affect sleep?",
+        "task_type": "Listen and Choose a Response",
+        "title": "Guest Lecture Timing",
+        "script": "Did you get a chance to book a quiet room for our group rehearsal on Friday morning?",
+        "question": "Choose the most appropriate response to what you just heard:",
         "choices": [
-          "It speeds up melatonin production",
-          "It lowers body temperature too quickly",
-          "It delays melatonin release and makes falling asleep harder",
-          "It resets the clock to 12 hours"
+          "Yes, I read her latest article in the library today.",
+          "Not yet, I'll reserve Room 302 right after class ends.",
+          "Let's walk over now since her talks fill up quickly.",
+          "No thanks, I already turned in my registration form."
         ],
-        "answer": "It delays melatonin release and makes falling asleep harder",
-        "explanation": "'delay melatonin production and make it harder to fall asleep'."
+        "answer": "Not yet, I'll reserve Room 302 right after class ends.",
+        "explanation": "La question porte sur la réservation d'une salle calme pour vendredi matin : seule la réponse B y répond directement."
       },
       {
         "id": "l-s2s-3",
         "accent": "AU",
         "task_type": "Listen to an Announcement",
-        "title": "Campus Sustainability Bike-Share Launch",
-        "script": "Hello everyone! Starting Monday morning, the Student Union is launching a free electric bike-share programme with forty bicycles stationed outside the Engineering Hall and South Residence. Rides under thirty minutes are free with your student card, and helmets can be borrowed from the reception desk.",
-        "question": "What is required to ride a bike for free for up to thirty minutes?",
+        "title": "Botanical Greenhouse Volunteer Shifts",
+        "script": "Welcome to the campus botanical greenhouse. Before we assign weekly shifts, note one scheduling adjustment. Our humidity sensors in the Tropical Wing are working fine again, but we already have fourteen returning senior volunteers assigned there this term. To give newcomers hands-on plant-care practice rather than just shadowing, all first-semester volunteers will spend their first two weeks in the Arid Cactus House.",
+        "question": "Why will new volunteers train in the Arid Cactus House for the first two weeks?",
         "choices": [
-          "A paid monthly membership",
-          "A student card",
-          "Booking three days in advance",
-          "Owning a personal helmet"
+          "Technicians are repairing humidity sensors in the Tropical Wing",
+          "Closed-toe safety shoes are not yet required in the Cactus House",
+          "Watering shifts in the Tropical Wing only run on weekend mornings",
+          "Returning senior volunteers have already filled the Tropical Wing"
         ],
-        "answer": "A student card",
-        "explanation": "L'annonce précise : 'Rides under thirty minutes are free with your student card'."
+        "answer": "Returning senior volunteers have already filled the Tropical Wing",
+        "explanation": "Les capteurs fonctionnent de nouveau ; les nouveaux commencent dans la serre aride car 14 anciens bénévoles occupent déjà l'aile tropicale."
+      },
+      {
+        "id": "l-s2s-4",
+        "accent": "US",
+        "task_type": "Listen to an Announcement",
+        "title": "Language Exchange Café Update",
+        "script": "Quick update for Thursday's Language Exchange Café: we are moving from the International Lounge to Dining Room B while the lounge floor is waxed. The documentary screening at 6:45 p.m. will still go ahead using our portable projector, and our French and Japanese tables are unchanged. However, because our Spanish conversation leader is away at a regional conference, the Spanish beginner table is paused until next Thursday.",
+        "question": "What part of Thursday's Language Exchange Café is postponed to next week?",
+        "choices": [
+          "The short documentary screening scheduled for 6:45 p.m.",
+          "The Spanish beginner conversation table for new members",
+          "The weekly coffee and pastry service starting at 5:30 p.m.",
+          "The floor waxing scheduled inside the International Lounge"
+        ],
+        "answer": "The Spanish beginner conversation table for new members",
+        "explanation": "La projection a bien lieu avec un projecteur portable ; c'est la table d'espagnol débutant qui est reportée faute d'animateur."
+      },
+      {
+        "id": "l-s2s-5",
+        "accent": "UK",
+        "task_type": "Listen to a Conversation",
+        "title": "Faculty Reference Letter Timing",
+        "script": "Student: Dr. Hughes, I'm applying for a summer hydrology internship due May 10. Would you be willing to write my reference letter?\nProfessor: Gladly, Claire—your lab reports were thorough. Just email me your resume and project list by Friday afternoon.\nStudent: Of course! Are you leaving for a conference early next week?\nProfessor: Not until next month, actually, but our department office requires five business days to verify and upload official letterhead forms.",
+        "question": "Why does Dr. Hughes ask Claire to send her materials by Friday afternoon?",
+        "choices": [
+          "She is departing for a research conference early next week",
+          "The internship website closes for maintenance this weekend",
+          "The department needs five business days for letterhead forms",
+          "She wants to review printed transcripts in person on Monday"
+        ],
+        "answer": "The department needs five business days for letterhead forms",
+        "explanation": "Le professeur ne part pas en conférence avant le mois prochain : le délai est dû aux cinq jours ouvrés exigés par le secrétariat du département."
+      },
+      {
+        "id": "l-s2s-6",
+        "accent": "AU",
+        "task_type": "Listen to an Academic Talk",
+        "title": "Burrow Structure of Desert Lizards",
+        "script": "In arid central Australia, several burrowing lizards dig tunnels with two branches: a wide entrance tunnel and a narrow rear shaft. Biologists have long debated whether the rear shaft serves for predator escape or passive cooling. When a team in Adelaide inspected forty excavated burrows after rare desert cloudbursts, they discovered the rear shaft angled steeply downward into coarse gravel—acting primarily as a soakaway drain that prevented flash-flood runoff from drowning eggs in the main nest.",
+        "question": "What did the Adelaide excavations suggest was the main role of the lizard's rear shaft?",
+        "choices": [
+          "It drained sudden rainwater away from the nesting chamber",
+          "It created airflow that cooled the underground chamber",
+          "It functioned as an emergency escape hatch from snakes",
+          "It stored dry plant seeds away from surface predators"
+        ],
+        "answer": "It drained sudden rainwater away from the nesting chamber",
+        "explanation": "Les fouilles après des pluies soudaines ont montré que le conduit arrière plonge dans du gravier grossier pour drainer l'eau loin du nid."
       }
     ],
     "stage2_advanced": [
@@ -308,49 +973,97 @@
         "id": "l-s2a-1",
         "accent": "UK",
         "task_type": "Listen to a Conversation (C1)",
-        "title": "Thesis Methodology Discussion",
-        "script": "Advisor: I read your draft proposal, Maya. Your research question on bilingual memory is compelling, though I'm a bit skeptical about relying solely on self-reported questionnaires.\nStudent: That's fair—people often overestimate their daily language use. What if I combine the survey with a week of short audio diaries?\nAdvisor: Now you're talking! That mixed-methods design will make your findings far more defensible.",
-        "question": "What does the advisor mean when she says 'Now you're talking!'?",
+        "title": "Shortening a Commuter Survey",
+        "script": "Advisor: I reviewed your commuter cycling questionnaire, Omar. The behavioral trip questions look much sharper now.\nStudent: Thanks! I'm still worried twenty questions might feel long for busy commuters waiting at train stations. Should I pilot-test all twenty first?\nAdvisor: Normally I'd say test the full draft, but station surveys suffer brutal drop-off after ninety seconds. Cut it down to twelve core items now and drop the optional neighborhood history block—we can gather that from census maps instead.",
+        "question": "What does the advisor recommend regarding the length of Omar's questionnaire?",
         "choices": [
-          "She wants Maya to speak louder.",
-          "She strongly approves of Maya's revised mixed-methods idea.",
-          "She prefers that Maya abandon the survey entirely.",
-          "She thinks the project will take too long."
+          "Keep all twenty items until a ten-person pilot measures timing",
+          "Replace the behavioral trip counts with general attitude scales",
+          "Trim the survey to twelve items now and drop the history block",
+          "Split the twenty questions into two separate ten-item handouts"
         ],
-        "answer": "She strongly approves of Maya's revised mixed-methods idea.",
-        "explanation": "Expression idiomatique C1 : 'Now you're talking!' exprime un enthousiasme franc pour une excellente proposition."
+        "answer": "Trim the survey to twelve items now and drop the history block",
+        "explanation": "La conseillère recommande de couper immédiatement à 12 questions et de supprimer le bloc d'historique de quartier (récupérable via les cartes de recensement)."
       },
       {
         "id": "l-s2a-2",
         "accent": "US",
-        "task_type": "Listen to an Academic Talk (C1)",
-        "title": "Behavioral Economics — Anchoring Bias",
-        "script": "In behavioral economics, anchoring bias occurs when people rely disproportionately on the first piece of information they encounter—the 'anchor'—even when that number is completely arbitrary. In a classic experiment, participants spun a rigged wheel of fortune landing on either 10 or 65 before estimating the percentage of African nations in the United Nations. Remarkable as it sounds, those who saw 65 gave dramatically higher estimates than those who saw 10. The takeaway for negotiators is clear: whoever puts the first realistic figure on the table quietly shapes the entire range of discussion.",
-        "question": "Why does the lecturer describe the wheel-of-fortune experiment?",
+        "task_type": "Listen to a Conversation (C1)",
+        "title": "Responding to Journal Reviewer Feedback",
+        "script": "Student: Dr. Gomez, Reviewer Two asked us to gather another round of data on our urban-acoustics study. Do you think we can just narrow our title to July traffic so we don't have to re-record?\nProfessor: Let me read her note closely... No, narrowing the title won't satisfy her this time. She noticed that our two rooftop microphones sat at different heights above street level, which biases the comparison between District A and District B.\nStudent: So we actually need to recalibrate and collect matched-height readings before resubmitting?\nProfessor: Fortunately, two weekends at matched height will give us enough control data to validate the earlier dataset.",
+        "question": "Why does Dr. Gomez say narrowing the paper's title will not resolve Reviewer Two's critique?",
         "choices": [
-          "To show that random numbers have no impact on educated adults",
-          "To demonstrate that even an obviously arbitrary number can skew subsequent judgments",
-          "To teach students how to calculate United Nations membership",
-          "To criticize classical probability theory"
+          "The journal requires full four-season datasets for noise papers",
+          "The manuscript failed to cite two recent European transit studies",
+          "The statistical software used an outdated decibel weighting scale",
+          "The two rooftop microphones were mounted at mismatched heights"
         ],
-        "answer": "To demonstrate that even an obviously arbitrary number can skew subsequent judgments",
-        "explanation": "L'exemple de la roue truquée prouve que même un chiffre arbitraire influence fortement l'estimation suivante (biais d'ancrage)."
+        "answer": "The two rooftop microphones were mounted at mismatched heights",
+        "explanation": "Dr. Gomez relève que l'objection porte sur la différence de hauteur entre les deux microphones en toiture, qui biaise la comparaison entre les quartiers."
       },
       {
         "id": "l-s2a-3",
         "accent": "AU",
         "task_type": "Listen to an Academic Talk (C1)",
-        "title": "Urban Acoustic Ecology",
-        "script": "Urban ecologists studying songbirds in major metropolitan centres noticed a striking trend: birds nesting near busy highways consistently sing at higher pitches than members of the exact same species in rural forests. Rather than a genetic mutation, field recordings reveal rapid vocal plasticity—individuals shift their frequency upward to cut through low-frequency traffic rumble. Yet this adaptation carries a hidden cost: higher-pitched calls attenuate faster over distance, shrinking the territory a bird can defend.",
-        "question": "What drawback of higher-pitched urban birdsong does the lecturer identify?",
+        "title": "Debating the Tilt of Portolan Charts",
+        "script": "Fourteenth-century Mediterranean portolan charts appear rotated roughly nine degrees counterclockwise relative to modern satellite maps. For decades, maritime historians taught that this tilt simply reflected uncorrected magnetic compass bearings. Recently, however, geodesists modeling medieval geomagnetic fields calculated that magnetic declination in the western Mediterranean around 1300 was closer to four degrees—less than half the observed tilt. Instead, digital reconstructions of parchment skins suggest that workshops systematically rotated the long sea basin diagonally so the entire Mediterranean could fit across a single rectangular calfskin hide.",
+        "question": "According to the recent study described by the lecturer, what primarily explains the nine-degree tilt?",
         "choices": [
-          "It attracts more predators from rural forests",
-          "It does not travel as far, reducing the territory a bird can defend",
-          "It causes permanent genetic mutations within one generation",
-          "It blends directly into low-frequency highway traffic"
+          "Workshop layout rotated the basin to fit onto a single hide",
+          "Sailors plotted compass bearings without correcting for true north",
+          "Parchment sheets shrank unevenly along the east-west axis",
+          "Strong coastal currents skewed medieval distance estimates"
         ],
-        "answer": "It does not travel as far, reducing the territory a bird can defend",
-        "explanation": "Le conférencier conclut : 'higher-pitched calls attenuate faster over distance, shrinking the territory a bird can defend'."
+        "answer": "Workshop layout rotated the basin to fit onto a single hide",
+        "explanation": "La déclinaison magnétique médiévale n'expliquant que 4 degrés, les reconstructions numériques indiquent une rotation volontaire pour faire tenir la Méditerranée sur une seule peau de veau."
+      },
+      {
+        "id": "l-s2a-4",
+        "accent": "US",
+        "task_type": "Listen to an Academic Talk (C1)",
+        "title": "Why Studios Abandoned Tinted Film Prints",
+        "script": "Restored 1920s silent films often feature vivid blue or amber tinting to signal nighttime or firelight. Film historians frequently explain that tinting vanished around 1929 because dyes interfered with optical soundtracks or cost extra during the Depression. Yet internal projector-company memos from 1930 highlight a third factor: as big-city cinemas installed hotter high-intensity carbon-arc lamps to brighten larger screens, blue-tinted prints absorbed so much heat that they warped and jammed inside the projector gate within weeks.",
+        "question": "According to the 1930 projector memos cited by the lecturer, why did theaters phase out blue-tinted prints?",
+        "choices": [
+          "Colored dyes distorted optical soundtracks along the film edge",
+          "Intense new projector lamps overheated and warped tinted film",
+          "Distributors refused to pay the higher per-foot stock prices",
+          "Cinematographers began shooting real night scenes outdoors"
+        ],
+        "answer": "Intense new projector lamps overheated and warped tinted film",
+        "explanation": "Les notes de 1930 indiquent que les nouvelles lampes à arc plus chaudes surchauffaient et déformaient les pellicules teintées en bleu."
+      },
+      {
+        "id": "l-s2a-5",
+        "accent": "UK",
+        "task_type": "Listen to an Academic Talk (C1)",
+        "title": "Why Some Sand Dunes Fail to Sing",
+        "script": "Roughly thirty-five desert dunes worldwide emit a deep musical hum during dry sand avalanches. Two neighboring dunes in Oman shared virtually identical quartz grain sizes, surface polish, and slope angles, yet only one produced sound. Acoustic drilling solved the puzzle: the singing dune rested over a hard, cemented limestone crust just two meters below the loose sand, which reflected sound waves back upward like a resonant soundboard, whereas the silent dune sat atop deep loose silt that absorbed the vibrations.",
+        "question": "What distinguished the singing dune in Oman from its silent neighboring dune?",
+        "choices": [
+          "Its quartz grains carried a smooth glaze of desert varnish",
+          "Its steeper leeward slope triggered faster dry avalanches",
+          "Its loose sand rested over a hard limestone base layer",
+          "Its upper surface retained far less overnight dew moisture"
+        ],
+        "answer": "Its loose sand rested over a hard limestone base layer",
+        "explanation": "Les deux dunes avaient les mêmes grains et le même vernis : la dune chantante reposait sur une croûte calcaire dure réfléchissant les ondes acoustiques."
+      },
+      {
+        "id": "l-s2a-6",
+        "accent": "AU",
+        "task_type": "Listen to an Academic Talk (C1)",
+        "title": "Limits of Beaver Wetlands During Megafires",
+        "script": "After several western wildfires, aerial imagery showed green strips surviving along beaver-dammed creeks, leading planners to promote beaver reintroduction widely. A 2024 multi-state analysis, however, flagged a surprising vulnerability in high-elevation meadows fed by late-spring snowmelt. When multi-year droughts dried those seasonal snowpack streams by late July, abandoned beaver ponds turned into dry peat basins that actually smoldered longer underground than un-dammed rocky creeks.",
+        "question": "According to the 2024 analysis, which beaver-dammed landscape proved unexpectedly vulnerable during drought fires?",
+        "choices": [
+          "Broad alluvial valleys with wide seasonal floodplains",
+          "Steep bedrock canyons with narrow, shaded pools",
+          "Grazed ranchland creeks lined with young willow trees",
+          "High-elevation meadows fed by seasonal snowmelt streams"
+        ],
+        "answer": "High-elevation meadows fed by seasonal snowmelt streams",
+        "explanation": "Dans les prairies d'altitude alimentées par la fonte saisonnière, la sécheresse asséchait les bassins de tourbe qui se consumaient alors plus longtemps sous terre."
       }
     ]
   },

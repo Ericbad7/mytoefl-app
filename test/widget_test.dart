@@ -243,14 +243,14 @@ void main() {
       expect(parsed.corrections.length, 1);
     });
 
-    test('exam_bank_2026.json has 3 Listening items per stage with multi-accent tags', () {
+    test('exam_bank_2026.json has >= 6 Listening items per stage with multi-accent tags', () {
       final raw = File('assets/json/exam_bank_2026.json').readAsStringSync();
       final map = json.decode(raw) as Map<String, dynamic>;
       final listening = map['listening'] as Map<String, dynamic>;
       final accents = <String>{};
       for (final key in ['stage1', 'stage2_standard', 'stage2_advanced']) {
         final list = listening[key] as List<dynamic>;
-        expect(list.length, 3);
+        expect(list.length, greaterThanOrEqualTo(6));
         for (final item in list) {
           final acc = (item as Map)['accent'] as String?;
           expect(acc, isNotNull);
@@ -683,6 +683,129 @@ void main() {
       expect(find.text('Score Writing /6 : non estimable'), findsOneWidget);
       expect(find.text('Aucune note /6 hors-ligne'), findsOneWidget);
       expect(find.text('Non évalué (hors-ligne)'), findsNWidgets(4));
+    });
+  });
+
+  group('Priorite 1 Psychometric Quality & Official ETS 2026 C-Test Invariants', () {
+    test('Reading & Listening 2026 MCQ banks have balanced A/B/C/D keys, no length bias, and no fake MCQ C-Tests', () {
+      final raw = File('assets/json/exam_bank_2026.json').readAsStringSync();
+      final map = json.decode(raw) as Map<String, dynamic>;
+
+      for (final section in ['reading', 'listening']) {
+        final secMap = map[section] as Map<String, dynamic>;
+        final posCounts = <int, int>{0: 0, 1: 0, 2: 0, 3: 0};
+        int total = 0;
+        int strictlyLongest = 0;
+
+        for (final stage in ['stage1', 'stage2_standard', 'stage2_advanced']) {
+          final list = secMap[stage] as List<dynamic>;
+          expect(list.length, greaterThanOrEqualTo(6), reason: '$section.$stage');
+          for (final rawItem in list) {
+            final item = rawItem as Map<String, dynamic>;
+            final taskType = (item['task_type'] as String? ?? '').toLowerCase();
+            expect(
+              taskType.contains('complete the words'),
+              isFalse,
+              reason: 'Fake MCQ Complete the Words forbidden in $section.$stage (${item['id']})',
+            );
+
+            final choices =
+                (item['choices'] as List).map((e) => e.toString()).toList();
+            final answer = item['answer'] as String;
+            expect(choices.length, 4, reason: '${item['id']}');
+            expect(choices.toSet().length, 4, reason: '${item['id']}');
+            final idx = choices.indexOf(answer);
+            expect(idx, inInclusiveRange(0, 3), reason: '${item['id']}');
+            posCounts[idx] = (posCounts[idx] ?? 0) + 1;
+
+            final ansLen = answer.length;
+            final distLens = [
+              for (int i = 0; i < choices.length; i++)
+                if (i != idx) choices[i].length,
+            ];
+            final maxDist = distLens.reduce((a, b) => a > b ? a : b);
+            final meanDist =
+                distLens.reduce((a, b) => a + b) / distLens.length;
+            if (ansLen > maxDist) strictlyLongest++;
+            expect(
+              ansLen / meanDist,
+              lessThanOrEqualTo(1.25),
+              reason: '${item['id']} answer disproportionately long',
+            );
+            total++;
+          }
+        }
+
+        // Balanced A/B/C/D: every position must appear at least 3 times on 18 items
+        for (int p = 0; p < 4; p++) {
+          expect(
+            posCounts[p],
+            greaterThanOrEqualTo(3),
+            reason: '$section position $p under-represented: $posCounts',
+          );
+        }
+        expect(
+          strictlyLongest / total,
+          lessThanOrEqualTo(0.35),
+          reason: '$section strictly-longest bias too high: $strictlyLongest/$total',
+        );
+      }
+    });
+
+    test('reading.complete_the_words obeys official ETS 2026 C-Test mathematical rules', () {
+      final raw = File('assets/json/exam_bank_2026.json').readAsStringSync();
+      final map = json.decode(raw) as Map<String, dynamic>;
+      final cTests =
+          (map['reading']['complete_the_words'] as List<dynamic>).cast<Map<String, dynamic>>();
+      expect(cTests.length, greaterThanOrEqualTo(6));
+
+      final stages = cTests.map((e) => e['stage'] as String).toSet();
+      expect(stages, containsAll(['stage1', 'stage2_standard', 'stage2_advanced']));
+
+      for (final ct in cTests) {
+        final id = ct['id'] as String;
+        final masked = ct['passage_masked'] as String;
+        final fullPassage = ct['passage_full'] as String;
+        final blanks = (ct['blanks'] as List<dynamic>).cast<Map<String, dynamic>>();
+
+        // Official ETS: 10 blanks per passage
+        expect(blanks.length, 10, reason: '$id must have 10 blanks');
+
+        // Official ETS: Sentence 1 must be 100% intact (no underscores)
+        final firstPeriod = masked.indexOf('.');
+        expect(firstPeriod, greaterThan(10), reason: '$id missing sentence 1');
+        expect(
+          masked.substring(0, firstPeriod).contains('_'),
+          isFalse,
+          reason: '$id sentence 1 must remain intact',
+        );
+
+        for (int i = 0; i < blanks.length; i++) {
+          final b = blanks[i];
+          final full = b['full'] as String;
+          final prefix = b['prefix'] as String;
+          final missing = b['missing'] as String;
+          final expectedPrefixLen = full.length ~/ 2; // floor(n/2)
+          expect(prefix.length, expectedPrefixLen,
+              reason: '$id blank ${i + 1} ($full): prefix must be floor(n/2)');
+          expect(prefix + missing, full,
+              reason: '$id blank ${i + 1}: prefix + missing != full');
+          expect(full.contains('-'), isFalse,
+              reason: '$id blank ${i + 1} ($full): avoid hyphenated C-Test blanks');
+
+          final expectedToken = '(${i + 1}) $prefix${"_" * missing.length}';
+          expect(
+            masked.contains(expectedToken),
+            isTrue,
+            reason: '$id missing exact masked token "$expectedToken"',
+          );
+          expect(
+            fullPassage.toLowerCase().contains(full.toLowerCase()),
+            isTrue,
+            reason: '$id full passage missing "$full"',
+          );
+        }
+      }
     });
   });
 }

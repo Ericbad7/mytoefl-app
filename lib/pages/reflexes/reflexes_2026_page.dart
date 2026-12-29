@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:string_similarity/string_similarity.dart';
 import 'package:toefl/core/ai/coach_quick_sheet.dart';
@@ -453,59 +455,40 @@ class _CompleteWordsTab extends StatefulWidget {
 }
 
 class _CompleteWordsTabState extends State<_CompleteWordsTab> {
-  static const List<Map<String, dynamic>> _baseCTests = [
+  // Single ETS-2026-exact fallback (10 blanks, Sentence 1 intact, floor(n/2) split)
+  // used only if exam_bank_2026.json fails to load.
+  static const List<Map<String, dynamic>> _fallbackCTests = [
     {
-      'title': 'Urban Sustainability (Reading 2026)',
-      'context':
-          'Modern cities face growing environmental challenges. Planners invest in pub___ trans____ sys____ to promote sustai______ hab___ in daily life.',
+      'id': 'ct-s1-1',
+      'level': 'B1',
+      'title': 'Campus Bike Repair Station',
+      'passage_masked':
+          'The university recently installed a free bicycle repair station beside the student union. '
+              'Cyclists (1) c__ borrow (2) stu___ wrenches, (3) a__ pumps, (4) a__ spare (5) pat____ whenever (6) th__ encounter (7) mi___ mechanical (8) prob____. '
+              'Every Tuesday (9) afte_____, trained (10) stu____ mechanics volunteer outside the workshop to guide beginners through simple brake adjustments.',
+      'passage_full':
+          'The university recently installed a free bicycle repair station beside the student union. '
+              'Cyclists can borrow sturdy wrenches, air pumps, and spare patches whenever they encounter minor mechanical problems. '
+              'Every Tuesday afternoon, trained student mechanics volunteer outside the workshop to guide beginners through simple brake adjustments.',
+      'explanation':
+          'Format officiel ETS 2026 : 1re phrase intacte, 10 blancs (1 mot sur 2, moitié supprimée).',
       'blanks': [
-        {'prefix': 'pub', 'missing': 'lic', 'full': 'public'},
-        {'prefix': 'trans', 'missing': 'port', 'full': 'transport'},
-        {'prefix': 'sys', 'missing': 'tems', 'full': 'systems'},
-        {'prefix': 'sustai', 'missing': 'nable', 'full': 'sustainable'},
-        {'prefix': 'hab', 'missing': 'its', 'full': 'habits'},
-      ],
-    },
-    {
-      'title': 'University Research Grant (Reading 2026)',
-      'context':
-          'The committee caref____ revie___ every proposal before making its fi___ deci____. Strong appli______ clearly explain their metho______. ',
-      'blanks': [
-        {'prefix': 'caref', 'missing': 'ully', 'full': 'carefully'},
-        {'prefix': 'revie', 'missing': 'wed', 'full': 'reviewed'},
-        {'prefix': 'fi', 'missing': 'nal', 'full': 'final'},
-        {'prefix': 'deci', 'missing': 'sion', 'full': 'decision'},
-        {'prefix': 'appli', 'missing': 'cants', 'full': 'applicants'},
-        {'prefix': 'metho', 'missing': 'dology', 'full': 'methodology'},
-      ],
-    },
-    {
-      'title': 'Cognitive Sleep Research (Reading 2026)',
-      'context':
-          'Adequate sleep plays a cru____ role in mem___ consoli______. Students who reg_____ rest before exams perform signifi______ better.',
-      'blanks': [
-        {'prefix': 'cru', 'missing': 'cial', 'full': 'crucial'},
-        {'prefix': 'mem', 'missing': 'ory', 'full': 'memory'},
-        {'prefix': 'consoli', 'missing': 'dation', 'full': 'consolidation'},
-        {'prefix': 'reg', 'missing': 'ularly', 'full': 'regularly'},
-        {'prefix': 'signifi', 'missing': 'cantly', 'full': 'significantly'},
-      ],
-    },
-    {
-      'title': 'Renewable Energy Grids (Reading 2026)',
-      'context':
-          'As solar capacity expands, engineers develop bat____ stor___ solutions to bal____ daily elect_____ dem___.',
-      'blanks': [
-        {'prefix': 'bat', 'missing': 'tery', 'full': 'battery'},
-        {'prefix': 'stor', 'missing': 'age', 'full': 'storage'},
-        {'prefix': 'bal', 'missing': 'ance', 'full': 'balance'},
-        {'prefix': 'elect', 'missing': 'ricity', 'full': 'electricity'},
-        {'prefix': 'dem', 'missing': 'and', 'full': 'demand'},
+        {'index': 1, 'prefix': 'c', 'missing': 'an', 'full': 'can'},
+        {'index': 2, 'prefix': 'stu', 'missing': 'rdy', 'full': 'sturdy'},
+        {'index': 3, 'prefix': 'a', 'missing': 'ir', 'full': 'air'},
+        {'index': 4, 'prefix': 'a', 'missing': 'nd', 'full': 'and'},
+        {'index': 5, 'prefix': 'pat', 'missing': 'ches', 'full': 'patches'},
+        {'index': 6, 'prefix': 'th', 'missing': 'ey', 'full': 'they'},
+        {'index': 7, 'prefix': 'mi', 'missing': 'nor', 'full': 'minor'},
+        {'index': 8, 'prefix': 'prob', 'missing': 'lems', 'full': 'problems'},
+        {'index': 9, 'prefix': 'afte', 'missing': 'rnoon', 'full': 'afternoon'},
+        {'index': 10, 'prefix': 'stu', 'missing': 'dent', 'full': 'student'},
       ],
     },
   ];
 
-  late final List<Map<String, dynamic>> _cTests;
+  List<Map<String, dynamic>> _cTests = [];
+  bool _loading = true;
   int _idx = 0;
   List<TextEditingController> _controllers = [];
   bool _checked = false;
@@ -514,8 +497,32 @@ class _CompleteWordsTabState extends State<_CompleteWordsTab> {
   @override
   void initState() {
     super.initState();
-    _cTests = List.from(_baseCTests)..shuffle(Random());
+    _loadCTests();
+  }
+
+  Future<void> _loadCTests() async {
+    List<Map<String, dynamic>> loaded = [];
+    try {
+      final raw = await rootBundle.loadString('assets/json/exam_bank_2026.json');
+      final map = json.decode(raw) as Map<String, dynamic>;
+      final reading = map['reading'] as Map<String, dynamic>?;
+      final rawList = reading?['complete_the_words'] as List<dynamic>?;
+      if (rawList != null && rawList.isNotEmpty) {
+        loaded = rawList
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+      }
+    } catch (_) {}
+
+    if (loaded.isEmpty) {
+      loaded = _fallbackCTests.map((e) => Map<String, dynamic>.from(e)).toList();
+    }
+    loaded.shuffle(Random());
+    if (!mounted) return;
+    _cTests = loaded;
     _initPassage(0);
+    setState(() => _loading = false);
   }
 
   void _initPassage(int idx) {
@@ -539,23 +546,34 @@ class _CompleteWordsTabState extends State<_CompleteWordsTab> {
     super.dispose();
   }
 
+  bool _isBlankCorrect(Map<String, dynamic> b, String typedRaw) {
+    final typed = typedRaw.trim().toLowerCase();
+    final missing = (b['missing'] ?? '').toString().toLowerCase();
+    final full = (b['full'] ?? '').toString().toLowerCase();
+    return typed == missing || typed == full;
+  }
+
   Future<void> _validate() async {
     final blanks = _cTests[_idx]['blanks'] as List;
     int ok = 0;
     for (var i = 0; i < blanks.length; i++) {
-      final b = blanks[i] as Map<String, String>;
+      final b = Map<String, dynamic>.from(blanks[i] as Map);
       final typed = _controllers[i].text.trim().toLowerCase();
-      if (typed == b['missing'] || typed == b['full']) {
+      final prefix = (b['prefix'] ?? '').toString();
+      final missing = (b['missing'] ?? '').toString();
+      final full = (b['full'] ?? '').toString();
+      if (_isBlankCorrect(b, typed)) {
         ok++;
       } else {
         await StudyRepository.instance.recordMistake(
           skill: 'reading',
           topic: 'Complete the Words',
-          question: 'Compléter "${b['prefix']}___" dans : ${_cTests[_idx]['title']}',
-          userAnswer: '${b['prefix']}$typed',
-          correctAnswer: b['full']!,
+          question:
+              'Compléter "$prefix${'_' * missing.length}" dans : ${_cTests[_idx]['title']}',
+          userAnswer: typed.isEmpty ? '(vide)' : '$prefix$typed',
+          correctAnswer: full,
           explanation:
-              'Le mot complet en contexte est "${b['full']}" (fin manquante : "${b['missing']}").',
+              'Le mot complet en contexte est "$full" (fin manquante : "$missing", ${missing.length} lettres).',
         );
       }
     }
@@ -576,17 +594,51 @@ class _CompleteWordsTabState extends State<_CompleteWordsTab> {
   @override
   Widget build(BuildContext context) {
     final primary = HexColor(mariner700);
+    if (_loading || _cTests.isEmpty) {
+      return const Center(child: CircularProgressIndicator());
+    }
     final test = _cTests[_idx];
     final blanks = test['blanks'] as List;
+    final level = (test['level'] ?? 'B2').toString();
+    final maskedText =
+        (test['passage_masked'] ?? test['context'] ?? '').toString();
+    final fullText = (test['passage_full'] ?? '').toString();
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Complete the Words • ${test['title']}',
+                  style: TextStyle(color: primary, fontWeight: FontWeight.w800),
+                ),
+              ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: primary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  '$level · ${blanks.length} blancs ETS',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: primary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
           Text(
-            'Tâche Reading 2026 • ${test['title']}',
-            style: TextStyle(color: primary, fontWeight: FontWeight.w800),
+            'Règle ETS 2026 : 1re phrase intacte, 10 blancs (1 mot sur 2), nombre exact de lettres indiqué par les tirets.',
+            style: TextStyle(fontSize: 12, color: HexColor(neutral60)),
           ),
           const SizedBox(height: 10),
           Container(
@@ -597,38 +649,40 @@ class _CompleteWordsTabState extends State<_CompleteWordsTab> {
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: HexColor(mariner200)),
             ),
-            child: Text(
-              test['context'] as String,
+            child: SelectableText(
+              maskedText,
               style: TextStyle(
                 fontSize: 14.5,
-                height: 1.55,
+                height: 1.6,
                 color: HexColor(neutral90),
               ),
             ),
           ),
           const SizedBox(height: 16),
           const Text(
-            'Complète les lettres manquantes de chaque mot :',
+            'Complète les lettres manquantes de chaque mot (saisie exacte, sans crédit partiel) :',
             style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
           ),
           const SizedBox(height: 10),
 
           ...List.generate(blanks.length, (i) {
-            final b = blanks[i] as Map<String, String>;
-            final typed = _controllers[i].text.trim().toLowerCase();
-            final isOk = typed == b['missing'] || typed == b['full'];
+            final b = Map<String, dynamic>.from(blanks[i] as Map);
+            final prefix = (b['prefix'] ?? '').toString();
+            final missing = (b['missing'] ?? '').toString();
+            final full = (b['full'] ?? '').toString();
+            final isOk = _isBlankCorrect(b, _controllers[i].text);
 
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Row(
                 children: [
                   SizedBox(
-                    width: 82,
+                    width: 96,
                     child: Text(
-                      '${i + 1}. ${b['prefix']}...',
+                      '(${i + 1}) $prefix${'_' * missing.length}',
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
-                        fontSize: 15,
+                        fontSize: 14,
                         color: HexColor(mariner900),
                       ),
                     ),
@@ -637,8 +691,10 @@ class _CompleteWordsTabState extends State<_CompleteWordsTab> {
                     child: TextField(
                       controller: _controllers[i],
                       enabled: !_checked,
+                      autocorrect: false,
+                      enableSuggestions: false,
                       decoration: InputDecoration(
-                        hintText: 'Fin du mot (${b['missing']!.length} lettres)',
+                        hintText: '${missing.length} lettres manquantes',
                         filled: true,
                         fillColor: _checked
                             ? (isOk
@@ -656,7 +712,7 @@ class _CompleteWordsTabState extends State<_CompleteWordsTab> {
                   if (_checked) ...[
                     const SizedBox(width: 8),
                     Text(
-                      isOk ? '✅' : b['full']!,
+                      isOk ? '✅' : full,
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 12.5,
@@ -683,7 +739,7 @@ class _CompleteWordsTabState extends State<_CompleteWordsTab> {
                 ),
                 onPressed: _validate,
                 child: const Text(
-                  'Corriger mes mots',
+                  'Corriger mes 10 mots',
                   style: TextStyle(fontWeight: FontWeight.w800),
                 ),
               ),
@@ -697,6 +753,21 @@ class _CompleteWordsTabState extends State<_CompleteWordsTab> {
                 color: primary,
               ),
             ),
+            if (fullText.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE8F5E9),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  'Texte complet :\n$fullText',
+                  style: const TextStyle(fontSize: 13.2, height: 1.45),
+                ),
+              ),
+            ],
             const SizedBox(height: 10),
             SizedBox(
               width: double.infinity,
@@ -707,9 +778,9 @@ class _CompleteWordsTabState extends State<_CompleteWordsTab> {
                   padding: const EdgeInsets.symmetric(vertical: 13),
                 ),
                 onPressed: () => _initPassage((_idx + 1) % _cTests.length),
-                child: const Text(
-                  'Passage suivant',
-                  style: TextStyle(fontWeight: FontWeight.w800),
+                child: Text(
+                  'Passage suivant (${(_idx + 1) % _cTests.length + 1}/${_cTests.length})',
+                  style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
               ),
             ),

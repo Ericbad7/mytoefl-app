@@ -38,6 +38,9 @@ class _Reading2026PageState extends State<Reading2026Page> {
 
   String? _selectedChoice;
   bool _answered = false;
+  List<TextEditingController> _cTestCtrls = [];
+  List<bool?> _cTestResults = [];
+  int _cTestLastScore = 0;
   bool _loading = true;
   bool _showStageTransition = false;
   bool _finished = false;
@@ -53,9 +56,45 @@ class _Reading2026PageState extends State<Reading2026Page> {
     _loadBank();
   }
 
+  void _disposeCTestCtrls() {
+    for (final c in _cTestCtrls) {
+      c.dispose();
+    }
+    _cTestCtrls = [];
+    _cTestResults = [];
+    _cTestLastScore = 0;
+  }
+
+  bool _isCTest(Map<String, dynamic> item) =>
+      item['blanks'] is List && (item['blanks'] as List).isNotEmpty;
+
+  int _pointsForItems(List<Map<String, dynamic>> items) {
+    int pts = 0;
+    for (final item in items) {
+      if (_isCTest(item)) {
+        pts += (item['blanks'] as List).length;
+      } else {
+        pts += 1;
+      }
+    }
+    return pts;
+  }
+
+  void _prepareCurrentItemState() {
+    _disposeCTestCtrls();
+    if (_index < 0 || _index >= _currentItems.length) return;
+    final item = _currentItems[_index];
+    if (_isCTest(item)) {
+      final blanks = item['blanks'] as List;
+      _cTestCtrls = List.generate(blanks.length, (_) => TextEditingController());
+      _cTestResults = List<bool?>.filled(blanks.length, null);
+    }
+  }
+
   @override
   void dispose() {
     _timer?.cancel();
+    _disposeCTestCtrls();
     super.dispose();
   }
 
@@ -63,6 +102,9 @@ class _Reading2026PageState extends State<Reading2026Page> {
     final raw = await rootBundle.loadString('assets/json/exam_bank_2026.json');
     final map = json.decode(raw) as Map<String, dynamic>;
     final reading = map['reading'] as Map<String, dynamic>;
+    final allCTests = List<Map<String, dynamic>>.from(
+      (reading['complete_the_words'] as List?) ?? const [],
+    );
 
     final harvestedS1 =
         await ResourceRepository.instance.getHarvestedExamItems('reading_s1', limit: 20);
@@ -72,7 +114,26 @@ class _Reading2026PageState extends State<Reading2026Page> {
         await ResourceRepository.instance.getHarvestedExamItems('reading_s2s', limit: 20);
 
     final variety = ExamVarietyService.instance;
-    _stage1 = await variety.pickVariedItems(
+    final ctS1 = await variety.pickVariedItems(
+      bucket: 'reading_ctest_s1',
+      pool: allCTests.where((e) => e['stage'] == 'stage1').toList(),
+      count: 1,
+      shuffleChoices: false,
+    );
+    final ctS2S = await variety.pickVariedItems(
+      bucket: 'reading_ctest_s2s',
+      pool: allCTests.where((e) => e['stage'] == 'stage2_standard').toList(),
+      count: 1,
+      shuffleChoices: false,
+    );
+    final ctS2A = await variety.pickVariedItems(
+      bucket: 'reading_ctest_s2a',
+      pool: allCTests.where((e) => e['stage'] == 'stage2_advanced').toList(),
+      count: 1,
+      shuffleChoices: false,
+    );
+
+    final mcqsS1 = await variety.pickVariedItems(
       bucket: 'reading_s1',
       pool: [
         ...harvestedS1,
@@ -80,7 +141,7 @@ class _Reading2026PageState extends State<Reading2026Page> {
       ],
       count: 3,
     );
-    _stage2Standard = await variety.pickVariedItems(
+    final mcqsS2S = await variety.pickVariedItems(
       bucket: 'reading_s2s',
       pool: [
         ...harvestedS2S,
@@ -88,7 +149,7 @@ class _Reading2026PageState extends State<Reading2026Page> {
       ],
       count: 3,
     );
-    _stage2Advanced = await variety.pickVariedItems(
+    final mcqsS2A = await variety.pickVariedItems(
       bucket: 'reading_s2a',
       pool: [
         ...harvestedS2A,
@@ -97,10 +158,19 @@ class _Reading2026PageState extends State<Reading2026Page> {
       count: 3,
     );
 
+    _stage1 = [...ctS1, ...mcqsS1];
+    _stage2Standard = [...ctS2S, ...mcqsS2S];
+    _stage2Advanced = [...ctS2A, ...mcqsS2A];
+
     _currentItems = _stage1;
+    _prepareCurrentItemState();
     await variety.markSeen(
       'reading_s1',
-      _stage1.map((e) => (e['id'] as String?) ?? ''),
+      mcqsS1.map((e) => (e['id'] as String?) ?? ''),
+    );
+    await variety.markSeen(
+      'reading_ctest_s1',
+      ctS1.map((e) => (e['id'] as String?) ?? ''),
     );
     _bookmarkedIds = await StudyRepository.instance.getLocalBookmarkIds();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -151,18 +221,68 @@ class _Reading2026PageState extends State<Reading2026Page> {
     }
   }
 
+  Future<void> _submitCTest() async {
+    if (_answered) return;
+    final item = _currentItems[_index];
+    final blanks = List<Map<String, dynamic>>.from(item['blanks'] as List);
+    int correctCount = 0;
+    final results = <bool>[];
+    final missedUser = <String>[];
+    final missedCorrect = <String>[];
+
+    for (int i = 0; i < blanks.length; i++) {
+      final b = blanks[i];
+      final expectedMissing = (b['missing'] as String).toLowerCase().trim();
+      final expectedFull = (b['full'] as String).toLowerCase().trim();
+      final typed = _cTestCtrls[i].text.toLowerCase().trim();
+      final ok = typed == expectedMissing || typed == expectedFull;
+      results.add(ok);
+      if (ok) {
+        correctCount++;
+      } else {
+        missedUser.add('(${i + 1}) ${b['prefix']}${typed.isEmpty ? "…" : typed}');
+        missedCorrect.add('(${i + 1}) ${b['full']}');
+      }
+    }
+
+    setState(() {
+      _cTestResults = results;
+      _cTestLastScore = correctCount;
+      _answered = true;
+      if (_stage == 1) {
+        _stage1Correct += correctCount;
+      } else {
+        _stage2Correct += correctCount;
+      }
+    });
+
+    if (correctCount < blanks.length) {
+      await StudyRepository.instance.recordMistake(
+        skill: 'reading',
+        topic: 'Complete the Words — ${item['title']}',
+        question: 'C-Test (${blanks.length} blancs ETS) : ${item['title']}',
+        userAnswer: missedUser.take(4).join(', '),
+        correctAnswer: missedCorrect.take(4).join(', '),
+        explanation: (item['explanation'] as String?) ??
+            'En Complete the Words ETS, la phrase 1 est intacte et chaque blanc correspond à la seconde moitié exacte du mot.',
+      );
+    }
+  }
+
   Future<void> _next() async {
     if (_index + 1 < _currentItems.length) {
       setState(() {
         _index++;
         _selectedChoice = null;
         _answered = false;
+        _prepareCurrentItemState();
       });
       return;
     }
 
     if (_stage == 1) {
-      final ratio = _stage1.isEmpty ? 0.0 : _stage1Correct / _stage1.length;
+      final s1Total = _pointsForItems(_stage1);
+      final ratio = s1Total == 0 ? 0.0 : _stage1Correct / s1Total;
       final advanced = ratio >= 0.66;
       setState(() {
         _isAdvancedStage2 = advanced;
@@ -176,9 +296,15 @@ class _Reading2026PageState extends State<Reading2026Page> {
 
   void _startStage2() {
     final s2Items = _isAdvancedStage2 ? _stage2Advanced : _stage2Standard;
+    final s2Mcqs = s2Items.where((e) => !_isCTest(e)).toList();
+    final s2CTests = s2Items.where(_isCTest).toList();
     ExamVarietyService.instance.markSeen(
       _isAdvancedStage2 ? 'reading_s2a' : 'reading_s2s',
-      s2Items.map((e) => (e['id'] ?? e['title'] ?? '').toString()).toList(),
+      s2Mcqs.map((e) => (e['id'] ?? e['title'] ?? '').toString()).toList(),
+    );
+    ExamVarietyService.instance.markSeen(
+      _isAdvancedStage2 ? 'reading_ctest_s2a' : 'reading_ctest_s2s',
+      s2CTests.map((e) => (e['id'] ?? e['title'] ?? '').toString()).toList(),
     );
     setState(() {
       _stage = 2;
@@ -187,14 +313,16 @@ class _Reading2026PageState extends State<Reading2026Page> {
       _selectedChoice = null;
       _answered = false;
       _showStageTransition = false;
+      _prepareCurrentItemState();
     });
   }
 
   Future<void> _finishReading() async {
     _timer?.cancel();
-    final stage2Len =
-        _isAdvancedStage2 ? _stage2Advanced.length : _stage2Standard.length;
-    final total = _stage1.length + stage2Len;
+    final s1Total = _pointsForItems(_stage1);
+    final s2Items = _isAdvancedStage2 ? _stage2Advanced : _stage2Standard;
+    final s2Total = _pointsForItems(s2Items);
+    final total = s1Total + s2Total;
     final totalCorrect = _stage1Correct + _stage2Correct;
     final accuracy = total == 0 ? 0.0 : totalCorrect / total;
     final elapsedSec = (12 * 60 - _remainingSeconds).clamp(20, 12 * 60).toDouble();
@@ -203,9 +331,9 @@ class _Reading2026PageState extends State<Reading2026Page> {
     // Honest guardrail: refuse to fabricate a /6 TOEFL band on < 12 items.
     final band = ExamScoreEstimator.estimateAdaptiveBand(
       stage1Correct: _stage1Correct,
-      stage1Total: _stage1.length,
+      stage1Total: s1Total,
       stage2Correct: _stage2Correct,
-      stage2Total: stage2Len,
+      stage2Total: s2Total,
       isAdvancedStage2: _isAdvancedStage2,
     );
 
@@ -304,7 +432,7 @@ class _Reading2026PageState extends State<Reading2026Page> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Étape 1 : $_stage1Correct / ${_stage1.length} réponses correctes.',
+              'Étape 1 : $_stage1Correct / ${_pointsForItems(_stage1)} points.',
               style: TextStyle(
                   fontSize: 15, fontWeight: FontWeight.w700, color: primary),
             ),
@@ -373,8 +501,253 @@ class _Reading2026PageState extends State<Reading2026Page> {
     );
   }
 
+  Widget _buildCTestView(Color primary, Map<String, dynamic> item) {
+    final blanks = List<Map<String, dynamic>>.from(item['blanks'] as List);
+    final level = (item['level'] as String?) ?? 'B2';
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Flexible(
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    'Complete the Words • $level • ${blanks.length} blancs ETS',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: primary,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'Tâche ${_index + 1}/${_currentItems.length}',
+                style: TextStyle(
+                    fontWeight: FontWeight.w700, color: HexColor(neutral60)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(
+              value: (_index + 1) / _currentItems.length,
+              minHeight: 6,
+              backgroundColor: primary.withValues(alpha: 0.12),
+              valueColor: AlwaysStoppedAnimation(primary),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            item['title'] as String,
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              color: HexColor(neutral90),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Format officiel ETS 2026 : la phrase 1 est intacte. Complète exactement les lettres manquantes de chaque mot numéroté (1 pt par blanc).',
+            style: TextStyle(fontSize: 12.5, color: HexColor(neutral60)),
+          ),
+          const SizedBox(height: 10),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: HexColor(mariner50),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: HexColor(mariner200)),
+            ),
+            child: SelectableText(
+              _answered
+                  ? (item['passage_full'] as String)
+                  : (item['passage_masked'] as String),
+              style: TextStyle(
+                fontSize: 14,
+                height: 1.6,
+                color: HexColor(neutral90),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          ...List.generate(blanks.length, (i) {
+            final b = blanks[i];
+            final prefix = b['prefix'] as String;
+            final missing = b['missing'] as String;
+            final full = b['full'] as String;
+            final ok = i < _cTestResults.length ? _cTestResults[i] : null;
+            return Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: ok == null
+                    ? Colors.white
+                    : (ok ? HexColor('#E8F5E9') : HexColor('#FFEBEE')),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: ok == null
+                      ? HexColor(neutral40)
+                      : (ok ? HexColor(colorSuccess) : HexColor(colorError)),
+                ),
+              ),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 28,
+                    child: Text(
+                      '(${i + 1})',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12.5,
+                        color: primary,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    prefix,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 15.5,
+                      color: HexColor(neutral90),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: TextField(
+                      controller: _cTestCtrls[i],
+                      enabled: !_answered,
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      textInputAction: i + 1 < blanks.length
+                          ? TextInputAction.next
+                          : TextInputAction.done,
+                      decoration: InputDecoration(
+                        hintText:
+                            '${"_" * missing.length} (${missing.length} lettres)',
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 7),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (_answered) ...[
+                    const SizedBox(width: 8),
+                    Text(
+                      ok == true ? '✅' : '→ $full',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12.5,
+                        color: ok == true
+                            ? HexColor(colorSuccess)
+                            : HexColor(colorError),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            );
+          }),
+          const SizedBox(height: 12),
+          if (!_answered)
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primary,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
+                ),
+                onPressed: _submitCTest,
+                child: const Text(
+                  'Valider mes 10 blancs',
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ),
+            )
+          else ...[
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: _cTestLastScore >= 7
+                    ? HexColor('#E8F5E9')
+                    : HexColor('#FFF3E0'),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Score Complete the Words : $_cTestLastScore / ${blanks.length}',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w900,
+                      color: _cTestLastScore >= 7
+                          ? HexColor(colorSuccess)
+                          : HexColor('#E65100'),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    (item['explanation'] as String?) ??
+                        'Le texte complet ci-dessus est désormais révélé.',
+                    style: const TextStyle(fontSize: 13.5, height: 1.4),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primary,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
+                ),
+                onPressed: _next,
+                child: Text(
+                  _index + 1 < _currentItems.length
+                      ? 'Passer aux questions suivantes'
+                      : (_stage == 1
+                          ? 'Passer au routage Étape 2'
+                          : 'Voir mon résultat Reading'),
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _buildQuestionView(Color primary) {
     final item = _currentItems[_index];
+    if (_isCTest(item)) {
+      return _buildCTestView(primary, item);
+    }
     final itemId = (item['id'] as String?) ?? 'r-${item['title']}';
     final isBookmarked = _bookmarkedIds.contains(itemId);
     final choices = List<String>.from(item['choices'] as List);
@@ -583,9 +956,10 @@ class _Reading2026PageState extends State<Reading2026Page> {
   }
 
   Widget _buildResult(Color primary) {
-    final stage2Len =
-        _isAdvancedStage2 ? _stage2Advanced.length : _stage2Standard.length;
-    final total = _stage1.length + stage2Len;
+    final s1Total = _pointsForItems(_stage1);
+    final s2Items = _isAdvancedStage2 ? _stage2Advanced : _stage2Standard;
+    final s2Total = _pointsForItems(s2Items);
+    final total = s1Total + s2Total;
     final totalCorrect = _stage1Correct + _stage2Correct;
     final band = _finalBand;
     return Center(
@@ -617,7 +991,7 @@ class _Reading2026PageState extends State<Reading2026Page> {
               ),
             ] else ...[
               Text(
-                '$totalCorrect / $total bonnes réponses',
+                '$totalCorrect / $total points',
                 style: TextStyle(
                   fontSize: 30,
                   fontWeight: FontWeight.w900,
@@ -651,7 +1025,7 @@ class _Reading2026PageState extends State<Reading2026Page> {
             ],
             const SizedBox(height: 10),
             Text(
-              'Étape 1 : $_stage1Correct/${_stage1.length} • Étape 2 : $_stage2Correct/$stage2Len${band != null ? "\nTa note Reading a été enregistrée dans SQLite." : "\nSession enregistrée (sans note /6 estimée)."}',
+              'Étape 1 : $_stage1Correct/$s1Total pts • Étape 2 : $_stage2Correct/$s2Total pts${band != null ? "\nTa note Reading a été enregistrée dans SQLite." : "\nSession enregistrée (sans note /6 estimée)."}',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13.5, color: HexColor(neutral70)),
             ),

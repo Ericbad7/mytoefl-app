@@ -231,25 +231,25 @@
     "title": "Complete the Words : suffixes & indices grammaticaux",
     "duration_min": 8,
     "summary": "Décoder rapidement les mots tronqués de la tâche Reading 2026.",
-    "rule_fr": "Dans 'Complete the Words', la seconde moitié de certains mots est masquée. Utilise 3 réflexes :\n1) La classe grammaticale attendue (après 'the/a' → nom ; avant un nom → adjectif ; après 'to' → base verbale ; en fin de verbe → adverbe -ly).\n2) Les suffixes académiques (-tion, -ment, -ity, -ive, -al, -ize).\n3) L'accord singulier/pluriel et le temps du paragraphe (-s, -ed, -ing).",
+    "rule_fr": "Dans 'Complete the Words' (C-Test officiel TOEFL iBT 2026), la 1re phrase est toujours intacte, puis 1 mot sur 2 (10 blancs par passage) perd sa seconde moitié (pour un mot de n lettres : n/2 lettres montrées si pair, (n-1)/2 si impair). Utilise 3 réflexes :\n1) La classe grammaticale attendue (après 'the/a' → nom ; avant un nom → adjectif ; après 'to' → base verbale ; modifiant un verbe → adverbe -ly).\n2) Les suffixes académiques (-tion, -ment, -ity, -ive, -al, -ize) et le nombre exact de cases manquantes.\n3) L'accord singulier/pluriel et le temps du paragraphe (-s, -ed, -ing) : aucune tolérance pour une faute d'orthographe.",
     "examples_en": [
-      "The city invested heavily in sustai______ (sustainable) transport.",
-      "Researchers observed a signif______ (significant) drop in air pollution.",
-      "Effective communi______ (communication) improves team efficiency."
+      "The city invested heavily in susta______ (sustainable : 5 montrées / 6 manquantes) transport.",
+      "Researchers observed a signi______ (significant : 5 montrées / 6 manquantes) drop in air pollution.",
+      "Effective commun_______ (communication : 6 montrées / 7 manquantes) improves team efficiency."
     ],
-    "toefl_trap": "Oublier le '-s' du pluriel ou le '-ed' du passé rend le mot faux même si la racine est bonne ! Vérifie toujours le sujet et le temps.",
+    "toefl_trap": "Oublier le '-s' du pluriel ou le '-ed' du passé rend le mot faux même si la racine est bonne ! Vérifie toujours le sujet, le temps et le nombre exact de lettres manquantes.",
     "quiz": [
       {
         "question": "Complete the word in context: 'Solar energy offers a reli____ alternative to fossil fuels.'",
         "choices": ["reliable", "rely", "reliably", "reliance"],
         "answer": "reliable",
-        "explanation": "Entre l'article 'a' et le nom 'alternative', il faut un adjectif → 'reliable'."
+        "explanation": "Entre l'article 'a' et le nom 'alternative', il faut un adjectif (8 lettres → 4 montrées + 4 manquantes) → 'reliable'."
       },
       {
-        "question": "Complete the word: 'The experiment was caref____ designed to eliminate bias.'",
+        "question": "Complete the word: 'The experiment was care_____ designed to eliminate bias.'",
         "choices": ["careful", "carefully", "carefulness", "caring"],
         "answer": "carefully",
-        "explanation": "Devant le participe passé 'designed', on attend un adverbe en -ly → 'carefully'."
+        "explanation": "Devant le participe passé 'designed', on attend un adverbe en -ly (9 lettres → 4 montrées 'care' + 5 manquantes 'fully') → 'carefully'."
       },
       {
         "question": "Complete the word: 'Three new policy recomme________ were approved yesterday.'",
