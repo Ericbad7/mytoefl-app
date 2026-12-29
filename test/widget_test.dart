@@ -12,6 +12,7 @@ import 'package:toefl/core/audio/speaking_recorder_service.dart';
 import 'package:toefl/core/intelligence/adaptive_ranker_service.dart';
 import 'package:toefl/core/intelligence/intelligence_models.dart';
 import 'package:toefl/core/intelligence/intelligence_repository.dart';
+import 'package:toefl/core/intelligence/item_quality_gate.dart';
 import 'package:toefl/core/intelligence/learner_analyst_service.dart';
 import 'package:toefl/core/intelligence/readiness_evaluator_service.dart';
 import 'package:toefl/core/intelligence/study_roadmap_planner.dart';
@@ -806,6 +807,246 @@ void main() {
           );
         }
       }
+    });
+  });
+
+  group('Priorite 2 Bank Separation, Course Balance & Unified AI Quality Gate', () {
+    test('curriculum_pre_a1_a2.json and courses_2026.json have balanced A/B/C/D and pass ItemQualityGate', () {
+      for (final path in [
+        'assets/json/curriculum_pre_a1_a2.json',
+        'assets/json/courses_2026.json',
+      ]) {
+        final lessons =
+            (json.decode(File(path).readAsStringSync()) as List<dynamic>)
+                .cast<Map<String, dynamic>>();
+        final posCounts = <int, int>{0: 0, 1: 0, 2: 0, 3: 0};
+        int total = 0;
+        int strictlyLongest = 0;
+
+        for (final lesson in lessons) {
+          final quiz = (lesson['quiz'] as List<dynamic>).cast<Map<String, dynamic>>();
+          for (int i = 0; i < quiz.length; i++) {
+            final q = quiz[i];
+            final choices =
+                (q['choices'] as List).map((e) => e.toString()).toList();
+            final answer = q['answer'] as String;
+            final verdict = ItemQualityGate.checkMcq(
+              question: q['question'] as String,
+              choices: choices,
+              answer: answer,
+            );
+            expect(verdict.passed, isTrue,
+                reason: '$path ${lesson['id']}-q${i + 1}: ${verdict.summaryFr}');
+
+            final idx = choices.indexOf(answer);
+            posCounts[idx] = (posCounts[idx] ?? 0) + 1;
+            final maxDist = [
+              for (int j = 0; j < choices.length; j++)
+                if (j != idx) choices[j].length,
+            ].reduce((a, b) => a > b ? a : b);
+            if (answer.length > maxDist) strictlyLongest++;
+            total++;
+          }
+        }
+
+        for (int p = 0; p < 4; p++) {
+          expect(posCounts[p]!, greaterThanOrEqualTo(total ~/ 5),
+              reason: '$path position $p imbalanced: $posCounts');
+        }
+        expect(strictlyLongest / total, lessThanOrEqualTo(0.40),
+            reason: '$path strictly longest too high: $strictlyLongest/$total');
+      }
+    });
+
+    test('level_gate_bank.json provides 72 unseen items (12/tier) with 0% course overlap', () {
+      final gateBank = json.decode(
+        File('assets/json/level_gate_bank.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+
+      final courseQuestions = <String>{};
+      for (final path in [
+        'assets/json/curriculum_pre_a1_a2.json',
+        'assets/json/courses_2026.json',
+      ]) {
+        final lessons =
+            (json.decode(File(path).readAsStringSync()) as List<dynamic>)
+                .cast<Map<String, dynamic>>();
+        for (final l in lessons) {
+          for (final q in (l['quiz'] as List<dynamic>)) {
+            courseQuestions.add(((q as Map)['question'] as String).trim().toLowerCase());
+          }
+        }
+      }
+
+      for (final tier in ['Pré-A1', 'A1', 'A2', 'B1', 'B2', 'C1']) {
+        final items = (gateBank[tier] as List<dynamic>).cast<Map<String, dynamic>>();
+        expect(items.length, 12, reason: 'Tier $tier must have 12 unseen items');
+        final posCounts = <int, int>{0: 0, 1: 0, 2: 0, 3: 0};
+
+        for (final item in items) {
+          final qText = (item['question'] as String).trim();
+          expect(courseQuestions.contains(qText.toLowerCase()), isFalse,
+              reason: '${item['id']} duplicates a lesson quiz question');
+          final choices =
+              (item['choices'] as List).map((e) => e.toString()).toList();
+          final ans = item['answer'] as String;
+          final verdict = ItemQualityGate.checkMcq(
+            question: qText,
+            choices: choices,
+            answer: ans,
+          );
+          expect(verdict.passed, isTrue,
+              reason: '${item['id']}: ${verdict.summaryFr}');
+          posCounts[choices.indexOf(ans)] =
+              (posCounts[choices.indexOf(ans)] ?? 0) + 1;
+        }
+        expect(posCounts, {0: 3, 1: 3, 2: 3, 3: 3},
+            reason: 'Tier $tier A/B/C/D imbalance: $posCounts');
+      }
+    });
+
+    test('ItemQualityGate rejects defective MCQs/C-Tests and accepts TopicStudio offline pack', () {
+      expect(
+        ItemQualityGate.checkMcq(
+          question: 'Choose the best summary of the campus notice.',
+          choices: [
+            'Too short',
+            'Short opt',
+            'Brief one',
+            'This disproportionately detailed answer obviously gives away the correct key',
+          ],
+          answer:
+              'This disproportionately detailed answer obviously gives away the correct key',
+        ).passed,
+        isFalse,
+      );
+
+      expect(
+        ItemQualityGate.checkMcq(
+          question: 'Complete the sentence with the right connector.',
+          choices: ['Despite', 'Although', 'Despite of', 'Whereas'],
+          answer: 'Despite',
+        ).passed,
+        isFalse,
+      );
+
+      expect(
+        ItemQualityGate.checkMcq(
+          question: 'Complete the word in context.',
+          choices: ['reliable', 'rely', 'reliably', 'reliance'],
+          answer: 'reliable',
+          taskType: 'Complete the Words',
+        ).passed,
+        isFalse,
+      );
+
+      expect(
+        ItemQualityGate.checkCTestBlank(
+          prefix: 'evi',
+          answer: 'evidence',
+          sentence: 'Reliable evi_____ is required.',
+        ).passed,
+        isFalse,
+      );
+
+      final pack = TopicStudioService.buildOfflinePack(
+        rawInput: 'Geothermal microgrids in northern cities',
+        cefrLevel: 'B2',
+      );
+      for (final ct in pack.cTestItems) {
+        expect(
+          ItemQualityGate.checkCTestBlank(
+            prefix: ct.prefix,
+            answer: ct.answer,
+            sentence: ct.sentence,
+          ).passed,
+          isTrue,
+          reason: 'Offline studio C-Test failed ETS split: ${ct.answer}',
+        );
+      }
+      for (final q in pack.readingQuestions) {
+        expect(
+          ItemQualityGate.checkMcq(
+            question: q.question,
+            choices: q.choices,
+            answer: q.answer,
+            supportText: pack.passageEn,
+          ).passed,
+          isTrue,
+        );
+      }
+      for (final q in pack.listeningQuestions) {
+        expect(
+          ItemQualityGate.checkMcq(
+            question: q.question,
+            choices: q.choices,
+            answer: q.answer,
+            supportText: pack.listeningScriptEn,
+          ).passed,
+          isTrue,
+        );
+      }
+    });
+  });
+
+  group('Priorite 3 Full Simulation /6 Readiness & Progressive Listen and Repeat', () {
+    test('speaking.listen_repeat provides >= 14 sentences in strictly progressive 7-sentence ETS sets', () {
+      final raw = File('assets/json/exam_bank_2026.json').readAsStringSync();
+      final map = json.decode(raw) as Map<String, dynamic>;
+      final lr = (map['speaking']['listen_repeat'] as List<dynamic>)
+          .map((e) => e.toString().trim())
+          .toList();
+      expect(lr.length, greaterThanOrEqualTo(14));
+      expect(lr.length % 7, 0);
+
+      for (int s = 0; s < lr.length ~/ 7; s++) {
+        final set7 = lr.sublist(s * 7, (s + 1) * 7);
+        final wordCounts =
+            set7.map((sent) => sent.split(RegExp(r'\s+')).length).toList();
+        for (int i = 0; i < 6; i++) {
+          expect(
+            wordCounts[i],
+            lessThan(wordCounts[i + 1]),
+            reason: 'Set ${s + 1} must increase strictly in length: $wordCounts',
+          );
+        }
+      }
+    });
+
+    test('Full simulation item counts meet every ExamScoreEstimator threshold', () {
+      // Listening: 6 Stage 1 + 6 Stage 2 = 12 >= minReadingListeningItems
+      final listBand = ExamScoreEstimator.estimateAdaptiveBand(
+        stage1Correct: 5,
+        stage1Total: 6,
+        stage2Correct: 5,
+        stage2Total: 6,
+        isAdvancedStage2: true,
+      );
+      expect(listBand, isNotNull);
+
+      // Reading: (10 C-Test + 3 MCQ) x 2 stages = 26 >= minReadingListeningItems
+      final readBand = ExamScoreEstimator.estimateAdaptiveBand(
+        stage1Correct: 11,
+        stage1Total: 13,
+        stage2Correct: 10,
+        stage2Total: 13,
+        isAdvancedStage2: true,
+      );
+      expect(readBand, isNotNull);
+
+      // Build a Sentence: 8 items >= minBuildSentenceItems
+      expect(
+        ExamScoreEstimator.estimateBuildSentenceBand(correct: 7, total: 8),
+        isNotNull,
+      );
+
+      // Listen & Repeat: 7 recorded progressive sentences >= minListenRepeatRecordings
+      expect(
+        ExamScoreEstimator.estimateListenRepeatBand(
+          recordedSimilarities: const [0.95, 0.9, 0.88, 0.85, 0.82, 0.8, 0.78],
+        ),
+        isNotNull,
+      );
     });
   });
 }

@@ -482,7 +482,7 @@ class _CoursesPageState extends State<CoursesPage> {
                         icon: const Icon(Icons.workspace_premium_rounded,
                             size: 18),
                         label: Text(
-                          'Examen de passage $_selectedLevel → ${LevelGateExamPage.nextLevelFor(_selectedLevel)} (75 % requis)',
+                          'Examen de passage $_selectedLevel → ${LevelGateExamPage.nextLevelFor(_selectedLevel)} (${LevelGateExamPage.passingPercent} % requis)',
                           style: const TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w800,

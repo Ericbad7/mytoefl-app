@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:toefl/core/ai/ai_coach_service.dart';
 import 'package:toefl/core/intelligence/intelligence_models.dart';
 import 'package:toefl/core/intelligence/intelligence_repository.dart';
+import 'package:toefl/core/intelligence/item_quality_gate.dart';
 import 'package:toefl/core/intelligence/learner_analyst_service.dart';
 import 'package:toefl/core/resources/resource_rag_service.dart';
 
@@ -231,12 +232,18 @@ Retourne UNIQUEMENT un objet JSON valide (sans markdown, sans texte autour) avec
         return (valid: false, reason: 'Question ${i + 1} sans 4 choix');
       }
       final strChoices = choices.map((e) => e.toString().trim()).toList();
-      if (strChoices.toSet().length != 4 || !strChoices.contains(ans)) {
+      final verdict = ItemQualityGate.checkMcq(
+        question: (q['question'] as String?) ?? '',
+        choices: strChoices,
+        answer: ans,
+      );
+      if (!verdict.passed) {
         return (
           valid: false,
-          reason: 'Réponse absente ou choix dupliqués sur Q${i + 1}'
+          reason: 'Q${i + 1} : ${verdict.blockers.join(", ")}'
         );
       }
+      ItemQualityGate.shuffleMcqMap(q as Map<String, dynamic>);
     }
     return (valid: true, reason: 'OK');
   }
@@ -366,7 +373,7 @@ ${json.encode(blindItems)}
         },
         {
           'question': 'Which connector best introduces an additional supporting argument in an Academic Discussion?',
-          'choices': ['Furthermore', 'Despite of', 'Whereas', 'Unless'],
+          'choices': ['Furthermore', 'Meanwhile', 'Whereas', 'Unless'],
           'answer': 'Furthermore',
           'explanation': '"Furthermore" introduit un argument supplémentaire au registre académique C1.',
         },

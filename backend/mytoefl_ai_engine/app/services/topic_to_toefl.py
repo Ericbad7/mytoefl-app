@@ -20,6 +20,7 @@ from typing import Any
 import httpx
 
 from app.providers.llm_provider import ProviderRegistry, extract_json_object
+from app.services.item_quality_gate import check_ctest_blank, check_mcq, shuffle_mcq_choices
 from app.services.research_agent import ResearchAgentService
 
 
@@ -145,6 +146,14 @@ class TopicToToeflService:
         if pack is None:
             pack = self._deterministic_pack(clean_text, cefr_level, detected_format)
 
+        # Shuffle MCQ choices so answer positions never cluster at A/B
+        pack["step2_reading"]["questions"] = [
+            shuffle_mcq_choices(q) for q in pack["step2_reading"]["questions"]
+        ]
+        pack["step3_listening"]["questions"] = [
+            shuffle_mcq_choices(q) for q in pack["step3_listening"]["questions"]
+        ]
+        pack["quality_gate_passed"] = self._is_valid_pack(pack)
         pack["id"] = f"studio-{int(time.time() * 1000)}"
         pack["input_format"] = detected_format
         pack["provider"] = provider_used
@@ -186,10 +195,31 @@ class TopicToToeflService:
             l_qs = s3.get("questions", [])
             if len(r_qs) < 2 or len(l_qs) < 1:
                 return False
-            for q in [*r_qs, *l_qs]:
-                choices = q.get("choices", [])
-                ans = q.get("answer", "")
-                if len(choices) != 4 or ans not in choices:
+            for ct in s2.get("c_test", []):
+                ct_v = check_ctest_blank(
+                    prefix=str(ct.get("prefix", "")),
+                    answer=str(ct.get("answer", "")),
+                    sentence=str(ct.get("sentence", "")),
+                )
+                if not ct_v.passed:
+                    return False
+            for q in r_qs:
+                v = check_mcq(
+                    question=str(q.get("question", "")),
+                    choices=q.get("choices") or [],
+                    answer=str(q.get("answer", "")),
+                    support_text=str(s2.get("passage_en", "")),
+                )
+                if not v.passed:
+                    return False
+            for q in l_qs:
+                v = check_mcq(
+                    question=str(q.get("question", "")),
+                    choices=q.get("choices") or [],
+                    answer=str(q.get("answer", "")),
+                    support_text=str(s3.get("script_en", "")),
+                )
+                if not v.passed:
                     return False
             if not s4.get("writing_prompt_en") or not s4.get("speaking_questions_en"):
                 return False
@@ -267,20 +297,20 @@ class TopicToToeflService:
                 ),
                 "c_test": [
                     {
-                        "sentence": "Modern research compares practical ben_____ with measurable limitations.",
-                        "prefix": "ben",
+                        "sentence": "Modern research compares practical bene____ with measurable limitations.",
+                        "prefix": "bene",
                         "answer": "benefits",
                         "hint_fr": "avantages (pluriel)",
                     },
                     {
-                        "sentence": "Lasting progress depends on reliable evi_____ and clear methodology.",
-                        "prefix": "evi",
+                        "sentence": "Lasting progress depends on reliable evid____ and clear methodology.",
+                        "prefix": "evid",
                         "answer": "evidence",
                         "hint_fr": "preuves / données factuelles",
                     },
                     {
-                        "sentence": "Universities encourage learners to analyze both opportunities and chal_____.",
-                        "prefix": "chal",
+                        "sentence": "Universities encourage learners to analyze both opportunities and chall_____.",
+                        "prefix": "chall",
                         "answer": "challenges",
                         "hint_fr": "défis (pluriel)",
                     },
@@ -289,28 +319,28 @@ class TopicToToeflService:
                     {
                         "question": "What is the main purpose of the passage?",
                         "choices": [
-                            "To argue that research is no longer necessary",
-                            f"To explain how {short_topic} is analyzed through benefits, evidence, and challenges",
-                            "To prove that early observers were completely correct",
-                            "To discourage students from studying academic methodology",
+                            f"To argue that field research on {short_topic} has slowed recently",
+                            f"To show how {short_topic} is evaluated via evidence and limits",
+                            f"To prove that early observers predicted {short_topic} accurately",
+                            f"To suggest students study {short_topic} without methodology",
                         ],
-                        "answer": f"To explain how {short_topic} is analyzed through benefits, evidence, and challenges",
+                        "answer": f"To show how {short_topic} is evaluated via evidence and limits",
                         "explanation_fr": "Le passage présente une approche équilibrée : avantages, limites, preuves fiables et défis.",
                     },
                     {
                         "question": "According to the passage, what does lasting progress depend on?",
                         "choices": [
-                            "Isolated facts without comparison",
-                            "Rapid changes without evaluation",
+                            "Isolated case facts collected without any cross-study comparison",
+                            "Rapid institutional reforms introduced without careful evaluation",
                             "Clear methodology, reliable evidence, and consistent adaptation",
-                            "Ignoring practical limitations",
+                            "Focusing mainly on short-term gains over practical limitations",
                         ],
                         "answer": "Clear methodology, reliable evidence, and consistent adaptation",
                         "explanation_fr": "La phrase 3 indique explicitement : 'clear methodology, reliable evidence, and consistent adaptation'.",
                     },
                     {
                         "question": "In the passage, the word 'reliable' is closest in meaning to:",
-                        "choices": ["trustworthy", "temporary", "expensive", "unclear"],
+                        "choices": ["trustworthy", "temporary", "expensive", "uncertain"],
                         "answer": "trustworthy",
                         "explanation_fr": "'reliable' signifie fiable / digne de confiance ('trustworthy').",
                     },
@@ -330,10 +360,10 @@ class TopicToToeflService:
                     {
                         "question": "What point does the professor emphasize about the topic?",
                         "choices": [
-                            "Immediate advantages are the only factor that matters",
+                            "Short-term advantages usually outweigh gradual behavioral adjustments",
                             "Adapting daily habits is a key factor seen in recent case studies",
-                            "Case studies are unreliable in university seminars",
-                            "The topic will not be discussed next week",
+                            "Recent university case studies disagree about practical applications",
+                            "Seminar groups will review historical definitions rather than habits",
                         ],
                         "answer": "Adapting daily habits is a key factor seen in recent case studies",
                         "explanation_fr": "Le professeur souligne après 'However' que le facteur clé est l'adaptation des habitudes quotidiennes.",
@@ -341,10 +371,10 @@ class TopicToToeflService:
                     {
                         "question": "What does the professor ask students to prepare for next week?",
                         "choices": [
-                            "A twenty-page historical summary",
-                            "A list of unrelated vocabulary words",
+                            "A detailed twenty-page historical summary of published literature",
+                            "A categorized glossary of specialized academic terms from class",
                             "One concrete example showing both a benefit and a challenge",
-                            "A group recording without notes",
+                            "A collaborative audio recording produced without written notes",
                         ],
                         "answer": "One concrete example showing both a benefit and a challenge",
                         "explanation_fr": "À la fin du script, le professeur demande un exemple concret illustrant un avantage et un défi.",

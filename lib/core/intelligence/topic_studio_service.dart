@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:toefl/core/ai/ai_coach_service.dart';
 import 'package:toefl/core/ai/ai_engine_client.dart';
+import 'package:toefl/core/intelligence/item_quality_gate.dart';
 import 'package:toefl/core/local/study_repository.dart';
 
 class TopicVocabItem {
@@ -362,14 +363,48 @@ Inclus 5 mots de vocabulaire, 3 c_test, 3 questions Reading (answer exactement d
         decoded['is_online'] = true;
         decoded['input_format'] = rawInput.length > 160 ? 'text' : 'topic';
         final pack = ToeflTopicPack.fromJson(decoded);
-        if (pack.readingQuestions.length >= 2 &&
-            pack.listeningQuestions.isNotEmpty &&
-            pack.vocab.isNotEmpty) {
+        if (_passesQualityGate(pack)) {
           return pack;
         }
       }
     } catch (_) {}
     return null;
+  }
+
+  /// Validates generated Topic Studio packs against the unified psychometric & ETS C-Test gate.
+  static bool _passesQualityGate(ToeflTopicPack pack) {
+    if (pack.readingQuestions.length < 2 ||
+        pack.listeningQuestions.isEmpty ||
+        pack.vocab.isEmpty) {
+      return false;
+    }
+    for (final q in pack.readingQuestions) {
+      final v = ItemQualityGate.checkMcq(
+        question: q.question,
+        choices: q.choices,
+        answer: q.answer,
+        supportText: pack.passageEn,
+      );
+      if (!v.passed) return false;
+    }
+    for (final q in pack.listeningQuestions) {
+      final v = ItemQualityGate.checkMcq(
+        question: q.question,
+        choices: q.choices,
+        answer: q.answer,
+        supportText: pack.listeningScriptEn,
+      );
+      if (!v.passed) return false;
+    }
+    for (final ct in pack.cTestItems) {
+      final v = ItemQualityGate.checkCTestBlank(
+        prefix: ct.prefix,
+        answer: ct.answer,
+        sentence: ct.sentence,
+      );
+      if (!v.passed) return false;
+    }
+    return true;
   }
 
   /// Deterministic offline fallback so the Studio works 100% even without Internet.
@@ -438,14 +473,14 @@ Inclus 5 mots de vocabulaire, 3 c_test, 3 questions Reading (answer exactement d
           hintFr: 'avantages (pluriel)',
         ),
         TopicCTestItem(
-          sentence: 'Lasting progress requires clear methodology and reliable evi_____.',
-          prefix: 'evi',
+          sentence: 'Lasting progress requires clear methodology and reliable evid____.',
+          prefix: 'evid',
           answer: 'evidence',
           hintFr: 'preuves / données',
         ),
         TopicCTestItem(
-          sentence: 'Students evaluate both opportunities and chal_____.',
-          prefix: 'chal',
+          sentence: 'Students evaluate both opportunities and chall_____.',
+          prefix: 'chall',
           answer: 'challenges',
           hintFr: 'défis (pluriel)',
         ),
@@ -454,23 +489,23 @@ Inclus 5 mots de vocabulaire, 3 c_test, 3 questions Reading (answer exactement d
         TopicMcqItem(
           question: 'What is the main purpose of this passage?',
           choices: [
-            'To show that "$shortTopic" has no practical challenges',
-            'To explain why "$shortTopic" should be analyzed through both benefits and evidence',
-            'To argue against university discussions',
-            'To prove that theoretical perspectives are useless',
+            'To show that "$shortTopic" raises few practical concerns for students',
+            'To explain why "$shortTopic" requires weighing benefits alongside evidence',
+            'To argue that university seminars should focus on historical dates',
+            'To suggest that theoretical perspectives matter more than field trials',
           ],
           answer:
-              'To explain why "$shortTopic" should be analyzed through both benefits and evidence',
+              'To explain why "$shortTopic" requires weighing benefits alongside evidence',
           explanationFr:
               'Le texte insiste sur une analyse équilibrée mêlant avantages, preuves fiables et défis.',
         ),
         const TopicMcqItem(
           question: 'According to the passage, what does lasting progress require?',
           choices: [
-            'Immediate reactions without research',
-            'Ignoring challenges completely',
+            'Rapid policy shifts without empirical review',
+            'Informal debates focused on early opinions',
             'Clear methodology and reliable evidence',
-            'Memorizing isolated dates',
+            'Memorizing isolated case summaries quickly',
           ],
           answer: 'Clear methodology and reliable evidence',
           explanationFr:
@@ -478,7 +513,7 @@ Inclus 5 mots de vocabulaire, 3 c_test, 3 questions Reading (answer exactement d
         ),
         const TopicMcqItem(
           question: 'The word "reliable" in the passage is closest in meaning to:',
-          choices: ['trustworthy', 'temporary', 'noisy', 'rare'],
+          choices: ['trustworthy', 'temporary', 'unusual', 'partial'],
           answer: 'trustworthy',
           explanationFr: '"reliable" signifie fiable / digne de confiance ("trustworthy").',
         ),
@@ -491,25 +526,25 @@ Inclus 5 mots de vocabulaire, 3 c_test, 3 questions Reading (answer exactement d
         TopicMcqItem(
           question: 'What does the speaker highlight after "However"?',
           choices: [
-            'Fast results are always guaranteed',
-            'Real improvement comes from step-by-step habits and reflection',
-            'Campus studies are canceled this semester',
-            'Students should avoid concrete examples',
+            'Short-term articles predict campus results with high precision',
+            'Real improvement comes from steady habits and careful reflection',
+            'Recent campus studies are scheduled for revision next semester',
+            'Students should rely on broad summaries instead of case examples',
           ],
           answer:
-              'Real improvement comes from step-by-step habits and reflection',
+              'Real improvement comes from steady habits and careful reflection',
           explanationFr:
               'Le marqueur "However" introduit l\'idée centrale du professeur.',
         ),
         TopicMcqItem(
           question: 'What must students prepare for Friday?',
           choices: [
-            'A concrete example with both an advantage and a limitation',
-            'A twenty-page bibliography',
-            'A silent reading exam',
-            'A vocabulary list without definitions',
+            'A concrete example showing both an advantage and a limitation',
+            'A detailed historical bibliography covering twenty peer articles',
+            'A written reading summary comparing three unrelated textbooks',
+            'A technical vocabulary glossary prepared without course notes',
           ],
-          answer: 'A concrete example with both an advantage and a limitation',
+          answer: 'A concrete example showing both an advantage and a limitation',
           explanationFr:
               'À la fin de l\'audio, le professeur demande un exemple concret avec avantage et limite.',
         ),

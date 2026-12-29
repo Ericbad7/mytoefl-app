@@ -57,7 +57,7 @@ class _Listening2026PageState extends State<Listening2026Page> {
   double? _finalBand;
   Set<String> _bookmarkedIds = {};
   Timer? _timer;
-  int _remainingSeconds = 12 * 60;
+  int _remainingSeconds = 18 * 60;
 
   @override
   void initState() {
@@ -94,12 +94,12 @@ class _Listening2026PageState extends State<Listening2026Page> {
         ...harvestedL1,
         ...List<Map<String, dynamic>>.from(listening['stage1'] as List),
       ],
-      count: 3,
+      count: 6,
     );
     _stage2Standard = await variety.pickVariedItems(
       bucket: 'listening_s2s',
       pool: List<Map<String, dynamic>>.from(listening['stage2_standard'] as List),
-      count: 3,
+      count: 6,
     );
     _stage2Advanced = await variety.pickVariedItems(
       bucket: 'listening_s2a',
@@ -107,7 +107,7 @@ class _Listening2026PageState extends State<Listening2026Page> {
         ...harvestedL2A,
         ...List<Map<String, dynamic>>.from(listening['stage2_advanced'] as List),
       ],
-      count: 3,
+      count: 6,
     );
     _currentItems = _stage1;
     await variety.markSeen(
@@ -253,8 +253,8 @@ class _Listening2026PageState extends State<Listening2026Page> {
     final total = _stage1.length + stage2Len;
     final totalCorrect = _stage1Correct + _stage2Correct;
     final accuracy = total == 0 ? 0.0 : totalCorrect / total;
-    final elapsedSec = (12 * 60 - _remainingSeconds).clamp(20, 12 * 60).toDouble();
-    final elapsedMin = (elapsedSec / 60.0).ceil().clamp(1, 15);
+    final elapsedSec = (18 * 60 - _remainingSeconds).clamp(20, 18 * 60).toDouble();
+    final elapsedMin = (elapsedSec / 60.0).ceil().clamp(1, 25);
 
     final band = ExamScoreEstimator.estimateAdaptiveBand(
       stage1Correct: _stage1Correct,

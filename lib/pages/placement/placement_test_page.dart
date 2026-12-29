@@ -1,9 +1,7 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:toefl/core/ai/ai_coach_service.dart';
 import 'package:toefl/core/ai/ai_engine_client.dart';
@@ -12,7 +10,6 @@ import 'package:toefl/core/intelligence/exam_variety_service.dart';
 import 'package:toefl/core/intelligence/learner_analyst_service.dart';
 import 'package:toefl/core/local/local_models.dart';
 import 'package:toefl/core/local/study_repository.dart';
-import 'package:toefl/core/resources/resource_repository.dart';
 import 'package:toefl/remote/local/shared_pref/auth_shared_preferences.dart';
 import 'package:toefl/remote/local/shared_pref/onboarding_shared_preferences.dart';
 import 'package:toefl/routes/route_key.dart';
@@ -270,9 +267,9 @@ class _PlacementTestPageState extends State<PlacementTestPage> {
       'topic': 'Despite vs Although',
       'context': '',
       'question': '_____ the tight submission deadline, the research team delivered a thorough report.',
-      'choices': ['Although', 'Despite', 'Despite of', 'However'],
+      'choices': ['Although', 'Despite', 'Whereas', 'However'],
       'answer': 'Despite',
-      'explanation': 'Devant un groupe nominal (« the tight submission deadline »), on utilise « Despite » (jamais « despite of »).',
+      'explanation': 'Devant un groupe nominal (« the tight submission deadline »), on utilise la préposition « Despite ».',
     },
     {
       'id': 'pl-g-4',
@@ -289,12 +286,12 @@ class _PlacementTestPageState extends State<PlacementTestPage> {
       'id': 'pl-g-5',
       'section': 'grammar',
       'badge': '1/5 · Vocabulaire (B2)',
-      'topic': 'Indénombrables & Faux amis',
+      'topic': 'Indénombrables & Quantifieurs',
       'context': '',
-      'question': 'The professor gave us very helpful _____ before we revised our thesis.',
-      'choices': ['informations', 'advices', 'advice', 'sensible'],
+      'question': 'The professor offered much helpful _____ before we revised our thesis.',
+      'choices': ['suggestions', 'comments', 'advice', 'examples'],
       'answer': 'advice',
-      'explanation': '« advice » et « information » sont indénombrables en anglais (jamais de -s).',
+      'explanation': 'Après « much », il faut un nom indénombrable singulier : « advice » (jamais de -s).',
     },
     {
       'id': 'pl-g-6',
@@ -342,6 +339,7 @@ class _PlacementTestPageState extends State<PlacementTestPage> {
     },
   ];
 
+  // Dedicated Placement-only Reading pool (strictly isolated from exam_bank_2026.json)
   static const List<Map<String, dynamic>> _baseReadingPool = [
     {
       'id': 'pl-r-1',
@@ -352,28 +350,67 @@ class _PlacementTestPageState extends State<PlacementTestPage> {
           'Notice: The Main Library Study Rooms will close at 6:00 p.m. this Friday for network upgrades. Graduate students working on thesis drafts may still access Room 402 until 10:00 p.m. using their department keycard.',
       'question': 'Who can use Room 402 after 6:00 p.m. on Friday?',
       'choices': [
-        'All undergraduate and graduate students',
-        'Only library technicians installing upgrades',
-        'Graduate students with a department keycard',
-        'No one, because the entire building is locked',
+        'All undergraduate and graduate students on campus',
+        'Library technicians performing the network upgrades',
+        'Graduate students holding a department keycard',
+        'Evening seminar instructors teaching writing courses',
       ],
-      'answer': 'Graduate students with a department keycard',
+      'answer': 'Graduate students holding a department keycard',
       'explanation': 'L\'avis précise que les étudiants de Master/Doctorat ayant un badge de département ont accès à la salle 402 jusqu\'à 22h.',
     },
     {
       'id': 'pl-r-2',
       'section': 'reading',
-      'badge': '2/5 · Complete the Words (B2)',
-      'topic': 'Complete the Words (C-Test)',
+      'badge': '2/5 · Reading Daily Life (B1)',
+      'topic': 'Campus Notice (Conditions)',
       'context':
-          'Studies in cognitive psychology confirm that spacing review sessions across several days improves long-term memory far more effec______ than studying for six hours the night before an exam.',
-      'question': 'Which word accurately completes "effec______" in context?',
-      'choices': ['effective', 'effectively', 'effectiveness', 'effect'],
-      'answer': 'effectively',
-      'explanation': 'Pour modifier le verbe « improves », il faut l\'adverbe « effectively ».',
+          'Email from Bike Share Desk: Starting Monday, riders who return bicycles to the North Dorm rack before 8:30 a.m. earn a \$2 credit toward their monthly pass. Bikes left outside marked docks incur a \$10 relocation fee.',
+      'question': 'How can a student earn a \$2 credit under the new policy?',
+      'choices': [
+        'By returning a bicycle to North Dorm before 8:30 a.m.',
+        'By renewing a monthly pass before Monday morning',
+        'By reporting bikes left outside the marked docks',
+        'By commuting from the North Dorm every afternoon',
+      ],
+      'answer': 'By returning a bicycle to North Dorm before 8:30 a.m.',
+      'explanation': 'Le crédit de 2 \$ est accordé aux usagers qui déposent un vélo à la borne North Dorm avant 8h30.',
     },
     {
       'id': 'pl-r-3',
+      'section': 'reading',
+      'badge': '2/5 · Academic Passage (B2)',
+      'topic': 'Cognitive Psychology (Detail)',
+      'context':
+          'In a six-week classroom trial, researchers compared two review schedules for introductory biology. Students who spaced short quizzes across four days recalled 32 percent more terminology after a month than peers who reviewed the identical material in one long evening session.',
+      'question': 'What did the six-week biology trial demonstrate?',
+      'choices': [
+        'Evening study sessions worked better for visual diagrams',
+        'Spaced short quizzes produced stronger one-month recall',
+        'Students preferred longer review sessions before finals',
+        'Quiz frequency had little measurable effect on retention',
+      ],
+      'answer': 'Spaced short quizzes produced stronger one-month recall',
+      'explanation': 'Les étudiants ayant espacé leurs courts quiz ont retenu 32 % de termes en plus après un mois.',
+    },
+    {
+      'id': 'pl-r-4',
+      'section': 'reading',
+      'badge': '2/5 · Academic Passage (B2)',
+      'topic': 'Urban Ecology (Cause & Effect)',
+      'context':
+          'When coastal marshes are drained for road construction, nearby neighborhoods lose a natural buffer that slows storm tides. Municipal surveys in three estuaries found that restoring just two kilometers of salt marsh cut road-repair bills by nearly a third over five winters.',
+      'question': 'What financial effect followed the restoration of two kilometers of salt marsh?',
+      'choices': [
+        'Local road-repair spending fell by roughly one third',
+        'Highway toll revenues dropped during winter storms',
+        'Estuary maintenance budgets doubled over five years',
+        'Coastal construction permits were suspended permanently',
+      ],
+      'answer': 'Local road-repair spending fell by roughly one third',
+      'explanation': 'La restauration des marais salants a réduit les factures de réparation routière de près d\'un tiers.',
+    },
+    {
+      'id': 'pl-r-5',
       'section': 'reading',
       'badge': '2/5 · Academic Passage (C1)',
       'topic': 'Inférences & Fonction rhétorique',
@@ -381,16 +418,34 @@ class _PlacementTestPageState extends State<PlacementTestPage> {
           'Although green roofs lower summer cooling costs and absorb stormwater, structural engineers point out that many historic buildings lack the load-bearing capacity to support wet soil. Consequently, reflective high-albedo coatings often represent a more pragmatic first step in older city centers.',
       'question': 'Why does the author mention reflective high-albedo coatings?',
       'choices': [
-        'To prove that green roofs never save energy',
-        'To present a practical alternative where structural weight is a constraint',
-        'To argue that historic buildings should be demolished',
-        'To explain how rainwater is filtered in modern cities',
+        'To argue that green roofs rarely reduce summer cooling bills',
+        'To present a feasible alternative where structural weight limits soil',
+        'To recommend replacing historic roofs with lightweight metal panels',
+        'To explain how rainwater is filtered in newer municipal districts',
       ],
-      'answer': 'To present a practical alternative where structural weight is a constraint',
-      'explanation': 'Question de fonction rhétorique C1 : l\'auteur propose une alternative réaliste lorsque la charge structurelle empêche les toits végétalisés.',
+      'answer': 'To present a feasible alternative where structural weight limits soil',
+      'explanation': 'L\'auteur propose une alternative réaliste lorsque la charge structurelle empêche d\'installer des toits végétalisés.',
+    },
+    {
+      'id': 'pl-r-6',
+      'section': 'reading',
+      'badge': '2/5 · Academic Passage (C1)',
+      'topic': 'Scientific Method (Inference)',
+      'context':
+          'Archive hydrologists initially suspected that nineteenth-century river gauges underestimated flood peaks because wooden staffs warped over time. Yet cross-checking stone bridge engravings from the same decades revealed close agreement, suggesting the historical drop in peak levels reflected upstream dam construction rather than faulty instruments.',
+      'question': 'What did the stone bridge engravings help hydrologists rule out?',
+      'choices': [
+        'The presence of upstream dams during the nineteenth century',
+        'The hypothesis that wooden river gauges were badly inaccurate',
+        'The possibility that river levels fluctuated across decades',
+        'The need to digitize remaining municipal flood ledgers',
+      ],
+      'answer': 'The hypothesis that wooden river gauges were badly inaccurate',
+      'explanation': 'La concordance avec les repères gravés sur pierre écarte l\'hypothèse de mesures faussées par les jauges en bois.',
     },
   ];
 
+  // Dedicated Placement-only Listening pool (strictly isolated from exam_bank_2026.json)
   static const List<Map<String, dynamic>> _baseListeningPool = [
     {
       'id': 'pl-l-1',
@@ -403,15 +458,33 @@ class _PlacementTestPageState extends State<PlacementTestPage> {
       'question': 'Choose the most natural polite response:',
       'choices': [
         'Not at all, feel free to use it.',
-        'Yes, go ahead and take it right now.',
-        'I bought the manual last Monday.',
-        'The chemistry lab is on the second floor.',
+        'Yes, go ahead and check it now.',
+        'I bought that manual last Monday.',
+        'The lab is down on the third floor.',
       ],
       'answer': 'Not at all, feel free to use it.',
       'explanation': 'À « Would you mind if...? », on répond « Not at all » (= pas du tout) pour accepter poliment.',
     },
     {
       'id': 'pl-l-2',
+      'section': 'listening',
+      'badge': '3/5 · Listening Response (B1)',
+      'topic': 'Campus Conversation (Clarification)',
+      'audio_script':
+          'Wait—did Dr. Chen move tomorrow\'s statistics quiz to next Tuesday, or is only the review session rescheduled?',
+      'context': '',
+      'question': 'Which reply directly answers the student\'s question?',
+      'choices': [
+        'Only the review session moved; the quiz is still tomorrow.',
+        'Dr. Chen has taught statistics here for eight years.',
+        'Please bring a blue pen to the registration counter.',
+        'I returned the textbook to the reserve desk earlier.',
+      ],
+      'answer': 'Only the review session moved; the quiz is still tomorrow.',
+      'explanation': 'La réponse clarifie directement l\'alternative posée (seule la séance de révision est déplacée).',
+    },
+    {
+      'id': 'pl-l-3',
       'section': 'listening',
       'badge': '3/5 · Campus Announcement (B2)',
       'topic': 'Annonces campus & détails',
@@ -420,16 +493,34 @@ class _PlacementTestPageState extends State<PlacementTestPage> {
       'context': '',
       'question': 'Why was the workshop relocated to Auditorium 105?',
       'choices': [
-        'Hall B has no projector available',
-        'More than 200 students signed up for the event',
-        'The speaker requested a quieter room',
-        'Printed resumes are not allowed in Hall B',
+        'Hall B has no working projector this afternoon',
+        'Over two hundred students signed up to attend',
+        'The guest speaker asked for a smaller seminar room',
+        'Printed resumes must be scanned at Auditorium 105',
       ],
-      'answer': 'More than 200 students signed up for the event',
+      'answer': 'Over two hundred students signed up to attend',
       'explanation': 'L\'annonce indique explicitement « because over two hundred students registered ».',
     },
     {
-      'id': 'pl-l-3',
+      'id': 'pl-l-4',
+      'section': 'listening',
+      'badge': '3/5 · Campus Announcement (B2)',
+      'topic': 'Library Service Update',
+      'audio_script':
+          'Good afternoon. Starting Wednesday, the audio-recording booths on Floor 3 will require an online reservation twenty-four hours in advance. Walk-in access will remain available only in the two smaller pods near the south stairs.',
+      'context': '',
+      'question': 'Where can students still record without booking twenty-four hours ahead?',
+      'choices': [
+        'In any studio booth on the third floor',
+        'In the two smaller pods by the south stairs',
+        'At the main media desk on Tuesday evenings',
+        'Inside the graduate lounge after five o\'clock',
+      ],
+      'answer': 'In the two smaller pods by the south stairs',
+      'explanation': 'L\'accès sans réservation reste possible uniquement dans les deux petites cabines près de l\'escalier sud.',
+    },
+    {
+      'id': 'pl-l-5',
       'section': 'listening',
       'badge': '3/5 · Academic Talk (C1)',
       'topic': 'Academic Talk & Prise de notes',
@@ -438,13 +529,31 @@ class _PlacementTestPageState extends State<PlacementTestPage> {
       'context': '',
       'question': 'According to the lecturer, how should a rational decision-maker view past expenses?',
       'choices': [
-        'As the main reason to continue a failing project',
-        'As unrecoverable costs that should not dictate future choices',
-        'As proof that a project will eventually become profitable',
-        'As more important than future benefits',
+        'As the decisive reason to keep funding a struggling plan',
+        'As unrecoverable costs that should not guide future choices',
+        'As evidence that a delayed project will soon turn profitable',
+        'As equal in importance to expected long-term revenues',
       ],
-      'answer': 'As unrecoverable costs that should not dictate future choices',
+      'answer': 'As unrecoverable costs that should not guide future choices',
       'explanation': 'Le conférencier précise : « evaluate only future costs and benefits, treating past expenses as unrecoverable ».',
+    },
+    {
+      'id': 'pl-l-6',
+      'section': 'listening',
+      'badge': '3/5 · Academic Talk (C1)',
+      'topic': 'Acoustic Ecology (Inference)',
+      'audio_script':
+          'Urban songbirds often sing at higher frequencies than rural birds of the same species. At first, biologists assumed this shift was genetic. However, when city birds were raised in quiet soundproof chambers, they sang at lower rural pitches—showing the higher pitch is a flexible response to low-frequency traffic noise.',
+      'context': '',
+      'question': 'What did the soundproof-chamber experiment demonstrate about urban songbirds?',
+      'choices': [
+        'Their higher pitch reflects behavioral adaptation rather than genetics',
+        'Rural birds cannot learn songs heard inside quiet chambers',
+        'Traffic noise causes permanent hearing damage in young birds',
+        'City songbirds sing louder at night than during morning rush hour',
+      ],
+      'answer': 'Their higher pitch reflects behavioral adaptation rather than genetics',
+      'explanation': 'Élevés au calme, les oiseaux urbains chantent plus grave : le changement est donc une adaptation comportementale, non génétique.',
     },
   ];
 
@@ -479,101 +588,51 @@ class _PlacementTestPageState extends State<PlacementTestPage> {
       if (mounted) setState(() {});
     });
 
-    // Assemble a fresh, non-repeating test combining curated pools + exam bank + harvested tests!
-    final readingPool = <Map<String, dynamic>>[..._baseReadingPool];
-    final listeningPool = <Map<String, dynamic>>[..._baseListeningPool];
-
-    try {
-      final raw = await rootBundle.loadString('assets/json/exam_bank_2026.json');
-      final bank = json.decode(raw) as Map<String, dynamic>;
-      for (final key in ['stage1', 'stage2_standard', 'stage2_advanced']) {
-        for (final item in (bank['reading'][key] as List)) {
-          final m = Map<String, dynamic>.from(item as Map);
-          readingPool.add({
-            'id': 'pl-bank-${m['id']}',
-            'section': 'reading',
-            'badge': '2/5 · ${m['task_type'] ?? "Reading 2026"}',
-            'topic': m['title'] ?? 'Reading',
-            'context': m['passage'] ?? '',
-            'question': m['question'] ?? '',
-            'choices': m['choices'] ?? const [],
-            'answer': m['answer'] ?? '',
-            'explanation': m['explanation'] ?? '',
-          });
-        }
-        for (final item in (bank['listening'][key] as List)) {
-          final m = Map<String, dynamic>.from(item as Map);
-          listeningPool.add({
-            'id': 'pl-bank-${m['id']}',
-            'section': 'listening',
-            'badge': '3/5 · ${m['task_type'] ?? "Listening 2026"}',
-            'topic': m['title'] ?? 'Listening',
-            'audio_script': m['script'] ?? '',
-            'context': '',
-            'question': m['question'] ?? '',
-            'choices': m['choices'] ?? const [],
-            'answer': m['answer'] ?? '',
-            'explanation': m['explanation'] ?? '',
-          });
-        }
-      }
-      final harvR = await ResourceRepository.instance
-          .getHarvestedExamItems('reading_s1', limit: 6);
-      for (final m in harvR) {
-        readingPool.add({
-          'id': 'pl-harv-${m['id']}',
-          'section': 'reading',
-          'badge': '2/5 · ${m['task_type'] ?? "Reading Auto"}',
-          'topic': m['title'] ?? 'Reading',
-          'context': m['passage'] ?? '',
-          'question': m['question'] ?? '',
-          'choices': m['choices'] ?? const [],
-          'answer': m['answer'] ?? '',
-          'explanation': m['explanation'] ?? '',
-        });
-      }
-      final harvL = await ResourceRepository.instance
-          .getHarvestedExamItems('listening_s2a', limit: 6);
-      for (final m in harvL) {
-        listeningPool.add({
-          'id': 'pl-harv-${m['id']}',
-          'section': 'listening',
-          'badge': '3/5 · ${m['task_type'] ?? "Listening Auto"}',
-          'topic': m['title'] ?? 'Listening',
-          'audio_script': m['script'] ?? '',
-          'context': '',
-          'question': m['question'] ?? '',
-          'choices': m['choices'] ?? const [],
-          'answer': m['answer'] ?? '',
-          'explanation': m['explanation'] ?? '',
-        });
-      }
-    } catch (_) {}
-
+    // Assemble a fresh Placement Test strictly from dedicated Placement pools
+    // (0% leakage with official exam_bank_2026.json or harvested exam items).
     final variety = ExamVarietyService.instance;
+    final rng = Random();
+
+    List<Map<String, dynamic>> shuffleItemChoices(
+      List<Map<String, dynamic>> items,
+    ) {
+      return items.map((raw) {
+        final copy = Map<String, dynamic>.from(raw);
+        if (copy['choices'] is List) {
+          copy['choices'] = List<String>.from(
+            (copy['choices'] as List).map((e) => e.toString()),
+          )..shuffle(rng);
+        }
+        return copy;
+      }).toList();
+    }
+
+    final screeningShuffled = shuffleItemChoices(_screeningPool);
     final pickedGrammar = await variety.pickVariedItems(
       bucket: 'placement_grammar',
       pool: _grammarPool,
       count: 2,
+      shuffleChoices: true,
     );
     final pickedReading = await variety.pickVariedItems(
       bucket: 'placement_reading',
-      pool: readingPool,
+      pool: _baseReadingPool,
       count: 2,
+      shuffleChoices: true,
     );
     final pickedListening = await variety.pickVariedItems(
       bucket: 'placement_listening',
-      pool: listeningPool,
+      pool: _baseListeningPool,
       count: 3,
+      shuffleChoices: true,
     );
 
-    final rng = Random();
     if (!mounted) return;
     setState(() {
       // First 3 steps = A1/A2 foundation screening; steps 4..10 adapt dynamically
       // to either Beginner (Pré-A1/A1) or Standard/Advanced (B1→C1).
       _sessionMcqItems = [
-        ..._screeningPool,
+        ...screeningShuffled,
         ...pickedGrammar,
         ...pickedReading,
         ...pickedListening,
@@ -665,10 +724,17 @@ class _PlacementTestPageState extends State<PlacementTestPage> {
     // Adaptive branching after Q3: if learner struggles with A1/A2 foundations
     // (<= 1/3), switch steps 4..10 to beginner-friendly Pré-A1/A1 calibration!
     if (_step == 3 && _screeningCorrect <= 1) {
+      final branchRng = Random();
       _routedToBeginnerTrack = true;
       _sessionMcqItems = [
         ..._sessionMcqItems.take(3),
-        ..._beginnerBranchItems,
+        ..._beginnerBranchItems.map((raw) {
+          final copy = Map<String, dynamic>.from(raw);
+          copy['choices'] = List<String>.from(
+            (copy['choices'] as List).map((e) => e.toString()),
+          )..shuffle(branchRng);
+          return copy;
+        }),
       ];
       _writingPrompt =
           'Introduce yourself in 3–5 simple English sentences (your name, city, job or studies, and one hobby).';
@@ -987,7 +1053,7 @@ class _PlacementTestPageState extends State<PlacementTestPage> {
           ),
           const SizedBox(height: 18),
           _introStepRow(Icons.spellcheck_rounded, primary, '1. Grammaire & Vocabulaire', '4 questions progressives A2 → C1'),
-          _introStepRow(Icons.menu_book_rounded, HexColor('#6A5AE0'), '2. Reading 2026', 'Daily Life, Complete the Words & Academic C1'),
+          _introStepRow(Icons.menu_book_rounded, HexColor('#6A5AE0'), '2. Reading 2026', 'Daily Life, inférences & Academic C1'),
           _introStepRow(Icons.headphones_rounded, HexColor('#FB8A00'), '3. Listening Audio (TTS)', '3 écoutes courtes : Response, Annonce & Conférence'),
           _introStepRow(Icons.edit_note_rounded, HexColor('#FD7366'), '4. Writing', 'Mini-réponse d\'opinion (60–90 mots)'),
           _introStepRow(Icons.mic_rounded, HexColor('#24CE85'), '5. Speaking Interview', '1 question orale (micro ou texte)'),

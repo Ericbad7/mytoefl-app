@@ -70,7 +70,10 @@ class _ReviewQueuePageState extends State<ReviewQueuePage> {
 
   Future<void> _approveAllVerified() async {
     final passed = _items
-        .where((i) => i.status == 'pending_review' && i.blindCheckPassed)
+        .where((i) =>
+            i.status == 'pending_review' &&
+            i.blindCheckPassed &&
+            i.evaluatorScore >= 0.80)
         .toList();
     if (passed.isEmpty) return;
     for (final item in passed) {
@@ -151,7 +154,8 @@ class _ReviewQueuePageState extends State<ReviewQueuePage> {
           ),
           actions: [
             if (_filter == 'pending_review' &&
-                _items.any((i) => i.blindCheckPassed))
+                _items.any(
+                    (i) => i.blindCheckPassed && i.evaluatorScore >= 0.80))
               TextButton(
                 onPressed: _approveAllVerified,
                 child: const Text(

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:toefl/core/ai/ai_coach_service.dart';
 import 'package:toefl/core/intelligence/intelligence_models.dart';
 import 'package:toefl/core/intelligence/intelligence_repository.dart';
+import 'package:toefl/core/intelligence/item_quality_gate.dart';
 import 'package:toefl/core/intelligence/learner_analyst_service.dart';
 
 class ExamDesignReport {
@@ -185,10 +186,18 @@ class ExamDesignerService {
     final q = (item['question'] as String?)?.trim() ?? '';
     final ans = (item['answer'] as String?)?.trim() ?? '';
     final choices = item['choices'];
-    if (body.length < 45 || q.isEmpty || ans.isEmpty) return false;
-    if (choices is! List || choices.length != 4) return false;
+    if (body.length < 45 || choices is! List) return false;
     final list = choices.map((e) => e.toString().trim()).toList();
-    return list.toSet().length == 4 && list.contains(ans);
+    final verdict = ItemQualityGate.checkMcq(
+      question: q,
+      choices: list,
+      answer: ans,
+      supportText: body,
+      taskType: (item['task_type'] as String?) ?? '',
+    );
+    if (!verdict.passed) return false;
+    ItemQualityGate.shuffleMcqMap(item);
+    return true;
   }
 
   Future<({bool passed, double score, String notes})> _evaluateMcqBlindly(
@@ -340,10 +349,10 @@ Return ONLY raw valid JSON (no markdown fences) with this exact structure:
         'question':
             'How do traditional windcatchers cool interior rooms without electricity?',
         'choices': [
-          'By burning desert biomass underground',
+          'By burning stored desert biomass beneath shaded stone floors',
           'By funneling elevated breezes downward across shaded water basins',
-          'By sealing every window permanently during summer',
-          'By reflecting sunlight exclusively with metal panels',
+          'By sealing attic vents tight throughout humid summer afternoons',
+          'By reflecting direct sunlight away with polished metal roof panels',
         ],
         'answer':
             'By funneling elevated breezes downward across shaded water basins',
@@ -358,13 +367,13 @@ Return ONLY raw valid JSON (no markdown fences) with this exact structure:
         'question':
             'Why do modern urban foresters avoid planting a single tree species along entire streets?',
         'choices': [
-          'Single species grow too slowly in cities',
-          'Low diversity leaves the entire urban forest vulnerable to a single disease or pest',
-          'Residents prefer colorful flowering bushes instead',
-          'Single species require twice as much rainwater',
+          'Single tree species grow too slowly along paved downtown avenues',
+          'Low diversity leaves an urban canopy vulnerable to one disease or pest',
+          'Municipal residents prefer colorful flowering shrubs along narrow lanes',
+          'Single tree species require twice as much summer irrigation water',
         ],
         'answer':
-            'Low diversity leaves the entire urban forest vulnerable to a single disease or pest',
+            'Low diversity leaves an urban canopy vulnerable to one disease or pest',
         'explanation':
             'L\'exemple de la maladie de l\'orme montre que la monoculture expose toute la ville à un seul pathogène.',
       },

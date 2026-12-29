@@ -1,15 +1,20 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:toefl/core/intelligence/exam_variety_service.dart';
 import 'package:toefl/core/local/study_repository.dart';
 import 'package:toefl/pages/courses/courses_page.dart';
 import 'package:toefl/utils/colors.dart';
 import 'package:toefl/utils/hex_color.dart';
+import 'package:toefl/widgets/modern_ui.dart';
 
-/// Phase 2: Level-Gate Certification Exam (Pré-A1→A1, A1→A2, A2→B1, B1→B2, B2→C1).
-/// Draws 8 varied questions from all lessons of the current CEFR tier; passing
-/// at >= 75% officially upgrades the learner's profile level and regenerates
-/// the daily adaptive plan.
+/// Phase 2 / Priorité 2: Level-Gate Certification Exam (Pré-A1→A1 ... B2→C1).
+/// Loads 10 UNSEEN items from the dedicated `assets/json/level_gate_bank.json`
+/// (strictly separated from lesson quizzes, shuffled choices at runtime).
+/// Passing at >= 80% (8/10, pure-chance probability 0.04%) upgrades the learner's
+/// profile level and regenerates the daily adaptive plan.
 class LevelGateExamPage extends StatefulWidget {
   const LevelGateExamPage({
     super.key,
@@ -19,6 +24,9 @@ class LevelGateExamPage extends StatefulWidget {
 
   final String currentLevel;
   final List<CourseLesson> lessonsForLevel;
+
+  static const int requiredItems = 10;
+  static const int passingPercent = 80;
 
   static String? nextLevelFor(String current) {
     return switch (current) {
@@ -37,7 +45,10 @@ class LevelGateExamPage extends StatefulWidget {
 
 class _LevelGateExamPageState extends State<LevelGateExamPage> {
   final _rng = Random();
-  late List<({CourseQuizQuestion q, String lessonTitle, String skill})> _items;
+  List<({String id, CourseQuizQuestion q, String lessonTitle, String skill})>
+      _items = [];
+  bool _loading = true;
+  bool _usingDedicatedBank = false;
   int _idx = 0;
   int _correct = 0;
   String? _selected;
@@ -47,14 +58,73 @@ class _LevelGateExamPageState extends State<LevelGateExamPage> {
   @override
   void initState() {
     super.initState();
-    final pool = <({CourseQuizQuestion q, String lessonTitle, String skill})>[];
-    for (final l in widget.lessonsForLevel) {
-      for (final q in l.quiz) {
-        pool.add((q: q, lessonTitle: l.title, skill: l.skill));
+    _loadDedicatedExam();
+  }
+
+  Future<void> _loadDedicatedExam() async {
+    final loaded =
+        <({String id, CourseQuizQuestion q, String lessonTitle, String skill})>[];
+    try {
+      final raw = await rootBundle.loadString('assets/json/level_gate_bank.json');
+      final decoded = json.decode(raw) as Map<String, dynamic>;
+      final rawList = decoded[widget.currentLevel];
+      if (rawList is List && rawList.isNotEmpty) {
+        final pool = rawList
+            .map((e) => Map<String, dynamic>.from(e as Map))
+            .toList();
+        final picked = await ExamVarietyService.instance.pickVariedItems(
+          bucket: 'level_gate_${widget.currentLevel}',
+          pool: pool,
+          count: LevelGateExamPage.requiredItems,
+          shuffleChoices: true,
+        );
+        await ExamVarietyService.instance.markSeen(
+          'level_gate_${widget.currentLevel}',
+          picked.map((e) => (e['id'] as String?) ?? ''),
+        );
+        for (final m in picked) {
+          loaded.add((
+            id: (m['id'] as String?) ?? '',
+            q: CourseQuizQuestion.fromJson(m),
+            lessonTitle: (m['topic'] as String?) ?? 'Palier ${widget.currentLevel}',
+            skill: (m['skill'] as String?) ?? 'writing',
+          ));
+        }
+        _usingDedicatedBank = true;
       }
+    } catch (_) {
+      // Safe fallback if asset bundle is unavailable in isolated widget tests
     }
-    pool.shuffle(_rng);
-    _items = pool.take(8).toList();
+
+    if (loaded.isEmpty) {
+      final pool =
+          <({String id, CourseQuizQuestion q, String lessonTitle, String skill})>[];
+      for (final l in widget.lessonsForLevel) {
+        for (int i = 0; i < l.quiz.length; i++) {
+          final orig = l.quiz[i];
+          final shuffled = List<String>.from(orig.choices)..shuffle(_rng);
+          pool.add((
+            id: '${l.id}-q$i',
+            q: CourseQuizQuestion(
+              question: orig.question,
+              choices: shuffled,
+              answer: orig.answer,
+              explanation: orig.explanation,
+            ),
+            lessonTitle: l.title,
+            skill: l.skill,
+          ));
+        }
+      }
+      pool.shuffle(_rng);
+      loaded.addAll(pool.take(LevelGateExamPage.requiredItems));
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _items = loaded;
+      _loading = false;
+    });
   }
 
   Future<void> _select(String choice) async {
@@ -89,7 +159,7 @@ class _LevelGateExamPageState extends State<LevelGateExamPage> {
 
     final total = _items.length;
     final pct = total == 0 ? 0 : ((_correct / total) * 100).round();
-    final passed = pct >= 75;
+    final passed = pct >= LevelGateExamPage.passingPercent;
     final nextLvl = LevelGateExamPage.nextLevelFor(widget.currentLevel);
 
     final repo = StudyRepository.instance;
@@ -145,11 +215,14 @@ class _LevelGateExamPageState extends State<LevelGateExamPage> {
         ),
       ),
       body: SafeArea(
-        child: _items.isEmpty
-            ? const Center(child: Text('Pas assez de questions pour cet examen.'))
-            : _finished
-                ? _buildResult(primary, nextLvl)
-                : _buildQuestion(primary),
+        child: _loading
+            ? const MyToeflLoader(label: 'Préparation de l\'examen de palier inédit…')
+            : _items.isEmpty
+                ? const Center(
+                    child: Text('Pas assez de questions pour cet examen.'))
+                : _finished
+                    ? _buildResult(primary, nextLvl)
+                    : _buildQuestion(primary),
       ),
     );
   }
@@ -165,7 +238,7 @@ class _LevelGateExamPageState extends State<LevelGateExamPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Question ${_idx + 1} / ${_items.length} · Seuil de réussite : 75 %',
+            'Question ${_idx + 1} / ${_items.length} · Seuil : ${LevelGateExamPage.passingPercent} %${_usingDedicatedBank ? " · Items inédits" : ""}',
             style: TextStyle(fontWeight: FontWeight.w800, color: primary),
           ),
           const SizedBox(height: 6),
@@ -269,7 +342,7 @@ class _LevelGateExamPageState extends State<LevelGateExamPage> {
 
   Widget _buildResult(Color primary, String? nextLvl) {
     final pct = ((_correct / _items.length) * 100).round();
-    final passed = pct >= 75;
+    final passed = pct >= LevelGateExamPage.passingPercent;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -293,7 +366,7 @@ class _LevelGateExamPageState extends State<LevelGateExamPage> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Score : $_correct / ${_items.length} ($pct %) — Seuil : 75 %',
+              'Score : $_correct / ${_items.length} ($pct %) — Seuil : ${LevelGateExamPage.passingPercent} %',
               style: TextStyle(
                   fontSize: 15, fontWeight: FontWeight.w700, color: primary),
             ),

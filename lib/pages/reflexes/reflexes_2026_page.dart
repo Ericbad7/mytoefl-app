@@ -797,7 +797,7 @@ class _CompleteWordsTabState extends State<_CompleteWordsTab> {
 class _ListenRepeatTab extends StatefulWidget {
   const _ListenRepeatTab({
     this.returnBandOnFinish = false,
-    this.examItemCount = 4,
+    this.examItemCount = 7,
   });
 
   final bool returnBandOnFinish;
@@ -811,20 +811,18 @@ class _ListenRepeatTabState extends State<_ListenRepeatTab> {
   final NaturalTtsService _tts = NaturalTtsService.instance;
   final SpeechToText _stt = SpeechToText();
 
-  static const _baseSentences = [
-    'Welcome to the student center, where advising offices are located on the second floor.',
-    'Please remember to bring your university identification card to every laboratory session.',
-    'Although the research grant was highly competitive, our department secured full funding.',
-    'Could you clarify whether the reading summary should be submitted before Thursday afternoon?',
-    'Not only did the conference attract international speakers, but it also inspired new collaborations.',
-    'Despite heavy morning traffic, the campus shuttle arrived ahead of schedule.',
-    'Graduates who combine analytical thinking with clear communication adapt quickly to global careers.',
-    'The museum exhibition highlights how ancient architects cooled buildings without electricity.',
-    'Before registering for advanced seminars, first-year students should meet their academic advisor.',
-    'Consequently, expanding public transit reduces both urban congestion and carbon emissions.',
+  // Official ETS 2026 fallback: 7 strictly progressive sentences (6 -> 18 words)
+  static const _fallbackProgressiveSet = [
+    'Welcome to the central science library.',
+    'Please scan your student card at the entrance.',
+    'Group study rooms are located on the second floor.',
+    'Quiet reading tables remain open until midnight during final exams.',
+    'Before borrowing specialized lab manuals, first-year students should register at the reference desk.',
+    'Although printed journals are archived downstairs, most recent articles can be downloaded from campus computers.',
+    'If you need assistance locating historical maps for your thesis, please schedule a brief consultation with our archivist.',
   ];
 
-  late final List<String> _sentences;
+  List<String> _sentences = List<String>.from(_fallbackProgressiveSet);
   int _idx = 0;
   final List<double> _simScores = [];
   bool _sttReady = false;
@@ -837,14 +835,43 @@ class _ListenRepeatTabState extends State<_ListenRepeatTab> {
   @override
   void initState() {
     super.initState();
-    final shuffled = List<String>.from(_baseSentences)..shuffle(Random());
-    _sentences = widget.returnBandOnFinish
-        ? shuffled.take(widget.examItemCount.clamp(1, shuffled.length)).toList()
-        : shuffled;
-    _initAudio();
+    _initAudioAndBank();
   }
 
-  Future<void> _initAudio() async {
+  Future<void> _initAudioAndBank() async {
+    try {
+      final raw = await rootBundle.loadString('assets/json/exam_bank_2026.json');
+      final map = json.decode(raw) as Map<String, dynamic>;
+      final lr = (map['speaking']?['listen_repeat'] as List?)
+              ?.map((e) => e.toString().trim())
+              .where((s) => s.isNotEmpty)
+              .toList() ??
+          const <String>[];
+      if (lr.length >= 7) {
+        // Select a progressive 7-sentence set preserving short -> long order
+        final numSets = lr.length ~/ 7;
+        final chosenSet = Random().nextInt(numSets);
+        final set7 = lr.sublist(chosenSet * 7, (chosenSet + 1) * 7);
+        final targetLen = widget.returnBandOnFinish
+            ? widget.examItemCount.clamp(1, set7.length)
+            : set7.length;
+        if (mounted) {
+          setState(() {
+            _sentences = set7.take(targetLen).toList();
+          });
+        }
+      }
+    } catch (_) {
+      final targetLen = widget.returnBandOnFinish
+          ? widget.examItemCount.clamp(1, _fallbackProgressiveSet.length)
+          : _fallbackProgressiveSet.length;
+      if (mounted) {
+        setState(() {
+          _sentences = _fallbackProgressiveSet.take(targetLen).toList();
+        });
+      }
+    }
+
     await _tts.ensureInitialized();
     _speechRate = _tts.defaultRate;
     try {

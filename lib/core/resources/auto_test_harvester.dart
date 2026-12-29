@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:toefl/core/ai/ai_coach_service.dart';
 import 'package:toefl/core/intelligence/intelligence_models.dart';
 import 'package:toefl/core/intelligence/intelligence_repository.dart';
+import 'package:toefl/core/intelligence/item_quality_gate.dart';
 import 'package:toefl/core/resources/resource_repository.dart';
 import 'package:toefl/core/resources/resource_sync_service.dart';
 
@@ -441,10 +442,18 @@ Required exact JSON structure:
     final q = (item['question'] as String?)?.trim() ?? '';
     final answer = (item['answer'] as String?)?.trim() ?? '';
     final choices = item['choices'];
-    if (body.length < 40 || q.isEmpty || answer.isEmpty) return false;
-    if (choices is! List || choices.length != 4) return false;
+    if (body.length < 40 || choices is! List) return false;
     final strChoices = choices.map((e) => e.toString().trim()).toList();
-    return strChoices.contains(answer);
+    final verdict = ItemQualityGate.checkMcq(
+      question: q,
+      choices: strChoices,
+      answer: answer,
+      supportText: body,
+      taskType: (item['task_type'] as String?) ?? '',
+    );
+    if (!verdict.passed) return false;
+    ItemQualityGate.shuffleMcqMap(item);
+    return true;
   }
 
   /// Phase 1 governance fix: stage all newly harvested items in `content_review_queue`

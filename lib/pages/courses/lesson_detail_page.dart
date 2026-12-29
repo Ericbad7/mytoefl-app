@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:toefl/core/ai/coach_quick_sheet.dart';
 import 'package:toefl/core/audio/natural_tts_service.dart';
@@ -33,10 +35,15 @@ class _LessonDetailPageState extends State<LessonDetailPage> {
   bool _answered = false;
   int _correctCount = 0;
   bool _finished = false;
+  final _rng = Random();
+  late List<List<String>> _shuffledChoices;
 
   @override
   void initState() {
     super.initState();
+    _shuffledChoices = widget.lesson.quiz
+        .map((q) => List<String>.from(q.choices)..shuffle(_rng))
+        .toList();
     _tts.ensureInitialized();
     _loadRelatedResources();
   }
@@ -576,6 +583,9 @@ class _LessonDetailPageState extends State<LessonDetailPage> {
 
   Widget _buildQuiz(Color primary) {
     final q = widget.lesson.quiz[_qIndex];
+    final choices = _qIndex < _shuffledChoices.length
+        ? _shuffledChoices[_qIndex]
+        : q.choices;
     final total = widget.lesson.quiz.length;
     final isCorrect = _selectedChoice == q.answer;
 
@@ -622,7 +632,7 @@ class _LessonDetailPageState extends State<LessonDetailPage> {
           ),
           const SizedBox(height: 16),
 
-          ...q.choices.map((choice) {
+          ...choices.map((choice) {
             Color borderColor = HexColor(neutral40);
             Color bg = Colors.white;
             if (_answered) {

@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import ContentQualityReview
 from app.providers.llm_provider import ProviderRegistry, extract_json_object
+from app.services.item_quality_gate import check_mcq, shuffle_mcq_choices
 
 TOEFL_2026_SPEC = {
     "version": "ETS_TOEFL_iBT_2026_01",
@@ -55,28 +56,49 @@ class ExamDesignerService:
         if res:
             parsed = extract_json_object(res.text)
             if parsed and parsed.get("title") and parsed.get("question"):
-                payload = parsed
-                provider = res.provider
+                verdict = check_mcq(
+                    question=str(parsed.get("question", "")),
+                    choices=parsed.get("choices") or [],
+                    answer=str(parsed.get("answer", "")),
+                    support_text=str(parsed.get("prompt_body", "")),
+                    task_type=str(parsed.get("task_type", "")),
+                )
+                if verdict.passed:
+                    payload = parsed
+                    provider = res.provider
 
         if payload is None:
             payload = {
                 "title": f"Mini-Test {domain.title()} 2026 — {topic}",
-                "task_type": spec["tasks"][0],
+                "task_type": (
+                    spec["tasks"][1]
+                    if domain == "reading" and len(spec["tasks"]) > 1
+                    else spec["tasks"][0]
+                ),
                 "spec_version": TOEFL_2026_SPEC["version"],
                 "prompt_body": (
                     "Universities increasingly offer hybrid seminars combining recorded lectures "
-                    "with live small-group discussions to support diverse schedules."
+                    "with live small-group discussions to support diverse student schedules."
                 ),
                 "question": "Why are universities adopting hybrid seminars according to the text?",
                 "choices": [
-                    "To eliminate all in-person discussions",
-                    "To support diverse student schedules while keeping live discussions",
-                    "To replace professors with recordings",
-                    "To double tuition fees",
+                    "To shift laboratory workshops onto evening weekend schedules",
+                    "To support varied student schedules alongside live discussions",
+                    "To replace faculty office hours with recorded video tutorials",
+                    "To expand enrollment across introductory undergraduate courses",
                 ],
-                "answer": "To support diverse student schedules while keeping live discussions",
+                "answer": "To support varied student schedules alongside live discussions",
                 "explanation_fr": "Le texte indique que le format hybride répond à des emplois du temps variés tout en gardant des discussions en direct.",
             }
+
+        payload = shuffle_mcq_choices(payload)
+        final_verdict = check_mcq(
+            question=str(payload.get("question", "")),
+            choices=payload.get("choices") or [],
+            answer=str(payload.get("answer", "")),
+            support_text=str(payload.get("prompt_body", "")),
+            task_type=str(payload.get("task_type", "")),
+        )
 
         review = ContentQualityReview(
             id=exam_id,
@@ -86,10 +108,13 @@ class ExamDesignerService:
             title=payload["title"],
             payload_json=json.dumps(payload, ensure_ascii=False),
             generator_provider=provider,
-            verifier_provider="spec_validator_2026",
-            quality_score=0.86,
-            blind_check_passed=True,
-            notes=f"Conforme au référentiel {TOEFL_2026_SPEC['version']}. En attente de validation.",
+            verifier_provider="psychometric_gate_2026",
+            quality_score=0.84 if final_verdict.passed else 0.50,
+            blind_check_passed=False,
+            notes=(
+                f"Conforme au référentiel {TOEFL_2026_SPEC['version']}. "
+                f"{final_verdict.summary_fr} Relecture humaine requise avant publication."
+            ),
             status="pending_review",
         )
         db.add(review)

@@ -38,42 +38,67 @@
     "quiz": [
       {
         "question": "Which word begins with an aspirated 'H' sound in English?",
-        "choices": ["Hello", "Hour", "Honest", "School"],
+        "choices": [
+          "Hello",
+          "Hour",
+          "Honest",
+          "School"
+        ],
         "answer": "Hello",
         "explanation": "'Hello' se prononce avec un H soufflé. ('Hour' et 'honest' sont parmi les rares exceptions à H muet.)"
       },
       {
         "question": "Which pair of English words differs ONLY by a short vs long vowel?",
-        "choices": ["ship / sheep", "cat / dog", "red / blue", "book / pen"],
+        "choices": [
+          "cat / dog",
+          "ship / sheep",
+          "red / blue",
+          "book / pen"
+        ],
         "answer": "ship / sheep",
         "explanation": "'ship' a un /ɪ/ court (bateau) et 'sheep' a un /iː/ long (mouton)."
       },
       {
         "question": "How should you position your tongue to pronounce 'thank' and 'this'?",
         "choices": [
-          "Lightly between your teeth",
-          "Pressed against the back of your throat",
-          "Exactly like French 'z'",
-          "Completely silent"
+          "Curled backward behind the roof of your mouth",
+          "Pressed firmly against the back of your throat",
+          "Lightly between your upper and lower teeth",
+          "Resting flat at the bottom without any air"
         ],
-        "answer": "Lightly between your teeth",
+        "answer": "Lightly between your upper and lower teeth",
         "explanation": "Le son 'th' s'obtient en plaçant légèrement la pointe de la langue entre les dents."
       },
       {
         "question": "What does 'I am hungry' mean in French?",
-        "choices": ["J'ai faim", "Je suis en colère", "Je suis fatigué", "J'ai froid"],
+        "choices": [
+          "J'ai froid",
+          "Je suis en colère",
+          "Je suis fatigué",
+          "J'ai faim"
+        ],
         "answer": "J'ai faim",
         "explanation": "'hungry' (avec H aspiré) = avoir faim ; 'angry' (sans H) = être en colère."
       },
       {
         "question": "Which phrase politely says 'Merci beaucoup' in English?",
-        "choices": ["Thank you very much", "Sink you very much", "Hello very much", "Please goodbye"],
+        "choices": [
+          "Thank you very much",
+          "Sink you very much",
+          "Hello very much",
+          "Please goodbye"
+        ],
         "answer": "Thank you very much",
         "explanation": "'Thank you very much' est la formule standard."
       },
       {
         "question": "Which word means 'mouton' (long /iː/ sound)?",
-        "choices": ["sheep", "ship", "shop", "shape"],
+        "choices": [
+          "ship",
+          "sheep",
+          "shop",
+          "shape"
+        ],
         "answer": "sheep",
         "explanation": "'sheep' (double e) se prononce avec un i long et signifie 'mouton'."
       }
@@ -93,7 +118,9 @@
       "Conjuguer 'be' au présent avec tous les pronoms (I am, you are, he/she is...)",
       "Dire son prénom, sa nationalité et son âge correctement"
     ],
-    "prerequisites": ["pre-a1-1"],
+    "prerequisites": [
+      "pre-a1-1"
+    ],
     "rule_fr": "Le verbe BE (être) est le socle de l'anglais. Au présent, il n'a que 3 formes :\n• I am (I'm) — Je suis\n• You / We / They are — Tu es / Nous sommes / Ils sont\n• He / She / It is — Il / Elle / C'est\nAttention : en anglais, on utilise BE (et jamais HAVE) pour dire son âge : 'I am 22 years old' (et non 'I have 22 years').",
     "examples_en": [
       "Hello, I am Sarah. I am from France. (Bonjour, je suis Sarah. Je viens de France.)",
@@ -117,21 +144,31 @@
     "quiz": [
       {
         "question": "My name _____ Alex and I live in Lyon.",
-        "choices": ["am", "is", "are", "be"],
+        "choices": [
+          "am",
+          "are",
+          "is",
+          "be"
+        ],
         "answer": "is",
         "explanation": "'My name' = 'It' (3e personne singulier) → 'is'."
       },
       {
         "question": "They _____ very friendly students.",
-        "choices": ["am", "is", "are", "has"],
+        "choices": [
+          "am",
+          "is",
+          "has",
+          "are"
+        ],
         "answer": "are",
         "explanation": "Avec 'They', on utilise toujours 'are'."
       },
       {
         "question": "Choose the correct sentence to give your age:",
         "choices": [
-          "I have 21 years old.",
           "I am 21 years old.",
+          "I have 21 years old.",
           "I is 21 years.",
           "I are 21 years old."
         ],
@@ -140,16 +177,21 @@
       },
       {
         "question": "We _____ ready to start learning English.",
-        "choices": ["is", "am", "are", "be"],
+        "choices": [
+          "is",
+          "are",
+          "am",
+          "be"
+        ],
         "answer": "are",
         "explanation": "Avec 'We', on conjugue 'are'."
       },
       {
         "question": "How do you politely ask someone's name?",
         "choices": [
-          "What is your name?",
-          "How is your name?",
           "Who are your name?",
+          "How is your name?",
+          "What is your name?",
           "Where is your name?"
         ],
         "answer": "What is your name?",
@@ -157,7 +199,12 @@
       },
       {
         "question": "_____ you from Canada?",
-        "choices": ["Is", "Am", "Are", "Be"],
+        "choices": [
+          "Is",
+          "Am",
+          "Be",
+          "Are"
+        ],
         "answer": "Are",
         "explanation": "Pour poser une question avec BE, on place 'Are' devant 'you'."
       }
@@ -177,7 +224,9 @@
       "Choisir entre 'a' (devant consonne) et 'an' (devant son voyelle)",
       "Utiliser 'the' pour un objet précis et former les pluriels réguliers"
     ],
-    "prerequisites": ["pre-a1-2"],
+    "prerequisites": [
+      "pre-a1-2"
+    ],
     "rule_fr": "En anglais, les noms n'ont ni genre masculin ni féminin !\n• 'a' = un/une devant un son consonne (a book, a phone, a university).\n• 'an' = un/une devant un son voyelle (an apple, an email, an hour).\n• 'the' = le/la/les pour un élément précis déjà connu (the teacher, the door).\n• Pour le pluriel, on ajoute généralement '-s' (books, chairs), ou '-es' après s/sh/ch/x (boxes, classes). Attention aux pluriels irréguliers fréquents : person → people, child → children.",
     "examples_en": [
       "I have a notebook and an orange pen. (J'ai un cahier et un stylo orange.)",
@@ -201,37 +250,67 @@
     "quiz": [
       {
         "question": "I need _____ umbrella because it is raining.",
-        "choices": ["a", "an", "two", "are"],
+        "choices": [
+          "an",
+          "a",
+          "two",
+          "are"
+        ],
         "answer": "an",
         "explanation": "'umbrella' commence par un son voyelle → 'an umbrella'."
       },
       {
         "question": "He is _____ teacher at a local school.",
-        "choices": ["a", "an", "some", "these"],
+        "choices": [
+          "an",
+          "a",
+          "some",
+          "these"
+        ],
         "answer": "a",
         "explanation": "'teacher' commence par le son consonne /t/ → 'a teacher'."
       },
       {
         "question": "Please close _____ window next to your desk.",
-        "choices": ["a", "an", "the", "many"],
+        "choices": [
+          "a",
+          "an",
+          "the",
+          "many"
+        ],
         "answer": "the",
         "explanation": "On parle d'une fenêtre précise ('next to your desk') → 'the'."
       },
       {
-        "question": "What is the correct plural of 'box'?",
-        "choices": ["boxs", "boxes", "boxies", "box"],
+        "question": "There are three wooden _____ on the library shelf.",
+        "choices": [
+          "box",
+          "boxing",
+          "boxed",
+          "boxes"
+        ],
         "answer": "boxes",
-        "explanation": "Les noms terminés par -x prennent '-es' au pluriel → 'boxes'."
+        "explanation": "Après 'three' (pluriel), les noms terminés par -x prennent '-es' → 'boxes'."
       },
       {
         "question": "There are five _____ waiting at the bus stop.",
-        "choices": ["person", "persons", "people", "peoples"],
+        "choices": [
+          "people",
+          "persons",
+          "person",
+          "peoples"
+        ],
         "answer": "people",
         "explanation": "Le pluriel naturel de 'person' est 'people'."
       },
       {
         "question": "She studies at _____ university in Montreal.",
-        "choices": ["an", "a", "those", "any"],
+        "choices": [
+          "an",
+          "a",
+          "those",
+          "any"
+        ],
         "answer": "a",
         "explanation": "'university' commence par le son consonne /j/ ('you') → 'a university'."
       }
@@ -251,7 +330,9 @@
       "Utiliser 'have' et 'has' sans confusion",
       "Maîtriser les possessifs (my, your, his, her, our, their)"
     ],
-    "prerequisites": ["pre-a1-3"],
+    "prerequisites": [
+      "pre-a1-3"
+    ],
     "rule_fr": "Le verbe HAVE (avoir) n'a que 2 formes au présent :\n• I / You / We / They have\n• He / She / It has\nLes adjectifs possessifs s'accordent avec le POSSESSEUR (et non l'objet possédé !) :\n• his = son/sa/ses (à un homme)\n• her = son/sa/ses (à une femme)\nExemple : 'Paul loves his mother' (sa mère à Paul) ; 'Anna loves her brother' (son frère à Anna).",
     "examples_en": [
       "I have two brothers and one sister. (J'ai deux frères et une sœur.)",
@@ -275,37 +356,67 @@
     "quiz": [
       {
         "question": "David _____ a very busy schedule this week.",
-        "choices": ["have", "has", "is have", "having"],
+        "choices": [
+          "have",
+          "is have",
+          "has",
+          "having"
+        ],
         "answer": "has",
         "explanation": "'David' = 'He' → 'has'."
       },
       {
         "question": "Anna is calling _____ brother on the phone.",
-        "choices": ["his", "her", "she", "him"],
+        "choices": [
+          "his",
+          "him",
+          "she",
+          "her"
+        ],
         "answer": "her",
         "explanation": "C'est le frère d'Anna (possesseur féminin) → 'her brother'."
       },
       {
         "question": "Lucas is visiting _____ grandmother in Marseille.",
-        "choices": ["her", "his", "he", "it"],
+        "choices": [
+          "his",
+          "her",
+          "he",
+          "it"
+        ],
         "answer": "his",
         "explanation": "C'est la grand-mère de Lucas (possesseur masculin) → 'his grandmother'."
       },
       {
         "question": "My parents _____ a small garden behind their house.",
-        "choices": ["has", "have", "is", "am"],
+        "choices": [
+          "has",
+          "have",
+          "is",
+          "am"
+        ],
         "answer": "have",
         "explanation": "'My parents' = 'They' → 'have'."
       },
       {
         "question": "We love _____ English class because it is clear.",
-        "choices": ["our", "us", "we", "their"],
+        "choices": [
+          "we",
+          "us",
+          "our",
+          "their"
+        ],
         "answer": "our",
         "explanation": "Le possessif correspondant à 'We' est 'our'."
       },
       {
         "question": "The students opened _____ notebooks.",
-        "choices": ["they", "them", "their", "its"],
+        "choices": [
+          "they",
+          "them",
+          "its",
+          "their"
+        ],
         "answer": "their",
         "explanation": "'The students' = 'They' → adjectif possessif 'their'."
       }
@@ -325,7 +436,9 @@
       "Conjuguer tous les verbes courants au Present Simple",
       "Ne jamais oublier le '-s' / '-es' à la 3e personne du singulier"
     ],
-    "prerequisites": ["pre-a1-4"],
+    "prerequisites": [
+      "pre-a1-4"
+    ],
     "rule_fr": "Le Present Simple décrit les habitudes, routines et faits généraux.\n• Avec I / You / We / They : on garde la base verbale intacte (I work, they study).\n• Avec He / She / It : on ajoute TOUJOURS '-s' (he works, she speaks), '-es' après o/sh/ch/s/x (he goes, she watches), ou '-ies' après consonne + y (she studies).",
     "examples_en": [
       "I drink coffee every morning at seven. (Je bois du café chaque matin à 7h.)",
@@ -349,39 +462,69 @@
     "quiz": [
       {
         "question": "My brother _____ in an office downtown.",
-        "choices": ["work", "works", "working", "is work"],
+        "choices": [
+          "works",
+          "work",
+          "working",
+          "is work"
+        ],
         "answer": "works",
         "explanation": "'My brother' = 'He' → Present Simple avec '-s' ('works')."
       },
       {
         "question": "Every Sunday, Maria _____ her grandparents.",
-        "choices": ["visit", "visits", "visiting", "visited"],
+        "choices": [
+          "visit",
+          "visits",
+          "visiting",
+          "visited"
+        ],
         "answer": "visits",
         "explanation": "Habitude régulière ('Every Sunday') + 3e personne ('Maria') → 'visits'."
       },
       {
-        "question": "Tom _____ English videos after dinner.",
-        "choices": ["watch", "watchs", "watches", "watching"],
+        "question": "Tom _____ English videos after dinner every evening.",
+        "choices": [
+          "watch",
+          "watched",
+          "watches",
+          "watching"
+        ],
         "answer": "watches",
-        "explanation": "Les verbes en '-ch' prennent '-es' avec He/She/It → 'watches'."
+        "explanation": "Habitude régulière ('every evening') avec 'Tom' (He) : les verbes en '-ch' prennent '-es' → 'watches'."
       },
       {
         "question": "We always _____ breakfast before leaving home.",
-        "choices": ["eat", "eats", "eating", "is eat"],
+        "choices": [
+          "is eat",
+          "eats",
+          "eating",
+          "eat"
+        ],
         "answer": "eat",
         "explanation": "Avec 'We', pas de '-s' → 'eat'."
       },
       {
         "question": "The university library _____ at 9:00 a.m. on weekdays.",
-        "choices": ["open", "opens", "opening", "are open"],
+        "choices": [
+          "opens",
+          "open",
+          "opening",
+          "are open"
+        ],
         "answer": "opens",
         "explanation": "'The university library' = 'It' → 'opens'."
       },
       {
-        "question": "She _____ very hard for her exams.",
-        "choices": ["study", "studys", "studies", "studying"],
+        "question": "She _____ very hard for her university exams every week.",
+        "choices": [
+          "study",
+          "studies",
+          "studied",
+          "studying"
+        ],
         "answer": "studies",
-        "explanation": "Consonne + y → 'ies' : 'studies'."
+        "explanation": "Habitude ('every week') + 3e personne ('She') : consonne + y → 'ies' ('studies')."
       }
     ]
   },
@@ -399,7 +542,9 @@
       "Utiliser do/does pour poser des questions avec un verbe ordinaire",
       "Utiliser don't/doesn't suivi de la base verbale (sans -s)"
     ],
-    "prerequisites": ["a1-1"],
+    "prerequisites": [
+      "a1-1"
+    ],
     "rule_fr": "Avec tous les verbes SAUF 'be' et les modaux, on a besoin de l'auxiliaire DO / DOES :\n• Négation : Sujet + don't / doesn't + BASE VERBALE (I don't like tea. She doesn't like tea.)\n• Question : Do / Does + Sujet + BASE VERBALE ? (Do you speak English? Does he live here?)\nRègle d'or : dès que 'does' ou 'doesn't' porte le '-s', le verbe principal perd son '-s' !",
     "examples_en": [
       "Do you understand this question? (Comprenez-vous cette question ?)",
@@ -423,7 +568,12 @@
     "quiz": [
       {
         "question": "_____ you like listening to podcasts in English?",
-        "choices": ["Are", "Do", "Does", "Is"],
+        "choices": [
+          "Are",
+          "Does",
+          "Do",
+          "Is"
+        ],
         "answer": "Do",
         "explanation": "Question au Present Simple avec le verbe 'like' et le sujet 'you' → 'Do'."
       },
@@ -431,34 +581,54 @@
         "question": "Choose the grammatically correct question:",
         "choices": [
           "Does she speaks Spanish?",
-          "Does she speak Spanish?",
+          "Is she speak Spanish?",
           "Do she speak Spanish?",
-          "Is she speak Spanish?"
+          "Does she speak Spanish?"
         ],
         "answer": "Does she speak Spanish?",
         "explanation": "'Does' porte déjà la marque de la 3e personne, donc 'speak' reste à la base verbale."
       },
       {
         "question": "My laptop _____ work properly today.",
-        "choices": ["don't", "doesn't", "isn't", "no"],
+        "choices": [
+          "doesn't",
+          "don't",
+          "isn't",
+          "no"
+        ],
         "answer": "doesn't",
         "explanation": "'My laptop' = 'It' → négation 'doesn't' + base verbale 'work'."
       },
       {
         "question": "Where _____ your friends study after class?",
-        "choices": ["does", "do", "are", "is"],
+        "choices": [
+          "does",
+          "do",
+          "are",
+          "is"
+        ],
         "answer": "do",
         "explanation": "'your friends' = 'they' → auxiliaire 'do'."
       },
       {
         "question": "They _____ watch television during the week.",
-        "choices": ["doesn't", "not", "don't", "aren't"],
+        "choices": [
+          "doesn't",
+          "not",
+          "don't",
+          "aren't"
+        ],
         "answer": "don't",
         "explanation": "Négation avec 'They' → 'don't'."
       },
       {
         "question": "Why _____ he arrive late every Monday?",
-        "choices": ["do", "is", "does", "are"],
+        "choices": [
+          "do",
+          "is",
+          "are",
+          "does"
+        ],
         "answer": "does",
         "explanation": "Question au Present Simple avec 'he' + verbe 'arrive' → 'does'."
       }
@@ -478,7 +648,9 @@
       "Former BE + verbe-ING à l'affirmatif, négatif et interrogatif",
       "Choisir entre Present Simple (habitude) et Present Continuous (en cours)"
     ],
-    "prerequisites": ["a1-2"],
+    "prerequisites": [
+      "a1-2"
+    ],
     "rule_fr": "En français, 'Je travaille' signifie aussi bien 'en ce moment' que 'tous les jours'. En anglais, on distingue les deux :\n• Action EN COURS maintenant / temporaire : BE + V-ing → 'I am working right now.'\n• Habitude / vérité générale : Present Simple → 'I work every day.'\nIndices fréquents du Present Continuous : now, right now, at the moment, Look!, Listen!",
     "examples_en": [
       "Listen! The teacher is explaining the exercise. (Écoute ! Le professeur explique l'exercice.)",
@@ -502,44 +674,69 @@
     "quiz": [
       {
         "question": "Please be quiet. The students _____ an exam right now.",
-        "choices": ["take", "takes", "are taking", "taking"],
+        "choices": [
+          "are taking",
+          "takes",
+          "take",
+          "taking"
+        ],
         "answer": "are taking",
         "explanation": "'right now' indique une action en cours → 'are taking'."
       },
       {
         "question": "Look! That bus _____ at the corner.",
-        "choices": ["stops", "is stopping", "stop", "stopping"],
+        "choices": [
+          "stops",
+          "is stopping",
+          "stop",
+          "stopping"
+        ],
         "answer": "is stopping",
         "explanation": "'Look!' attire l'attention sur l'instant présent → 'is stopping'."
       },
       {
         "question": "Every morning I _____ to the news on the radio.",
-        "choices": ["am listening", "listen", "listens", "listening"],
+        "choices": [
+          "am listening",
+          "listens",
+          "listen",
+          "listening"
+        ],
         "answer": "listen",
         "explanation": "'Every morning' = habitude régulière → Present Simple ('listen')."
       },
       {
         "question": "What _____ you doing at the moment?",
-        "choices": ["do", "is", "are", "be"],
+        "choices": [
+          "do",
+          "is",
+          "be",
+          "are"
+        ],
         "answer": "are",
         "explanation": "Question au Present Continuous avec 'you' → 'are'."
       },
       {
         "question": "She isn't here today because she _____ from home.",
-        "choices": ["works", "is working", "work", "working"],
+        "choices": [
+          "is working",
+          "works",
+          "work",
+          "working"
+        ],
         "answer": "is working",
         "explanation": "Situation temporaire ('today') → Present Continuous ('is working')."
       },
       {
-        "question": "Choose the correct negative sentence:",
+        "question": "Choose the correct negative sentence in the Present Continuous:",
         "choices": [
-          "He not watching TV.",
-          "He doesn't watching TV.",
-          "He isn't watching TV.",
-          "He don't watching TV."
+          "He doesn't watch TV right now.",
+          "He isn't watching TV right now.",
+          "He wasn't watching TV right now.",
+          "He won't watching TV right now."
         ],
-        "answer": "He isn't watching TV.",
-        "explanation": "La négation du Present Continuous utilise 'am not / isn't / aren't + V-ing'."
+        "answer": "He isn't watching TV right now.",
+        "explanation": "La négation du Present Continuous pour 'right now' utilise 'am not / isn't / aren't + V-ing'."
       }
     ]
   },
@@ -557,7 +754,9 @@
       "Appliquer la pyramide IN (large) / ON (jour, surface) / AT (heure, point précis)",
       "Lire un horaire, une affiche ou un message court en anglais"
     ],
-    "prerequisites": ["a1-3"],
+    "prerequisites": [
+      "a1-3"
+    ],
     "rule_fr": "Retiens la pyramide magique IN → ON → AT :\n• IN (large / fermé) : mois (in May), années (in 2026), saisons (in winter), pays/villes (in France, in Paris), pièces (in the room).\n• ON (jour / surface) : jours de la semaine (on Monday), dates précises (on May 5), surfaces (on the table).\n• AT (point exact) : heures (at 8:00 a.m.), lieux précis (at home, at the station, at university).",
     "examples_en": [
       "The English class starts at 9:30 a.m. on Tuesday. (Le cours d'anglais commence à 9h30 mardi.)",
@@ -581,19 +780,34 @@
     "quiz": [
       {
         "question": "The library closes _____ 7:00 p.m.",
-        "choices": ["in", "on", "at", "to"],
+        "choices": [
+          "in",
+          "on",
+          "at",
+          "to"
+        ],
         "answer": "at",
         "explanation": "Devant une heure précise, on utilise toujours 'at'."
       },
       {
         "question": "My birthday is _____ October.",
-        "choices": ["at", "on", "in", "by"],
+        "choices": [
+          "at",
+          "on",
+          "by",
+          "in"
+        ],
         "answer": "in",
         "explanation": "Devant un mois seul ('October'), on utilise 'in'."
       },
       {
         "question": "We play tennis _____ Saturday mornings.",
-        "choices": ["in", "at", "on", "to"],
+        "choices": [
+          "on",
+          "at",
+          "in",
+          "to"
+        ],
         "answer": "on",
         "explanation": "Devant un jour de la semaine ('Saturday'), on utilise 'on'."
       },
@@ -610,13 +824,23 @@
       },
       {
         "question": "The coffee cup is _____ the desk.",
-        "choices": ["in", "on", "at", "into"],
+        "choices": [
+          "in",
+          "at",
+          "on",
+          "into"
+        ],
         "answer": "on",
         "explanation": "Sur une surface ('the desk') → 'on'."
       },
       {
         "question": "She lives _____ a small apartment _____ Madrid.",
-        "choices": ["in / in", "on / at", "at / on", "on / in"],
+        "choices": [
+          "on / in",
+          "on / at",
+          "at / on",
+          "in / in"
+        ],
         "answer": "in / in",
         "explanation": "À l'intérieur d'un appartement et dans une ville → 'in' et 'in'."
       }
@@ -636,7 +860,9 @@
       "Utiliser can / can't pour la capacité et les demandes",
       "Utiliser 'Would you like...?' et 'I would like...' pour parler poliment"
     ],
-    "prerequisites": ["a1-4"],
+    "prerequisites": [
+      "a1-4"
+    ],
     "rule_fr": "Les auxiliaires modaux (can, must, should, would) sont très simples :\n1) Ils ne changent JAMAIS de forme (pas de '-s' à he/she : 'She can swim').\n2) Ils sont toujours suivis de la BASE VERBALE sans 'to' (❌ 'I can to go' → ✅ 'I can go').\n• Can = pouvoir / savoir faire (Can you help me?)\n• Must = devoir / obligation forte (You must bring your ID.)\n• Would like = vouloir poliment (I would like a coffee, please.)",
     "examples_en": [
       "Can you repeat that slowly, please? (Pouvez-vous répéter lentement, s'il vous plaît ?)",
@@ -661,20 +887,20 @@
       {
         "question": "Choose the grammatically correct sentence:",
         "choices": [
-          "She cans swim very fast.",
-          "She can to swim very fast.",
-          "She can swim very fast.",
-          "She is can swim very fast."
+          "She can swim across the pool.",
+          "She can swimming across the pool.",
+          "She can to swim across the pool.",
+          "She can swam across the pool."
         ],
-        "answer": "She can swim very fast.",
-        "explanation": "'can' est invariable et suivi directement de la base verbale sans 'to'."
+        "answer": "She can swim across the pool.",
+        "explanation": "'can' est toujours suivi directement de la base verbale sans 'to' et sans -ing."
       },
       {
         "question": "What is the most polite way to order in a café?",
         "choices": [
           "Give me a tea now.",
-          "I want that you bring a tea.",
           "I would like a tea, please.",
+          "I want that you bring a tea.",
           "Tea for me immediately."
         ],
         "answer": "I would like a tea, please.",
@@ -682,25 +908,45 @@
       },
       {
         "question": "Excuse me, _____ you tell me where the train station is?",
-        "choices": ["do", "can", "are", "must"],
+        "choices": [
+          "do",
+          "are",
+          "can",
+          "must"
+        ],
         "answer": "can",
         "explanation": "'Can you tell me...?' permet de demander un renseignement facilement."
       },
       {
         "question": "Sign: 'Quiet Zone. Visitors _____ turn off their phones.'",
-        "choices": ["must", "can't", "would", "are"],
+        "choices": [
+          "are",
+          "can't",
+          "would",
+          "must"
+        ],
         "answer": "must",
         "explanation": "Une règle obligatoire s'exprime avec 'must'."
       },
       {
-        "question": "I'm sorry, I _____ come to the meeting tomorrow.",
-        "choices": ["don't can", "can't", "not can", "no can"],
+        "question": "I'm sorry, I _____ attend the meeting tomorrow afternoon.",
+        "choices": [
+          "can't",
+          "didn't",
+          "haven't",
+          "wasn't"
+        ],
         "answer": "can't",
-        "explanation": "La forme négative de 'can' est 'cannot' ou 'can't'."
+        "explanation": "Pour exprimer une impossibilité future ('tomorrow afternoon'), on utilise 'can't' + base verbale."
       },
       {
         "question": "Would you like _____ to the museum with us?",
-        "choices": ["go", "going", "to go", "went"],
+        "choices": [
+          "go",
+          "to go",
+          "going",
+          "went"
+        ],
         "answer": "to go",
         "explanation": "Attention : 'would like' est suivi de 'to + verbe' ('would like to go')."
       }
@@ -720,7 +966,9 @@
       "Former le Past Simple régulier (-ed) et connaître les irréguliers clés (go/went, see/saw, buy/bought)",
       "Poser des questions et nier au passé avec 'did' / 'didn't' + base verbale"
     ],
-    "prerequisites": ["a1-5"],
+    "prerequisites": [
+      "a1-5"
+    ],
     "rule_fr": "Le Past Simple s'utilise pour toute action TERMINÉE et datée dans le passé (yesterday, last week, two days ago, in 2023).\n• Verbes réguliers : base + '-ed' (worked, visited, studied).\n• Verbes irréguliers essentiels : go→went, have→had, see→saw, make→made, take→took, write→wrote, buy→bought.\n• Questions & négations : on utilise DID / DIDN'T + BASE VERBALE (Did you go? I didn't see him — jamais 'I didn't saw' !).",
     "examples_en": [
       "Yesterday, I visited the science museum with my classmates. (Hier, j'ai visité le musée des sciences avec mes camarades.)",
@@ -744,21 +992,31 @@
     "quiz": [
       {
         "question": "Last Friday, Sarah _____ a new notebook at the bookstore.",
-        "choices": ["buy", "buyed", "bought", "buying"],
+        "choices": [
+          "buys",
+          "has bought",
+          "bought",
+          "buying"
+        ],
         "answer": "bought",
-        "explanation": "'buy' est irrégulier : Past Simple = 'bought'."
+        "explanation": "'Last Friday' impose le Past Simple ; 'buy' est irrégulier → 'bought'."
       },
       {
         "question": "_____ you watch the documentary yesterday evening?",
-        "choices": ["Do", "Did", "Were", "Was"],
+        "choices": [
+          "Do",
+          "Was",
+          "Were",
+          "Did"
+        ],
         "answer": "Did",
         "explanation": "Question au Past Simple avec un verbe ordinaire ('watch') → 'Did'."
       },
       {
         "question": "Choose the correct negative sentence in the past:",
         "choices": [
-          "He didn't went to class.",
           "He didn't go to class.",
+          "He didn't went to class.",
           "He don't went to class.",
           "He wasn't go to class."
         ],
@@ -767,21 +1025,36 @@
       },
       {
         "question": "Two years ago, my family _____ in Bordeaux.",
-        "choices": ["live", "lives", "lived", "living"],
+        "choices": [
+          "live",
+          "lived",
+          "lives",
+          "living"
+        ],
         "answer": "lived",
         "explanation": "'Two years ago' impose le Past Simple régulier → 'lived'."
       },
       {
         "question": "The weather _____ very sunny during our trip.",
-        "choices": ["was", "were", "did", "is"],
+        "choices": [
+          "did",
+          "were",
+          "was",
+          "is"
+        ],
         "answer": "was",
         "explanation": "Le Past Simple de BE pour 'the weather' (= It) est 'was'."
       },
       {
-        "question": "We _____ the professor after the seminar and asked two questions.",
-        "choices": ["see", "seed", "saw", "seen"],
+        "question": "We _____ the professor after the seminar yesterday and asked two questions.",
+        "choices": [
+          "see",
+          "have seen",
+          "seeing",
+          "saw"
+        ],
         "answer": "saw",
-        "explanation": "'see' au Past Simple = 'saw'."
+        "explanation": "'yesterday' impose le Past Simple ; 'see' au passé = 'saw'."
       }
     ]
   },
@@ -799,7 +1072,9 @@
       "Employer 'be going to' pour un projet déjà décidé",
       "Employer 'will / won't' pour une décision instantanée, une promesse ou une prédiction"
     ],
-    "prerequisites": ["a2-1"],
+    "prerequisites": [
+      "a2-1"
+    ],
     "rule_fr": "En anglais, il y a deux grandes façons simples d'exprimer le futur :\n1) BE GOING TO + verbe : projet déjà prévu / intention décidée avant de parler.\n   Ex : 'I am going to take the TOEFL in July.'\n2) WILL / WON'T + base verbale : décision prise à l'instant, offre d'aide, promesse ou prédiction générale.\n   Ex : 'Don't worry, I will help you!' / 'Technology will change education.'",
     "examples_en": [
       "Next semester, I am going to study computer science. (Le semestre prochain, je vais étudier l'informatique.)",
@@ -823,42 +1098,67 @@
     "quiz": [
       {
         "question": "I already bought the tickets. We _____ visit Rome next month.",
-        "choices": ["are going to", "will to", "going to", "was going to"],
+        "choices": [
+          "are going to",
+          "have gone to",
+          "went to",
+          "were going to"
+        ],
         "answer": "are going to",
-        "explanation": "Projet déjà planifié (billets achetés) → 'are going to'."
+        "explanation": "Projet futur déjà planifié (billets achetés) → 'are going to'."
       },
       {
         "question": "The phone is ringing! Wait a second, I _____ answer it.",
-        "choices": ["am going", "will", "did", "was"],
+        "choices": [
+          "am going",
+          "will",
+          "did",
+          "was"
+        ],
         "answer": "will",
         "explanation": "Décision spontanée prise au moment où l'on parle → 'will'."
       },
       {
-        "question": "Choose the grammatically correct sentence:",
+        "question": "Choose the grammatically correct sentence in the future:",
         "choices": [
-          "She will to arrive at six.",
-          "She wills arrive at six.",
-          "She will arrive at six.",
-          "She will arriving at six."
+          "She will arrives at the station at six.",
+          "She will arrived at the station at six.",
+          "She will arrive at the station at six.",
+          "She will arriving at the station at six."
         ],
-        "answer": "She will arrive at six.",
-        "explanation": "'will' est invariable et suivi de la base verbale sans 'to'."
+        "answer": "She will arrive at the station at six.",
+        "explanation": "'will' est suivi directement de la base verbale invariable ('arrive')."
       },
       {
         "question": "Don't worry, I _____ tell anyone your secret.",
-        "choices": ["don't will", "won't", "am not will", "didn't"],
+        "choices": [
+          "don't will",
+          "didn't",
+          "am not will",
+          "won't"
+        ],
         "answer": "won't",
         "explanation": "La négation de 'will' est 'will not' ou 'won't'."
       },
       {
         "question": "Look at the traffic! We _____ be late for the seminar.",
-        "choices": ["are going to", "go to", "did", "were"],
+        "choices": [
+          "are going to",
+          "go to",
+          "did",
+          "were"
+        ],
         "answer": "are going to",
         "explanation": "Prédiction fondée sur une preuve visible immédiate ('Look at the traffic') → 'are going to'."
       },
       {
         "question": "What _____ you going to do after graduation?",
-        "choices": ["will", "do", "are", "is"],
+        "choices": [
+          "will",
+          "are",
+          "do",
+          "is"
+        ],
         "answer": "are",
         "explanation": "Question avec 'be going to' et sujet 'you' → 'What are you going to do?'."
       }
@@ -878,7 +1178,9 @@
       "Former le comparatif des adjectifs courts (-er than) et longs (more ... than)",
       "Maîtriser les irréguliers clés : good → better → the best ; bad → worse → the worst"
     ],
-    "prerequisites": ["a2-2"],
+    "prerequisites": [
+      "a2-2"
+    ],
     "rule_fr": "Pour comparer deux éléments en anglais, tout dépend de la longueur de l'adjectif :\n• Adjectifs courts (1 syllabe ou 2 en -y) : + -er than / the + -est (fast → faster than / the fastest ; easy → easier / the easiest).\n• Adjectifs longs (2+ syllabes) : more ... than / the most ... (useful → more useful than / the most useful).\n• Irréguliers indispensables : good → better → the best ; bad → worse → the worst ; far → farther/further.",
     "examples_en": [
       "Studying in a quiet library is easier than studying in a noisy café. (Étudier dans une bibliothèque calme est plus facile que dans un café bruyant.)",
@@ -902,42 +1204,67 @@
     "quiz": [
       {
         "question": "Online courses are often _____ flexible than traditional classes.",
-        "choices": ["much", "more", "most", "very"],
+        "choices": [
+          "much",
+          "most",
+          "more",
+          "very"
+        ],
         "answer": "more",
         "explanation": "'flexible' est un adjectif long → comparatif 'more flexible than'."
       },
       {
         "question": "My new apartment is _____ to the university than my old one.",
-        "choices": ["more close", "closer", "closest", "close"],
+        "choices": [
+          "more close",
+          "close",
+          "closest",
+          "closer"
+        ],
         "answer": "closer",
         "explanation": "'close' est un adjectif court → 'closer than'."
       },
       {
         "question": "That was _____ presentation of the entire conference!",
-        "choices": ["the more interesting", "the most interesting", "most interesting than", "interestinger"],
+        "choices": [
+          "the most interesting",
+          "the more interesting",
+          "most interesting than",
+          "interestinger"
+        ],
         "answer": "the most interesting",
         "explanation": "Superlatif d'un adjectif long → 'the most interesting'."
       },
       {
         "question": "Today's weather is even _____ than yesterday's storm.",
-        "choices": ["badder", "more bad", "worse", "worst"],
+        "choices": [
+          "bad",
+          "worse",
+          "more bad",
+          "worst"
+        ],
         "answer": "worse",
-        "explanation": "Le comparatif irrégulier de 'bad' est 'worse'."
+        "explanation": "Le comparatif irrégulier de 'bad' devant 'than' est 'worse'."
       },
       {
-        "question": "Choose the grammatically correct sentence:",
+        "question": "Choose the grammatically correct comparative sentence:",
         "choices": [
           "This book is more easier than the first one.",
           "This book is easier that the first one.",
           "This book is easier than the first one.",
-          "This book is easyer than the first one."
+          "This book is easiest than the first one."
         ],
         "answer": "This book is easier than the first one.",
-        "explanation": "'easy' (consonne + y) devient 'easier' + 'than'."
+        "explanation": "'easy' (consonne + y) devient 'easier' suivi de 'than' (sans 'more')."
       },
       {
         "question": "In my opinion, reading every day is _____ way to build vocabulary.",
-        "choices": ["the better", "better", "the best", "most good"],
+        "choices": [
+          "the better",
+          "better",
+          "most good",
+          "the best"
+        ],
         "answer": "the best",
         "explanation": "Le superlatif irrégulier de 'good' est 'the best'."
       }
@@ -957,7 +1284,9 @@
       "Distinguer les noms dénombrables (books, ideas) et indénombrables (water, advice, information)",
       "Choisir correctement much/many, a little/a few, some/any"
     ],
-    "prerequisites": ["a2-3"],
+    "prerequisites": [
+      "a2-3"
+    ],
     "rule_fr": "En anglais, certains noms ne se comptent pas et ne prennent JAMAIS de '-s' ni 'a/an' : information, advice, homework, equipment, luggage, time, money, water.\n• Devant un DÉNOMBRABLE pluriel : many / a few (many books, a few minutes).\n• Devant un INDÉNOMBRABLE singulier : much / a little (much time, a little help).\n• 'a lot of' fonctionne partout !\n• 'some' = phrases affirmatives et offres ; 'any' = négations et questions.",
     "examples_en": [
       "How many students are in your group? (Combien d'étudiants y a-t-il dans votre groupe ?)",
@@ -981,42 +1310,67 @@
     "quiz": [
       {
         "question": "How _____ money does the bus ticket cost?",
-        "choices": ["many", "much", "few", "several"],
+        "choices": [
+          "much",
+          "many",
+          "few",
+          "several"
+        ],
         "answer": "much",
         "explanation": "'money' est indénombrable en anglais → 'How much money'."
       },
       {
         "question": "There aren't _____ seats left in the front row.",
-        "choices": ["some", "any", "much", "a"],
+        "choices": [
+          "some",
+          "any",
+          "much",
+          "a"
+        ],
         "answer": "any",
         "explanation": "Dans une phrase négative ('aren't'), on utilise 'any'."
       },
       {
         "question": "Only _____ students attended the optional workshop.",
-        "choices": ["a little", "much", "a few", "any"],
+        "choices": [
+          "a little",
+          "much",
+          "a few",
+          "any"
+        ],
         "answer": "a few",
         "explanation": "'students' est dénombrable pluriel → 'a few'."
       },
       {
-        "question": "Choose the grammatically correct sentence:",
+        "question": "Choose the grammatically correct sentence with an uncountable noun:",
         "choices": [
-          "She gave me many helpful advices.",
-          "She gave me some helpful advice.",
-          "She gave me an helpful advice.",
-          "She gave me a few advice."
+          "She gave me many helpful advice yesterday.",
+          "She gave me a few helpful advice yesterday.",
+          "She gave me an helpful advice yesterday.",
+          "She gave me some helpful advice yesterday."
         ],
-        "answer": "She gave me some helpful advice.",
-        "explanation": "'advice' est indénombrable : pas de -s, pas de 'a/an', pas de 'many/a few'."
+        "answer": "She gave me some helpful advice yesterday.",
+        "explanation": "'advice' est indénombrable : on utilise 'some' (jamais 'a/an', 'many' ou 'a few')."
       },
       {
         "question": "We still have _____ time before the lecture begins.",
-        "choices": ["a few", "many", "a little", "several"],
+        "choices": [
+          "a little",
+          "many",
+          "a few",
+          "several"
+        ],
         "answer": "a little",
         "explanation": "'time' est indénombrable → 'a little time'."
       },
       {
         "question": "Would you like _____ water while you wait?",
-        "choices": ["some", "many", "a few", "several"],
+        "choices": [
+          "many",
+          "some",
+          "a few",
+          "several"
+        ],
         "answer": "some",
         "explanation": "Pour une offre polie ('Would you like...?'), on emploie 'some'."
       }
@@ -1036,7 +1390,9 @@
       "Relier ses idées avec des connecteurs simples (because, so, but, first, for example)",
       "Structurer un paragraphe de 4 phrases : Idée principale → Raison → Exemple → Conclusion"
     ],
-    "prerequisites": ["a2-4"],
+    "prerequisites": [
+      "a2-4"
+    ],
     "rule_fr": "Pour réussir le passage vers le niveau B1 (et préparer TOEFL Writing/Speaking), organise toujours tes réponses en 4 étapes simples :\n1) Idée principale (Topic sentence) : 'I prefer studying in the morning.'\n2) Raison ('because' = parce que) : 'First, my mind is fresh because I just slept well.'\n3) Exemple ('For example,') : 'For example, I learn new words twice as fast at 8 a.m.'\n4) Conséquence / Conclusion ('So' = donc / 'Therefore,') : 'So morning sessions help me stay focused all day.'",
     "examples_en": [
       "I like working in small groups because we share ideas easily. (J'aime travailler en petits groupes parce que nous partageons facilement des idées.)",
@@ -1060,36 +1416,56 @@
     "quiz": [
       {
         "question": "I brought my umbrella _____ the weather forecast predicted rain.",
-        "choices": ["so", "because", "but", "then"],
+        "choices": [
+          "so",
+          "but",
+          "because",
+          "then"
+        ],
         "answer": "because",
         "explanation": "'the weather forecast predicted rain' est la CAUSE → 'because'."
       },
       {
         "question": "The library was completely full, _____ we studied in the student lounge.",
-        "choices": ["because", "so", "if", "although"],
+        "choices": [
+          "because",
+          "although",
+          "if",
+          "so"
+        ],
         "answer": "so",
         "explanation": "'we studied in the student lounge' est la CONSÉQUENCE → 'so'."
       },
       {
         "question": "The exercise looked difficult at first, _____ I solved it after reading the rule.",
-        "choices": ["so", "because", "but", "or"],
+        "choices": [
+          "but",
+          "because",
+          "so",
+          "or"
+        ],
         "answer": "but",
         "explanation": "'but' exprime le contraste entre difficile au début et résolu ensuite."
       },
       {
-        "question": "Which sentence is the best topic sentence for a paragraph about public parks?",
+        "question": "Which sentence works best as the topic sentence of a paragraph on city parks?",
         "choices": [
-          "My dog likes running.",
-          "For example, there are trees.",
+          "For example, many oak trees grow near the south fountain in my neighborhood.",
           "Public parks provide important health and social benefits for city residents.",
-          "So I go there on Sunday."
+          "Because of that, my neighbors and I walked around the pond last Sunday morning.",
+          "Finally, the city council installed twelve new benches along the main trail."
         ],
         "answer": "Public parks provide important health and social benefits for city residents.",
-        "explanation": "Une bonne phrase d'introduction ('topic sentence') annonce clairement l'idée principale du paragraphe."
+        "explanation": "Une bonne 'topic sentence' présente l'idée générale du paragraphe, et non un exemple ou un détail ponctuel."
       },
       {
         "question": "Which phrase naturally introduces a concrete example?",
-        "choices": ["For example,", "Because of,", "However,", "Finally,"],
+        "choices": [
+          "However,",
+          "Because of,",
+          "For example,",
+          "Finally,"
+        ],
         "answer": "For example,",
         "explanation": "'For example,' introduit directement un exemple concret illustrant l'argument."
       },
@@ -1097,9 +1473,9 @@
         "question": "Choose the most logical order for a 3-sentence paragraph:",
         "choices": [
           "Example → Topic Sentence → Reason",
-          "Topic Sentence → Reason → Example",
+          "Reason → Conclusion → Topic Sentence",
           "Conclusion → Example → Topic Sentence",
-          "Reason → Conclusion → Topic Sentence"
+          "Topic Sentence → Reason → Example"
         ],
         "answer": "Topic Sentence → Reason → Example",
         "explanation": "La structure universelle en anglais est : Idée principale → Raison → Exemple."

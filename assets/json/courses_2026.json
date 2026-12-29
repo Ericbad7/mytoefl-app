@@ -17,19 +17,34 @@
     "quiz": [
       {
         "question": "My advisor _____ at this university since 2018.",
-        "choices": ["works", "has worked", "worked", "is working"],
+        "choices": [
+          "has worked",
+          "works",
+          "worked",
+          "is working"
+        ],
         "answer": "has worked",
         "explanation": "'Since 2018' indique un point de départ jusqu'au présent → Present Perfect (has worked)."
       },
       {
         "question": "We _____ the final draft of the proposal last Friday.",
-        "choices": ["have submitted", "submit", "submitted", "are submitting"],
+        "choices": [
+          "have submitted",
+          "submitted",
+          "submit",
+          "are submitting"
+        ],
         "answer": "submitted",
         "explanation": "'Last Friday' est un marqueur passé terminé → Past Simple (submitted)."
       },
       {
         "question": "I have been preparing for my Master's application _____ six weeks.",
-        "choices": ["since", "during", "for", "from"],
+        "choices": [
+          "since",
+          "during",
+          "for",
+          "from"
+        ],
         "answer": "for",
         "explanation": "Devant une durée ('six weeks'), on utilise toujours 'for' avec le Present Perfect."
       }
@@ -55,9 +70,9 @@
         "question": "Choose the most natural sentence:",
         "choices": [
           "The library closes at 10 p.m. usually.",
-          "The library usually closes at 10 p.m.",
+          "The library closes usually at 10 p.m.",
           "Usually closes the library at 10 p.m.",
-          "The library closes usually at 10 p.m."
+          "The library usually closes at 10 p.m."
         ],
         "answer": "The library usually closes at 10 p.m.",
         "explanation": "L'adverbe de fréquence 'usually' se place juste avant le verbe principal 'closes'."
@@ -65,9 +80,9 @@
       {
         "question": "Choose the grammatically correct sentence:",
         "choices": [
-          "She speaks very fluently English.",
-          "She very fluently speaks English.",
           "She speaks English very fluently.",
+          "She very fluently speaks English.",
+          "She speaks very fluently English.",
           "She speaks English fluently very."
         ],
         "answer": "She speaks English very fluently.",
@@ -76,8 +91,8 @@
       {
         "question": "Choose the correct order:",
         "choices": [
-          "Professor Lee is always available after class.",
           "Professor Lee always is available after class.",
+          "Professor Lee is always available after class.",
           "Always Professor Lee is available after class.",
           "Professor Lee is available always after class."
         ],
@@ -104,31 +119,31 @@
       {
         "question": "Notice: 'Students who signed up before May 5 receive a free textbook; later registrants must purchase their own.' Who gets a free book?",
         "choices": [
-          "All students in the course",
+          "All students enrolled in the spring course",
+          "Students who enroll after the May 5 date",
           "Students who registered before May 5",
-          "Students who register after May 5",
-          "Only graduate students"
+          "Only graduate students in the department"
         ],
         "answer": "Students who registered before May 5",
         "explanation": "La condition précise 'signed up before May 5' = inscrits avant le 5 mai."
       },
       {
-        "question": "Email: 'Could you send the updated slides by 3 p.m. so I can print handouts before the 4 p.m. seminar?' Why is the 3 p.m. deadline mentioned?",
+        "question": "Email: 'Could you send the updated slides by 3 p.m. so I can print handouts before the 4 p.m. seminar?' Why is 3 p.m. mentioned?",
         "choices": [
-          "The seminar starts at 3 p.m.",
-          "The sender needs time to print handouts.",
-          "The slides are due next week.",
-          "Printing is forbidden after 4 p.m."
+          "The afternoon seminar is scheduled to start at 3 p.m.",
+          "Campus printers close for maintenance after 4 p.m.",
+          "The updated slides must be submitted by next Friday.",
+          "The sender needs time to print the seminar handouts."
         ],
-        "answer": "The sender needs time to print handouts.",
+        "answer": "The sender needs time to print the seminar handouts.",
         "explanation": "'so I can print handouts' exprime directement le but de la deadline de 15h."
       },
       {
         "question": "Sign: 'Quiet study zone — phone calls are strictly prohibited; laptops are allowed on mute.' What is permitted?",
         "choices": [
-          "Short phone calls",
-          "Group discussions",
           "Using a muted laptop",
+          "Group discussions",
+          "Short phone calls",
           "Playing videos with sound"
         ],
         "answer": "Using a muted laptop",
@@ -154,19 +169,34 @@
     "quiz": [
       {
         "question": "_____ the limited budget, the research group produced remarkable findings.",
-        "choices": ["Although", "Despite", "Despite of", "Whereas"],
+        "choices": [
+          "Although",
+          "Despite",
+          "However",
+          "Whereas"
+        ],
         "answer": "Despite",
-        "explanation": "'The limited budget' est un groupe nominal → 'Despite' (sans 'of')."
+        "explanation": "'The limited budget' est un groupe nominal → préposition 'Despite' (jamais 'Although', 'However' ou 'Whereas')."
       },
       {
         "question": "_____ she had little prior experience, she excelled in the internship.",
-        "choices": ["Despite", "In spite of", "Although", "Because of"],
+        "choices": [
+          "Despite",
+          "In spite of",
+          "Although",
+          "Because of"
+        ],
         "answer": "Although",
         "explanation": "'she had little prior experience' contient un sujet + verbe → conjonction 'Although'."
       },
       {
         "question": "Urban transit reduces emissions, _____ private cars increase traffic congestion.",
-        "choices": ["despite", "whereas", "in spite of", "due to"],
+        "choices": [
+          "despite",
+          "due to",
+          "in spite of",
+          "whereas"
+        ],
         "answer": "whereas",
         "explanation": "'Whereas' oppose deux propositions complètes (Sujet + Verbe)."
       }
@@ -191,34 +221,34 @@
       {
         "question": "Which opening is best for an email to a university professor?",
         "choices": [
-          "Hey there! I need a favor.",
-          "Dear Professor Martin, I am writing to ask about...",
-          "Yo Professor, quick question.",
-          "To whom it may concern, my friend..."
+          "Dear Professor Martin, I am writing to ask about Friday's seminar.",
+          "Hey Martin, I really need a quick favor about tomorrow's homework.",
+          "Hi there Professor, just dropping a short note about my grades.",
+          "To all faculty members, please reply quickly to my message below."
         ],
-        "answer": "Dear Professor Martin, I am writing to ask about...",
-        "explanation": "Registre semi-formel/académique clair et poli, idéal pour viser 5/6."
+        "answer": "Dear Professor Martin, I am writing to ask about Friday's seminar.",
+        "explanation": "Registre semi-formel/académique clair, poli et direct, idéal pour viser 5/6."
       },
       {
-        "question": "Which sentence sounds most polite and natural in English?",
+        "question": "Which request sounds most polite and natural in a university email?",
         "choices": [
-          "Send me the syllabus today.",
-          "I want that you send me the syllabus.",
+          "Please send me the updated syllabus before the end of today's lecture.",
           "Could you please share the updated syllabus when you have a moment?",
-          "You must give me the syllabus now."
+          "I want that you send me the updated syllabus when you have a moment.",
+          "You must email me the updated syllabus right after this afternoon's class."
         ],
         "answer": "Could you please share the updated syllabus when you have a moment?",
-        "explanation": "Les demandes indirectes avec 'Could you...' ou 'Would it be possible...' sont valorisées au TOEFL."
+        "explanation": "Les demandes indirectes avec 'Could you please...' sont naturelles et valorisées au TOEFL."
       },
       {
-        "question": "What is the biggest score killer in 'Write an Email'?",
+        "question": "What hurts your score the most in 'Write an Email' (TOEFL 2026)?",
         "choices": [
-          "Writing 100 words",
-          "Using clear paragraphs",
-          "Missing one of the required points from the prompt",
-          "Ending with 'Best regards'"
+          "Writing a concise response of roughly ninety to one hundred words",
+          "Separating your greeting, body details, and closing into paragraphs",
+          "Omitting one of the required points listed in the email prompt",
+          "Closing a message to an advisor with the phrase 'Best regards'"
         ],
-        "answer": "Missing one of the required points from the prompt",
+        "answer": "Omitting one of the required points listed in the email prompt",
         "explanation": "La complétude de la tâche (task fulfillment) pèse directement dans la note sur 6."
       }
     ]
@@ -241,19 +271,34 @@
     "quiz": [
       {
         "question": "Complete the word in context: 'Solar energy offers a reli____ alternative to fossil fuels.'",
-        "choices": ["reliable", "rely", "reliably", "reliance"],
+        "choices": [
+          "reliance",
+          "rely",
+          "reliably",
+          "reliable"
+        ],
         "answer": "reliable",
         "explanation": "Entre l'article 'a' et le nom 'alternative', il faut un adjectif (8 lettres → 4 montrées + 4 manquantes) → 'reliable'."
       },
       {
         "question": "Complete the word: 'The experiment was care_____ designed to eliminate bias.'",
-        "choices": ["careful", "carefully", "carefulness", "caring"],
+        "choices": [
+          "carefully",
+          "careful",
+          "carefulness",
+          "caring"
+        ],
         "answer": "carefully",
         "explanation": "Devant le participe passé 'designed', on attend un adverbe en -ly (9 lettres → 4 montrées 'care' + 5 manquantes 'fully') → 'carefully'."
       },
       {
         "question": "Complete the word: 'Three new policy recomme________ were approved yesterday.'",
-        "choices": ["recommend", "recommendation", "recommendations", "recommended"],
+        "choices": [
+          "recommend",
+          "recommendations",
+          "recommendation",
+          "recommended"
+        ],
         "answer": "recommendations",
         "explanation": "'Three' + 'were' imposent un nom au pluriel → 'recommendations'."
       }
@@ -290,9 +335,9 @@
         "question": "_____ the funding earlier, the laboratory could have launched the trial in spring.",
         "choices": [
           "If received",
-          "Had they received",
+          "Were they received",
           "Did they receive",
-          "Were they received"
+          "Had they received"
         ],
         "answer": "Had they received",
         "explanation": "Inversion du 3e conditionnel (= If they had received...) → 'Had they received'."
@@ -327,37 +372,37 @@
     "toefl_trap": "Évite de répéter 'I think... I think... because... because...' et les longs 'euh'. Utilise des fillers naturels courts ('Well,', 'That's an interesting point,', 'In fact,').",
     "quiz": [
       {
-        "question": "Which transition best introduces a concrete personal example in Speaking?",
+        "question": "Which spoken transition best introduces a concrete personal example?",
         "choices": [
-          "Consequently,",
+          "Consequently, that leads to...",
           "For instance, last semester...",
-          "Notwithstanding,",
-          "Hereinafter,"
+          "In contrast, other studies...",
+          "Nevertheless, one drawback..."
         ],
         "answer": "For instance, last semester...",
         "explanation": "'For instance' est naturel à l'oral et annonce clairement un exemple concret."
       },
       {
-        "question": "What makes a Speaking response reach 5/6 (C1) in Take an Interview?",
+        "question": "What helps a Speaking response reach 5/6 (C1) in Take an Interview?",
         "choices": [
-          "Speaking as fast as possible without pausing",
-          "Memorizing one robotic template for every question",
-          "Direct answer, natural pacing, clear connectors, and specific details",
-          "Using rare archaic words even if inaccurate"
+          "Speaking at maximum speed throughout the response without any pauses",
+          "Reciting one memorized generic template regardless of the question asked",
+          "Direct answers, steady pacing, natural connectors, and clear examples",
+          "Inserting rare literary vocabulary even when the meaning feels awkward"
         ],
-        "answer": "Direct answer, natural pacing, clear connectors, and specific details",
-        "explanation": "La notation 5/6 récompense la clarté, le naturel, la cohérence et la précision lexicale."
+        "answer": "Direct answers, steady pacing, natural connectors, and clear examples",
+        "explanation": "La notation 5/6 récompense la clarté, le rythme naturel, la cohérence et la précision."
       },
       {
-        "question": "Which phrase naturally expresses a balanced nuance (C1)?",
+        "question": "Which sentence expresses a balanced C1 nuance most naturally?",
         "choices": [
-          "It is good and bad.",
-          "While independent study builds focus, working in a group sharpens communication.",
-          "Yes always good.",
-          "I am agree with both."
+          "Independent study is good, and group work is also good for many students today.",
+          "Both individual assignments and team discussions are common in university courses.",
+          "Studying alone helps people concentrate, so group work should be avoided in class.",
+          "While independent study builds focus, working in a group sharpens communication."
         ],
         "answer": "While independent study builds focus, working in a group sharpens communication.",
-        "explanation": "La structure 'While X..., Y...' exprime une nuance C1 fluide et naturelle."
+        "explanation": "La structure 'While X..., Y...' exprime un contraste nuancé C1 fluide et précis."
       }
     ]
   },
@@ -377,14 +422,14 @@
     "toefl_trap": "Ne te fie pas uniquement aux mots isolés : une phrase positive dite avec 'Well, in theory...' ou 'Sure, if you ignore...' indique souvent un désaccord ou une réserve !",
     "quiz": [
       {
-        "question": "A professor says: 'That theory sounded convincing in the 1990s; however, satellite measurements have since overturned it.' What is the professor's attitude toward the theory?",
+        "question": "A professor says: 'That theory sounded convincing in the 1990s; however, satellite measurements have since overturned it.' What is the professor's view?",
         "choices": [
-          "Fully supportive",
-          "It is now considered outdated/incorrect",
-          "Uncertain whether satellites exist",
-          "Uninterested in measurements"
+          "The theory is now considered outdated and incorrect",
+          "The theory remains strongly supported by recent data",
+          "The professor doubts whether satellite tools are accurate",
+          "The professor plans to retest the theory next semester"
         ],
-        "answer": "It is now considered outdated/incorrect",
+        "answer": "The theory is now considered outdated and incorrect",
         "explanation": "'however' + 'overturned it' montrent clairement que la théorie a été réfutée."
       },
       {
@@ -401,12 +446,12 @@
       {
         "question": "Why does a lecturer typically say 'Take coral reefs, for example...'?",
         "choices": [
-          "To change the subject completely",
-          "To illustrate a general principle just introduced",
-          "To end the lecture immediately",
-          "To ask students to leave the room"
+          "To shift the discussion toward an unrelated research field",
+          "To summarize the final conclusion of the weekly seminar",
+          "To illustrate a general principle that was just introduced",
+          "To remind students about an upcoming field trip deadline"
         ],
-        "answer": "To illustrate a general principle just introduced",
+        "answer": "To illustrate a general principle that was just introduced",
         "explanation": "'Take X, for example' introduit un cas concret illustrant le concept précédent."
       }
     ]

@@ -1,0 +1,1022 @@
+{
+  "Pré-A1": [
+    {
+      "id": "lg-pa1-1",
+      "skill": "listening",
+      "topic": "Aspirated H sound",
+      "question": "In spoken English, which of these four nouns keeps an audible 'H' at the start?",
+      "choices": [
+        "Hotel",
+        "Honor",
+        "Heir",
+        "Herb"
+      ],
+      "answer": "Hotel",
+      "explanation": "'Hotel' se prononce avec un H soufflé en anglais (contrairement à 'honor' et 'heir' où le H est muet)."
+    },
+    {
+      "id": "lg-pa1-2",
+      "skill": "listening",
+      "topic": "Short vs long vowels",
+      "question": "Which pair contrasts a short vowel sound with a long vowel sound?",
+      "choices": [
+        "desk / lamp",
+        "live / leave",
+        "wall / door",
+        "cold / warm"
+      ],
+      "answer": "live / leave",
+      "explanation": "'live' (/ɪ/ court) s'oppose à 'leave' (/iː/ long)."
+    },
+    {
+      "id": "lg-pa1-3",
+      "skill": "grammar",
+      "topic": "Verb BE (singular)",
+      "question": "My neighbor Clara _____ an architect from Marseille.",
+      "choices": [
+        "am",
+        "are",
+        "is",
+        "be"
+      ],
+      "answer": "is",
+      "explanation": "'My neighbor Clara' = She (3e personne du singulier) → 'is'."
+    },
+    {
+      "id": "lg-pa1-4",
+      "skill": "grammar",
+      "topic": "Verb BE (plural)",
+      "question": "Those two bicycles _____ parked near the main gate.",
+      "choices": [
+        "is",
+        "am",
+        "be",
+        "are"
+      ],
+      "answer": "are",
+      "explanation": "'Those two bicycles' = They (pluriel) → 'are'."
+    },
+    {
+      "id": "lg-pa1-5",
+      "skill": "grammar",
+      "topic": "Expressing age",
+      "question": "Which sentence correctly states someone's age in English?",
+      "choices": [
+        "My cousin is nineteen years old.",
+        "My cousin has nineteen years old.",
+        "My cousin makes nineteen years old.",
+        "My cousin gets nineteen years old."
+      ],
+      "answer": "My cousin is nineteen years old.",
+      "explanation": "L'âge s'exprime toujours avec le verbe BE ('is nineteen years old')."
+    },
+    {
+      "id": "lg-pa1-6",
+      "skill": "grammar",
+      "topic": "Verb BE questions",
+      "question": "_____ your parents staying in Nice this weekend?",
+      "choices": [
+        "Is",
+        "Are",
+        "Am",
+        "Do"
+      ],
+      "answer": "Are",
+      "explanation": "'your parents' = They → question avec 'Are'."
+    },
+    {
+      "id": "lg-pa1-7",
+      "skill": "vocabulary",
+      "topic": "Articles a / an",
+      "question": "Please wait _____ hour before opening the oven.",
+      "choices": [
+        "a",
+        "some",
+        "an",
+        "these"
+      ],
+      "answer": "an",
+      "explanation": "'hour' commence par un H muet donc par un son voyelle → 'an hour'."
+    },
+    {
+      "id": "lg-pa1-8",
+      "skill": "vocabulary",
+      "topic": "Articles with consonant sound",
+      "question": "He wants to buy _____ uniform for the culinary school.",
+      "choices": [
+        "an",
+        "many",
+        "those",
+        "a"
+      ],
+      "answer": "a",
+      "explanation": "'uniform' commence par le son consonne /j/ ('you') → 'a uniform'."
+    },
+    {
+      "id": "lg-pa1-9",
+      "skill": "vocabulary",
+      "topic": "Irregular plurals",
+      "question": "Four young _____ are drawing pictures at the round table.",
+      "choices": [
+        "children",
+        "child",
+        "childhood",
+        "childish"
+      ],
+      "answer": "children",
+      "explanation": "Le pluriel irrégulier de 'child' est 'children'."
+    },
+    {
+      "id": "lg-pa1-10",
+      "skill": "grammar",
+      "topic": "Have / Has",
+      "question": "Our chemistry lab _____ twelve modern microscopes.",
+      "choices": [
+        "have",
+        "has",
+        "having",
+        "are"
+      ],
+      "answer": "has",
+      "explanation": "'Our chemistry lab' = It (singulier) → 'has'."
+    },
+    {
+      "id": "lg-pa1-11",
+      "skill": "grammar",
+      "topic": "Possessive adjectives (his/her)",
+      "question": "Claire forgot _____ jacket on the train yesterday.",
+      "choices": [
+        "his",
+        "she",
+        "her",
+        "him"
+      ],
+      "answer": "her",
+      "explanation": "Le possesseur est Claire (féminin) → adjectif possessif 'her'."
+    },
+    {
+      "id": "lg-pa1-12",
+      "skill": "grammar",
+      "topic": "Possessive adjectives (his/her)",
+      "question": "Nadia and Hugo brought _____ laptops to the study group.",
+      "choices": [
+        "they",
+        "them",
+        "our",
+        "their"
+      ],
+      "answer": "their",
+      "explanation": "Nadia et Hugo (= They) → adjectif possessif 'their'."
+    }
+  ],
+  "A1": [
+    {
+      "id": "lg-a1-1",
+      "skill": "grammar",
+      "topic": "Present Simple 3rd person",
+      "question": "Every weekday morning, Hugo _____ the subway to campus.",
+      "choices": [
+        "takes",
+        "take",
+        "taking",
+        "took"
+      ],
+      "answer": "takes",
+      "explanation": "Habitude régulière ('Every weekday') avec 'Hugo' (He) → 'takes'."
+    },
+    {
+      "id": "lg-a1-2",
+      "skill": "grammar",
+      "topic": "Present Simple -es/-ies",
+      "question": "The shuttle bus usually _____ the north bridge at eight.",
+      "choices": [
+        "cross",
+        "crosses",
+        "crossing",
+        "crossed"
+      ],
+      "answer": "crosses",
+      "explanation": "Les verbes terminés par -ss prennent '-es' à la 3e personne → 'crosses'."
+    },
+    {
+      "id": "lg-a1-3",
+      "skill": "grammar",
+      "topic": "Questions with Do / Does",
+      "question": "What time _____ the campus bakery open on Saturdays?",
+      "choices": [
+        "do",
+        "is",
+        "does",
+        "are"
+      ],
+      "answer": "does",
+      "explanation": "'the campus bakery' = It + verbe ordinaire 'open' → 'does'."
+    },
+    {
+      "id": "lg-a1-4",
+      "skill": "grammar",
+      "topic": "Negatives with Doesn't",
+      "question": "Paul _____ drink soda because he prefers sparkling water.",
+      "choices": [
+        "don't",
+        "didn't",
+        "haven't",
+        "doesn't"
+      ],
+      "answer": "doesn't",
+      "explanation": "Négation au Present Simple avec 'Paul' (He) → 'doesn't' + base verbale."
+    },
+    {
+      "id": "lg-a1-5",
+      "skill": "grammar",
+      "topic": "Present Continuous vs Simple",
+      "question": "Quiet, please! Professor Patel _____ an important announcement right now.",
+      "choices": [
+        "is making",
+        "was making",
+        "has made",
+        "makes"
+      ],
+      "answer": "is making",
+      "explanation": "'right now' indique une action en cours → Present Continuous ('is making')."
+    },
+    {
+      "id": "lg-a1-6",
+      "skill": "grammar",
+      "topic": "Present Simple routine",
+      "question": "Usually I cook pasta at home, so I rarely _____ at restaurants.",
+      "choices": [
+        "am eating",
+        "eat",
+        "ate",
+        "eats"
+      ],
+      "answer": "eat",
+      "explanation": "'rarely' exprime une fréquence habituelle avec 'I' → Present Simple ('eat')."
+    },
+    {
+      "id": "lg-a1-7",
+      "skill": "reading",
+      "topic": "Prepositions of time",
+      "question": "The registration desk closes promptly _____ 4:30 p.m.",
+      "choices": [
+        "in",
+        "on",
+        "at",
+        "by"
+      ],
+      "answer": "at",
+      "explanation": "Devant une heure précise, on emploie toujours 'at'."
+    },
+    {
+      "id": "lg-a1-8",
+      "skill": "reading",
+      "topic": "Prepositions of time (days)",
+      "question": "Our orientation tour takes place _____ Thursday afternoon.",
+      "choices": [
+        "in",
+        "at",
+        "to",
+        "on"
+      ],
+      "answer": "on",
+      "explanation": "Devant un jour de la semaine ('Thursday'), on emploie toujours 'on'."
+    },
+    {
+      "id": "lg-a1-9",
+      "skill": "reading",
+      "topic": "Reading a notice",
+      "question": "Notice: 'Gym open 07:00–21:00 Mon–Sat. Closed Sunday for cleaning.' When is entry allowed?",
+      "choices": [
+        "Saturday at 18:30",
+        "Sunday at 10:00",
+        "Wednesday at 22:00",
+        "Thursday at 06:15"
+      ],
+      "answer": "Saturday at 18:30",
+      "explanation": "Samedi 18h30 est bien dans la plage Mon–Sat 07:00–21:00."
+    },
+    {
+      "id": "lg-a1-10",
+      "skill": "speaking",
+      "topic": "Modals (can)",
+      "question": "Which sentence uses the modal 'can' correctly?",
+      "choices": [
+        "Liam can plays two musical instruments.",
+        "Liam can play two musical instruments.",
+        "Liam can playing two musical instruments.",
+        "Liam can to play two musical instruments."
+      ],
+      "answer": "Liam can play two musical instruments.",
+      "explanation": "'can' est invariable et suivi directement de la base verbale ('play')."
+    },
+    {
+      "id": "lg-a1-11",
+      "skill": "speaking",
+      "topic": "Polite requests (would like)",
+      "question": "Would you like _____ a seat near the front window?",
+      "choices": [
+        "take",
+        "taking",
+        "to take",
+        "took"
+      ],
+      "answer": "to take",
+      "explanation": "'would like' est suivi de 'to + base verbale' ('to take')."
+    },
+    {
+      "id": "lg-a1-12",
+      "skill": "speaking",
+      "topic": "Modals (must)",
+      "question": "Lab Rule: All visitors _____ wear safety glasses inside Room 12.",
+      "choices": [
+        "can't",
+        "would",
+        "are",
+        "must"
+      ],
+      "answer": "must",
+      "explanation": "Une règle obligatoire s'exprime avec le modal 'must'."
+    }
+  ],
+  "A2": [
+    {
+      "id": "lg-a2-1",
+      "skill": "grammar",
+      "topic": "Past Simple irregular",
+      "question": "Last semester, Elena _____ three research essays on renewable power.",
+      "choices": [
+        "wrote",
+        "writes",
+        "writing",
+        "written"
+      ],
+      "answer": "wrote",
+      "explanation": "'Last semester' impose le Past Simple ; 'write' → 'wrote'."
+    },
+    {
+      "id": "lg-a2-2",
+      "skill": "grammar",
+      "topic": "Past Simple negative",
+      "question": "Select the accurate negative statement referring to yesterday's commute:",
+      "choices": [
+        "They didn't took the early train.",
+        "They didn't take the early train.",
+        "They haven't took the early train.",
+        "They weren't take the early train."
+      ],
+      "answer": "They didn't take the early train.",
+      "explanation": "'didn't' est toujours suivi de la base verbale ('take')."
+    },
+    {
+      "id": "lg-a2-3",
+      "skill": "grammar",
+      "topic": "Past Simple question",
+      "question": "Where _____ your classmates stay during the Barcelona exchange?",
+      "choices": [
+        "were",
+        "was",
+        "did",
+        "do"
+      ],
+      "answer": "did",
+      "explanation": "Question au Past Simple avec un verbe ordinaire ('stay') → 'did'."
+    },
+    {
+      "id": "lg-a2-4",
+      "skill": "grammar",
+      "topic": "Future: going to vs will",
+      "question": "We already booked the hotel. We _____ attend the Brussels conference in May.",
+      "choices": [
+        "went to",
+        "will have",
+        "were going",
+        "are going to"
+      ],
+      "answer": "are going to",
+      "explanation": "Projet déjà organisé (hôtel réservé) → 'are going to'."
+    },
+    {
+      "id": "lg-a2-5",
+      "skill": "grammar",
+      "topic": "Future: spontaneous will",
+      "question": "Oh, you dropped your folder! Hold on, I _____ pick those papers up.",
+      "choices": [
+        "will",
+        "am going",
+        "did",
+        "was"
+      ],
+      "answer": "will",
+      "explanation": "Offre d'aide spontanée au moment où l'on parle → 'will'."
+    },
+    {
+      "id": "lg-a2-6",
+      "skill": "grammar",
+      "topic": "Comparatives (short adj)",
+      "question": "Taking the commuter rail is much _____ than driving across downtown.",
+      "choices": [
+        "more quick",
+        "quicker",
+        "quickest",
+        "quickly"
+      ],
+      "answer": "quicker",
+      "explanation": "'quick' est un adjectif court d'une syllabe → 'quicker than'."
+    },
+    {
+      "id": "lg-a2-7",
+      "skill": "grammar",
+      "topic": "Superlatives (long adj)",
+      "question": "That workshop was _____ session of the entire orientation week.",
+      "choices": [
+        "the more useful",
+        "more useful than",
+        "the most useful",
+        "usefulest"
+      ],
+      "answer": "the most useful",
+      "explanation": "Superlatif d'un adjectif long ('useful') → 'the most useful'."
+    },
+    {
+      "id": "lg-a2-8",
+      "skill": "grammar",
+      "topic": "Irregular comparatives",
+      "question": "My pronunciation is noticeably _____ now than it was six months ago.",
+      "choices": [
+        "good",
+        "more good",
+        "best",
+        "better"
+      ],
+      "answer": "better",
+      "explanation": "Comparatif irrégulier de 'good' devant 'than' → 'better'."
+    },
+    {
+      "id": "lg-a2-9",
+      "skill": "vocabulary",
+      "topic": "Countable vs uncountable",
+      "question": "How _____ luggage can passengers carry onto the regional train?",
+      "choices": [
+        "much",
+        "many",
+        "few",
+        "several"
+      ],
+      "answer": "much",
+      "explanation": "'luggage' est indénombrable en anglais → 'How much luggage'."
+    },
+    {
+      "id": "lg-a2-10",
+      "skill": "vocabulary",
+      "topic": "Uncountable nouns",
+      "question": "Could you send me _____ information about the evening language lab?",
+      "choices": [
+        "many",
+        "some",
+        "an",
+        "a few"
+      ],
+      "answer": "some",
+      "explanation": "'information' est indénombrable : on utilise 'some' (jamais 'an', 'many' ou 'a few')."
+    },
+    {
+      "id": "lg-a2-11",
+      "skill": "writing",
+      "topic": "Connectors (because vs so)",
+      "question": "The auditorium projector broke down, _____ the lecture moved to Room 204.",
+      "choices": [
+        "because",
+        "although",
+        "so",
+        "if"
+      ],
+      "answer": "so",
+      "explanation": "La seconde proposition exprime la conséquence → 'so'."
+    },
+    {
+      "id": "lg-a2-12",
+      "skill": "writing",
+      "topic": "Paragraph coherence",
+      "question": "Which sentence best introduces a short paragraph about cycling to campus?",
+      "choices": [
+        "Last Tuesday I had to pump air into my back tire before heading out.",
+        "For instance, a new bike rack was built behind the chemistry wing.",
+        "Therefore, I bought a waterproof helmet from the local sports shop.",
+        "Cycling to campus offers affordable exercise and saves commuting time."
+      ],
+      "answer": "Cycling to campus offers affordable exercise and saves commuting time.",
+      "explanation": "Une bonne 'topic sentence' pose l'idée directrice générale avant les exemples et détails."
+    }
+  ],
+  "B1": [
+    {
+      "id": "lg-b1-1",
+      "skill": "writing",
+      "topic": "Present Perfect with since",
+      "question": "Dr. Morales _____ marine ecology at this institute since 2019.",
+      "choices": [
+        "has taught",
+        "teaches",
+        "taught",
+        "is teaching"
+      ],
+      "answer": "has taught",
+      "explanation": "'since 2019' relie un point de départ passé au présent → Present Perfect ('has taught')."
+    },
+    {
+      "id": "lg-b1-2",
+      "skill": "writing",
+      "topic": "Past Simple with finished time",
+      "question": "The student council _____ its annual budget report two weeks ago.",
+      "choices": [
+        "has approved",
+        "approved",
+        "approves",
+        "is approving"
+      ],
+      "answer": "approved",
+      "explanation": "'two weeks ago' est un repère passé révolu → Past Simple ('approved')."
+    },
+    {
+      "id": "lg-b1-3",
+      "skill": "writing",
+      "topic": "For vs Since",
+      "question": "Our lab team has been testing the new water sensor _____ nearly four months.",
+      "choices": [
+        "since",
+        "during",
+        "for",
+        "from"
+      ],
+      "answer": "for",
+      "explanation": "Devant une durée ('nearly four months') avec le Present Perfect, on utilise 'for'."
+    },
+    {
+      "id": "lg-b1-4",
+      "skill": "writing",
+      "topic": "Word order with frequency adverbs",
+      "question": "Which option places the frequency adverb 'rarely' before the main verb properly?",
+      "choices": [
+        "The archive desk opens rarely on holiday mornings.",
+        "Rarely opens the archive desk on holiday mornings.",
+        "The archive desk opens on holiday mornings rarely.",
+        "The archive desk rarely opens on holiday mornings."
+      ],
+      "answer": "The archive desk rarely opens on holiday mornings.",
+      "explanation": "L'adverbe de fréquence ('rarely') se place juste avant le verbe principal ('opens')."
+    },
+    {
+      "id": "lg-b1-5",
+      "skill": "writing",
+      "topic": "SVO word order",
+      "question": "Select the option that places the object and manner adverb naturally:",
+      "choices": [
+        "She summarized the lecture clearly in her notebook.",
+        "She summarized clearly the lecture in her notebook.",
+        "She clearly the lecture summarized in her notebook.",
+        "She summarized in her notebook clearly the lecture."
+      ],
+      "answer": "She summarized the lecture clearly in her notebook.",
+      "explanation": "En anglais, on ne sépare pas le verbe ('summarized') de son objet direct ('the lecture')."
+    },
+    {
+      "id": "lg-b1-6",
+      "skill": "writing",
+      "topic": "Adverb position with BE",
+      "question": "Choose the correct placement of the frequency adverb:",
+      "choices": [
+        "The campus shuttle always is punctual in winter.",
+        "The campus shuttle is always punctual in winter.",
+        "Always the campus shuttle is punctual in winter.",
+        "The campus shuttle is punctual always in winter."
+      ],
+      "answer": "The campus shuttle is always punctual in winter.",
+      "explanation": "Avec l'auxiliaire 'be', l'adverbe de fréquence se place après 'is'."
+    },
+    {
+      "id": "lg-b1-7",
+      "skill": "reading",
+      "topic": "Daily Life notice (exceptions)",
+      "question": "Notice: 'Parking permits are free for carpool groups of three or more; solo drivers pay $45 per term.' Who pays nothing?",
+      "choices": [
+        "Solo drivers who arrive before eight o'clock",
+        "Faculty members teaching evening courses",
+        "Carpool groups with at least three riders",
+        "Graduate students living off campus"
+      ],
+      "answer": "Carpool groups with at least three riders",
+      "explanation": "'groups of three or more' correspond exactement à 'at least three riders'."
+    },
+    {
+      "id": "lg-b1-8",
+      "skill": "reading",
+      "topic": "Daily Life email purpose",
+      "question": "Email: 'Please upload your poster PDF by Thursday at noon so the print shop can mount it before Friday's symposium.' Why is Thursday noon mentioned?",
+      "choices": [
+        "The student symposium begins at noon on Thursday.",
+        "The print shop remains closed throughout Thursday.",
+        "Posters cannot be displayed digitally at the event.",
+        "The shop needs time to mount posters before Friday."
+      ],
+      "answer": "The shop needs time to mount posters before Friday.",
+      "explanation": "'so the print shop can mount it before Friday's symposium' exprime directement le motif de l'échéance."
+    },
+    {
+      "id": "lg-b1-9",
+      "skill": "reading",
+      "topic": "Daily Life rules",
+      "question": "Lab Sign: 'Sealed water bottles are permitted on the entry shelf; food and open drinks remain prohibited inside.' What may a student bring?",
+      "choices": [
+        "A sealed bottle of water placed on the entry shelf",
+        "A covered coffee mug kept next to the microscope",
+        "A packed lunch eaten quietly near the back door",
+        "An open juice carton left on the main workbench"
+      ],
+      "answer": "A sealed bottle of water placed on the entry shelf",
+      "explanation": "Seules les bouteilles d'eau fermées sur l'étagère d'entrée sont autorisées."
+    },
+    {
+      "id": "lg-b1-10",
+      "skill": "writing",
+      "topic": "Prepositions after common verbs",
+      "question": "The success of a peer-tutoring program depends _____ consistent weekly attendance.",
+      "choices": [
+        "of",
+        "on",
+        "to",
+        "for"
+      ],
+      "answer": "on",
+      "explanation": "En anglais, le verbe 'depend' est toujours suivi de 'on'."
+    },
+    {
+      "id": "lg-b1-11",
+      "skill": "listening",
+      "topic": "Polite response pragmatics",
+      "question": "In a campus office, someone asks: 'Would you mind closing the corridor door?' What is the natural polite agreement?",
+      "choices": [
+        "Yes, I will close it immediately.",
+        "I already locked the back entrance.",
+        "Not at all, I'll get it right now.",
+        "The corridor opens at nine sharp."
+      ],
+      "answer": "Not at all, I'll get it right now.",
+      "explanation": "À 'Would you mind...?', on répond 'Not at all' (= ça ne me dérange pas) pour accepter."
+    },
+    {
+      "id": "lg-b1-12",
+      "skill": "reading",
+      "topic": "Vocabulary in context",
+      "question": "Because the original dataset had missing entries, the analysts had to verify each figure carefully. Here, 'verify' is closest in meaning to:",
+      "choices": [
+        "discard",
+        "postpone",
+        "simplify",
+        "confirm"
+      ],
+      "answer": "confirm",
+      "explanation": "'verify' signifie vérifier / confirmer l'exactitude ('confirm')."
+    }
+  ],
+  "B2": [
+    {
+      "id": "lg-b2-1",
+      "skill": "writing",
+      "topic": "Contrast: Despite vs Although",
+      "question": "_____ the sudden drop in grant funding, the coastal observatory maintained its weekly measurements.",
+      "choices": [
+        "Despite",
+        "Although",
+        "Whereas",
+        "However"
+      ],
+      "answer": "Despite",
+      "explanation": "'the sudden drop in grant funding' est un groupe nominal → préposition 'Despite'."
+    },
+    {
+      "id": "lg-b2-2",
+      "skill": "writing",
+      "topic": "Contrast: Although + clause",
+      "question": "_____ the new transit pass costs slightly more, ridership rose by twelve percent.",
+      "choices": [
+        "Despite",
+        "Although",
+        "In spite of",
+        "Due to"
+      ],
+      "answer": "Although",
+      "explanation": "'the new transit pass costs slightly more' est une proposition complète (S+V) → 'Although'."
+    },
+    {
+      "id": "lg-b2-3",
+      "skill": "writing",
+      "topic": "Contrast: Whereas",
+      "question": "Geothermal plants supply steady baseload power, _____ wind turbines fluctuate with local weather.",
+      "choices": [
+        "despite",
+        "because of",
+        "whereas",
+        "in spite of"
+      ],
+      "answer": "whereas",
+      "explanation": "'whereas' oppose directement deux propositions complètes (Sujet + Verbe)."
+    },
+    {
+      "id": "lg-b2-4",
+      "skill": "writing",
+      "topic": "Write an Email register",
+      "question": "Which opening line is most appropriate when emailing a department coordinator about a schedule conflict?",
+      "choices": [
+        "Hey coordinator, can you please fix my fall class timetable before lunch today?",
+        "Hi there, I noticed a frustrating mistake on the schedule that needs fixing fast.",
+        "Dear everyone in the administration office, please read my urgent complaint below.",
+        "Dear Ms. Alvarez, I am writing to ask about a conflict in my fall schedule."
+      ],
+      "answer": "Dear Ms. Alvarez, I am writing to ask about a conflict in my fall schedule.",
+      "explanation": "Ouverture professionnelle, précise et polie, idéale pour le format Write an Email."
+    },
+    {
+      "id": "lg-b2-5",
+      "skill": "writing",
+      "topic": "Write an Email polite request",
+      "question": "Which sentence asks a professor for an appointment in the most natural academic tone?",
+      "choices": [
+        "Would it be possible to meet briefly during your Thursday office hours?",
+        "I want that you give me a quick meeting during your Thursday office hours.",
+        "Please tell me when you are free because I must see you before Friday noon.",
+        "Give me fifteen minutes on Thursday afternoon so we can review my draft."
+      ],
+      "answer": "Would it be possible to meet briefly during your Thursday office hours?",
+      "explanation": "La tournure indirecte 'Would it be possible to...' est naturelle et valorisée à l'écrit."
+    },
+    {
+      "id": "lg-b2-6",
+      "skill": "writing",
+      "topic": "Email task fulfillment",
+      "question": "In TOEFL 2026 'Write an Email', which habit most reliably protects a high task score?",
+      "choices": [
+        "Expanding the greeting into a full paragraph of background biography",
+        "Addressing every specific point requested in the prompt clearly",
+        "Replacing ordinary verbs with rare archaic legal expressions",
+        "Writing over three hundred words regardless of the time limit"
+      ],
+      "answer": "Addressing every specific point requested in the prompt clearly",
+      "explanation": "Couvrir l'ensemble des points demandés par la consigne est déterminant pour la note."
+    },
+    {
+      "id": "lg-b2-7",
+      "skill": "reading",
+      "topic": "Word family & C-Test clue",
+      "question": "Context: 'The bridge underwent an exte_____ inspection before reopening.' Which grammatical form fits?",
+      "choices": [
+        "extend",
+        "extensively",
+        "extensive",
+        "extension"
+      ],
+      "answer": "extensive",
+      "explanation": "Entre l'article 'an' et le nom 'inspection', il faut un adjectif ('extensive' : 9 lettres → 4 montrées + 5 manquantes)."
+    },
+    {
+      "id": "lg-b2-8",
+      "skill": "reading",
+      "topic": "Adverb morphology",
+      "question": "Context: 'Both samples were thoro______ chilled before the microscope test.' Which form fits?",
+      "choices": [
+        "thorough",
+        "thoroughness",
+        "through",
+        "thoroughly"
+      ],
+      "answer": "thoroughly",
+      "explanation": "Devant le participe passé 'chilled', on attend l'adverbe 'thoroughly' (10 lettres → 5 montrées + 5 manquantes)."
+    },
+    {
+      "id": "lg-b2-9",
+      "skill": "reading",
+      "topic": "Subject-verb agreement",
+      "question": "Context: 'Four separate safety modi________ were proposed by the committee.' Which form fits?",
+      "choices": [
+        "modifications",
+        "modification",
+        "modify",
+        "modified"
+      ],
+      "answer": "modifications",
+      "explanation": "'Four' + 'were' imposent un nom au pluriel ('modifications')."
+    },
+    {
+      "id": "lg-b2-10",
+      "skill": "reading",
+      "topic": "False friends (French-English)",
+      "question": "After months of field trials, the engineers _____ selected a lighter alloy. Which word means 'finalement'?",
+      "choices": [
+        "actually",
+        "eventually",
+        "currently",
+        "sensibly"
+      ],
+      "answer": "eventually",
+      "explanation": "'eventually' = finalement / au bout du compte (faux ami avec 'éventuellement')."
+    },
+    {
+      "id": "lg-b2-11",
+      "skill": "writing",
+      "topic": "Relative clauses",
+      "question": "The archival manuscript, _____ was restored in 2021, is now available online.",
+      "choices": [
+        "that",
+        "what",
+        "which",
+        "who"
+      ],
+      "answer": "which",
+      "explanation": "Dans une relative non-déterminative entre virgules portant sur une chose, on utilise obligatoirement 'which' (jamais 'that')."
+    },
+    {
+      "id": "lg-b2-12",
+      "skill": "listening",
+      "topic": "Lecture pivot signals",
+      "question": "A lecturer says: 'Earlier models linked the decline to overfishing; yet recent core samples point toward salinity shifts.' What is the lecturer doing?",
+      "choices": [
+        "Confirming that earlier coastal overfishing models remain completely valid",
+        "Summarizing how graduate students should archive coastal sediment samples",
+        "Explaining why sudden salinity shifts were caused mainly by fishing fleets",
+        "Introducing new evidence that challenges an older explanation"
+      ],
+      "answer": "Introducing new evidence that challenges an older explanation",
+      "explanation": "Le pivot 'yet recent core samples point toward...' oppose une nouvelle preuve à l'hypothèse antérieure."
+    }
+  ],
+  "C1": [
+    {
+      "id": "lg-c1-1",
+      "skill": "writing",
+      "topic": "Negative inversion (Not only)",
+      "question": "Not only _____ urban runoff, but permeable pavements also recharge shallow aquifers.",
+      "choices": [
+        "do they reduce",
+        "they reduce",
+        "reduce they",
+        "are they reduce"
+      ],
+      "answer": "do they reduce",
+      "explanation": "Après 'Not only' en début de phrase : auxiliaire 'do' + sujet 'they' + base verbale 'reduce'."
+    },
+    {
+      "id": "lg-c1-2",
+      "skill": "writing",
+      "topic": "Inverted 3rd conditional",
+      "question": "_____ the sensor drift earlier, the expedition would have saved three days of calibration.",
+      "choices": [
+        "If spotted quickly",
+        "Had the crew spotted",
+        "Should the crew spot",
+        "Were the crew spotted"
+      ],
+      "answer": "Had the crew spotted",
+      "explanation": "Inversion conditionnelle C1 : 'Had + sujet + participe passé' équivaut à 'If the crew had spotted'."
+    },
+    {
+      "id": "lg-c1-3",
+      "skill": "writing",
+      "topic": "Perfect participle clause",
+      "question": "_____ all thirty interviews, the sociologist noticed an unexpected regional pattern.",
+      "choices": [
+        "Transcribed",
+        "Have transcribed",
+        "Having transcribed",
+        "To transcribing"
+      ],
+      "answer": "Having transcribed",
+      "explanation": "La proposition participiale parfaite ('Having + V3') exprime une action accomplie avant la principale."
+    },
+    {
+      "id": "lg-c1-4",
+      "skill": "writing",
+      "topic": "Negative inversion (Seldom)",
+      "question": "Seldom _____ such rapid agreement among competing municipal transit agencies.",
+      "choices": [
+        "observers have seen",
+        "seen have observers",
+        "did observers saw",
+        "have observers seen"
+      ],
+      "answer": "have observers seen",
+      "explanation": "Un adverbe restrictif ('Seldom') en tête de phrase déclenche l'inversion auxiliaire + sujet."
+    },
+    {
+      "id": "lg-c1-5",
+      "skill": "speaking",
+      "topic": "Spoken C1 hedging & nuance",
+      "question": "Which spoken statement presents a balanced C1 viewpoint most effectively?",
+      "choices": [
+        "Although automated grading saves faculty time, complex essays still warrant human review.",
+        "Automated grading is fast, and human review is slow, so both systems have pros and cons.",
+        "Teachers like automated grading because computers check spelling faster than people do.",
+        "Complex essays are hard to read, therefore software should replace professors in seminars."
+      ],
+      "answer": "Although automated grading saves faculty time, complex essays still warrant human review.",
+      "explanation": "Concession explicite ('Although...') + verbe précis ('warrant') = nuance naturelle de niveau C1."
+    },
+    {
+      "id": "lg-c1-6",
+      "skill": "speaking",
+      "topic": "Spoken transitions",
+      "question": "Which spoken transition naturally introduces a concrete illustration during an interview?",
+      "choices": [
+        "By way of decree, my internship...",
+        "To give a concrete case, last fall...",
+        "In statutory terms, my advisor...",
+        "Under prior clauses, my seminar..."
+      ],
+      "answer": "To give a concrete case, last fall...",
+      "explanation": "'To give a concrete case...' est idiomatique et fluide à l'oral, sans lourdeur juridique."
+    },
+    {
+      "id": "lg-c1-7",
+      "skill": "listening",
+      "topic": "Speaker attitude (skepticism)",
+      "question": "A professor remarks: 'That projection looks tidy on paper—assuming, of course, that fuel prices stay flat for twenty years.' What is the professor's attitude?",
+      "choices": [
+        "Confident that global fuel prices will remain stable for decades",
+        "Eager to adopt the budget projection across municipal agencies",
+        "Skeptical because a key assumption is unrealistic",
+        "Indifferent to long-term energy forecasting in public reports"
+      ],
+      "answer": "Skeptical because a key assumption is unrealistic",
+      "explanation": "'looks tidy on paper—assuming, of course...' marque une ironie prudente / un scepticisme clair."
+    },
+    {
+      "id": "lg-c1-8",
+      "skill": "listening",
+      "topic": "Rhetorical function of an example",
+      "question": "During a lecture on supply chains, why does a speaker say 'Consider how a single port closure in Rotterdam ripples across inland factories'?",
+      "choices": [
+        "To argue that inland factories should relocate to coastal ports",
+        "To compare shipping tariffs between European and Asian ports",
+        "To shift the syllabus away from logistics toward marine law",
+        "To illustrate how localized disruptions cascade through networks"
+      ],
+      "answer": "To illustrate how localized disruptions cascade through networks",
+      "explanation": "'Consider how...' sert à illustrer concrètement un mécanisme systémique énoncé par le cours."
+    },
+    {
+      "id": "lg-c1-9",
+      "skill": "reading",
+      "topic": "Academic inference",
+      "question": "Passage: 'While micro-grants sparked rapid prototyping in rural clinics, nearly half of the devices sat idle within eighteen months for lack of replacement parts.' What can be inferred?",
+      "choices": [
+        "Initial funding alone rarely sustains tools without maintenance supply chains",
+        "Rural clinics refused to test prototypes built with micro-grant budgets",
+        "Replacement parts cost more than designing brand-new medical devices",
+        "Micro-grants should be directed mainly toward urban research hospitals"
+      ],
+      "answer": "Initial funding alone rarely sustains tools without maintenance supply chains",
+      "explanation": "L'arrêt de la moitié des appareils faute de pièces montre que le financement initial ne suffit pas sans maintenance."
+    },
+    {
+      "id": "lg-c1-10",
+      "skill": "reading",
+      "topic": "Academic cohesion",
+      "question": "The preliminary trials yielded promising margins; _____, independent labs could not replicate the effect at ambient humidity.",
+      "choices": [
+        "moreover",
+        "nonetheless",
+        "consequently",
+        "similarly"
+      ],
+      "answer": "nonetheless",
+      "explanation": "'nonetheless' marque la concession/opposition entre des essais prometteurs et l'échec de réplication."
+    },
+    {
+      "id": "lg-c1-11",
+      "skill": "writing",
+      "topic": "Subjunctive / academic precision",
+      "question": "The ethics board recommended that every anonymized dataset _____ audited prior to release.",
+      "choices": [
+        "is",
+        "was",
+        "be",
+        "being"
+      ],
+      "answer": "be",
+      "explanation": "Après 'recommend that', l'anglais académique C1 emploie le subjonctif mandatif ('be audited')."
+    },
+    {
+      "id": "lg-c1-12",
+      "skill": "reading",
+      "topic": "Vocabulary precision (C1)",
+      "question": "Because the two surveys used incompatible sampling frames, merging them would produce misleading estimates. Here, 'incompatible' means:",
+      "choices": [
+        "expensive to archive digitally",
+        "collected by separate universities",
+        "too small for statistical software",
+        "unable to be combined consistently"
+      ],
+      "answer": "unable to be combined consistently",
+      "explanation": "'incompatible' renvoie à l'impossibilité de combiner deux bases de manière cohérente."
+    }
+  ]
+}

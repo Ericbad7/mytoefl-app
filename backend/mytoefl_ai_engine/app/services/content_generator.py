@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import ContentQualityReview, Exercise, Lesson, utcnow
 from app.providers.llm_provider import ProviderRegistry, extract_json_object
+from app.services.item_quality_gate import check_mcq, shuffle_mcq_choices
 
 
 class ContentGeneratorService:
@@ -59,11 +60,12 @@ class ContentGeneratorService:
         if not ok:
             raise ValueError(f"Unité rejetée au contrôle structurel : {reason}")
 
-        # Independent verification: try a DIFFERENT provider if available, else deterministic checks
-        verifier_provider = "deterministic"
-        blind_passed = True
-        quality_score = 0.88 if generator_provider != "offline_deterministic" else 0.84
-        notes = "Contrôle structurel et cohérence des 5 exercices validés."
+        # Independent verification: try a DIFFERENT provider if available.
+        # Honest governance: never claim blind_check_passed=True without an independent verifier.
+        verifier_provider = "psychometric_gate_only"
+        blind_passed = False
+        quality_score = 0.86 if generator_provider != "offline_deterministic" else 0.82
+        notes = "Contrôle structurel et psychométrique OK — relecture humaine requise."
 
         if generator_provider != "offline_deterministic":
             verify_res = self.llm.generate(
@@ -81,6 +83,9 @@ class ContentGeneratorService:
                     quality_score = float(vjson.get("score", 0.9))
                     notes = str(vjson.get("notes", notes))
 
+        payload["exercises"] = [
+            shuffle_mcq_choices(ex) for ex in payload["exercises"]
+        ]
         status = "pending_review" if require_validation else "approved"
         review = ContentQualityReview(
             id=unit_id,
@@ -167,10 +172,13 @@ class ContentGeneratorService:
         for idx, ex in enumerate(exercises):
             choices = ex.get("choices")
             ans = str(ex.get("correct_answer", "")).strip()
-            if not isinstance(choices, list) or len(choices) != 4 or len(set(choices)) != 4:
-                return False, f"Exercise {idx + 1} must have 4 unique choices"
-            if ans not in choices:
-                return False, f"Exercise {idx + 1} answer not in choices"
+            verdict = check_mcq(
+                question=str(ex.get("prompt", "")),
+                choices=choices if isinstance(choices, list) else [],
+                answer=ans,
+            )
+            if not verdict.passed:
+                return False, f"Exercise {idx + 1}: {verdict.summary_fr}"
         return True, "OK"
 
     @staticmethod
@@ -208,9 +216,9 @@ class ContentGeneratorService:
                     },
                     {
                         "prompt": "She _____ English for thirty minutes every evening.",
-                        "choices": ["study", "studys", "studies", "studying"],
+                        "choices": ["study", "studied", "studies", "studying"],
                         "correct_answer": "studies",
-                        "explanation_fr": "Avec 'She', consonne + y → '-ies' ('studies').",
+                        "explanation_fr": "Avec 'She' et une habitude ('every evening'), consonne + y → '-ies' ('studies').",
                     },
                     {
                         "prompt": "_____ you understand this simple question?",
@@ -264,7 +272,7 @@ class ContentGeneratorService:
                 },
                 {
                     "prompt": "_____ the heavy rain, the campus tour continued.",
-                    "choices": ["Although", "Despite", "Despite of", "However"],
+                    "choices": ["Although", "Despite", "Whereas", "However"],
                     "correct_answer": "Despite",
                     "explanation_fr": "'the heavy rain' est un groupe nominal → 'Despite'.",
                 },
@@ -275,10 +283,10 @@ class ContentGeneratorService:
                     "explanation_fr": "'the seminar was long' est Sujet + Verbe → 'Although'.",
                 },
                 {
-                    "prompt": "The advisor gave us very useful _____.",
-                    "choices": ["advices", "advice", "an advice", "many advice"],
+                    "prompt": "The advisor offered us much useful _____ before the presentation.",
+                    "choices": ["suggestions", "advice", "comments", "examples"],
                     "correct_answer": "advice",
-                    "explanation_fr": "'advice' est indénombrable (jamais de -s).",
+                    "explanation_fr": "Après 'much', il faut un nom indénombrable singulier → 'advice' (jamais de -s).",
                 },
                 {
                     "prompt": "Not only _____ costs, but solar power also cuts emissions.",

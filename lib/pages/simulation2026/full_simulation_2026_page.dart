@@ -148,7 +148,7 @@ class _FullSimulation2026PageState extends State<FullSimulation2026Page> {
         page = const Reflexes2026Page(
           initialTab: 0,
           returnBandOnFinish: true,
-          examItemCount: 5,
+          examItemCount: 8,
         );
         break;
       case 3:
@@ -162,7 +162,7 @@ class _FullSimulation2026PageState extends State<FullSimulation2026Page> {
         page = const Reflexes2026Page(
           initialTab: 2,
           returnBandOnFinish: true,
-          examItemCount: 4,
+          examItemCount: 7,
         );
         break;
       default:
@@ -232,7 +232,7 @@ class _FullSimulation2026PageState extends State<FullSimulation2026Page> {
       ),
       (
         1,
-        '2. Listening (Mode Examen · 1 écoute)',
+        '2. Listening (12 audios · 1 écoute)',
         'Multi-accents US/UK/AU · Chrono strict · 2 étapes',
         Icons.headphones_rounded,
         HexColor('#FB8A00'),
@@ -240,7 +240,7 @@ class _FullSimulation2026PageState extends State<FullSimulation2026Page> {
       ),
       (
         2,
-        '3a. Writing · Build a Sentence (5 items)',
+        '3a. Writing · Build a Sentence (8 items)',
         'Réflexes syntaxiques officiels Writing 2026',
         Icons.bolt_rounded,
         HexColor('#FD7366'),
@@ -256,8 +256,8 @@ class _FullSimulation2026PageState extends State<FullSimulation2026Page> {
       ),
       (
         4,
-        '4a. Speaking · Listen and Repeat (4 phrases)',
-        'Écoute sans texte + répétition fidèle',
+        '4a. Speaking · Listen and Repeat (7 phrases ETS)',
+        '7 phrases progressives sans texte + répétition fidèle',
         Icons.record_voice_over_rounded,
         HexColor('#24CE85'),
         _listenRepeatBand,
